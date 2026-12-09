@@ -9,12 +9,8 @@ import { validateEventForm } from './form-validate';
 
 const BASE64_PAD_MOD = 4;
 
-interface SharePayload {
-  readonly eventType?: unknown;
-  readonly eventDate?: unknown;
-  readonly budget?: unknown;
-  readonly guests?: unknown;
-  readonly notes?: unknown;
+function isPlainRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
 function toBase64Url(json: string): string {
@@ -73,15 +69,14 @@ export function decodePlanHash(hash: string, today: string): EventInput | null {
   } catch {
     return null;
   }
-  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return null;
-  const raw = parsed as SharePayload;
+  if (!isPlainRecord(parsed)) return null;
   const { input } = validateEventForm(
     {
-      eventType: typeof raw.eventType === 'string' ? raw.eventType : '',
-      eventDate: typeof raw.eventDate === 'string' ? raw.eventDate : '',
-      budget: typeof raw.budget === 'number' ? String(raw.budget) : '',
-      guests: typeof raw.guests === 'number' ? String(raw.guests) : '',
-      notes: typeof raw.notes === 'string' ? raw.notes : '',
+      eventType: typeof parsed['eventType'] === 'string' ? parsed['eventType'] : '',
+      eventDate: typeof parsed['eventDate'] === 'string' ? parsed['eventDate'] : '',
+      budget: typeof parsed['budget'] === 'number' ? String(parsed['budget']) : '',
+      guests: typeof parsed['guests'] === 'number' ? String(parsed['guests']) : '',
+      notes: typeof parsed['notes'] === 'string' ? parsed['notes'] : '',
     },
     today,
   );

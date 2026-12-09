@@ -31,6 +31,15 @@ interface NumericCheck {
   readonly error?: string;
 }
 
+/**
+ * Type guard verifying whether a string is a supported `EventType`.
+ * @param value Candidate event type string.
+ * @returns True if `value` is a valid `EventType`.
+ */
+export function isEventType(value: string): value is EventType {
+  return EVENT_TYPES.some((type) => type === value);
+}
+
 function validateNumericBounds(
   raw: string,
   min: number,
@@ -57,42 +66,26 @@ function validateDateBound(eventDate: string, today: string): string | undefined
   return undefined;
 }
 
-function collectErrors(
-  raw: RawEventForm,
-  today: string,
-): {
-  readonly budget: number;
-  readonly guests: number;
-  readonly notes: string;
-  readonly errors: Record<string, string>;
+function checkNumbers(raw: RawEventForm): {
+  readonly budget: NumericCheck;
+  readonly guests: NumericCheck;
 } {
-  const errors: Record<string, string> = {};
-  if (!EVENT_TYPES.includes(raw.eventType as EventType)) {
-    errors['eventType'] = 'Choose a valid event type.';
-  }
-  const dateErr = validateDateBound(raw.eventDate, today);
-  if (dateErr) errors['eventDate'] = dateErr;
-  const budget = validateNumericBounds(
-    raw.budget,
-    EVENT.minBudget,
-    EVENT.maxBudget,
-    'rupee amount',
-    formatRupees,
-  );
-  if (budget.error) errors['budget'] = budget.error;
-  const guests = validateNumericBounds(
-    raw.guests,
-    EVENT.minGuests,
-    EVENT.maxGuests,
-    'number of guests',
-    String,
-  );
-  if (guests.error) errors['guests'] = guests.error;
-  const notes = raw.notes.trim();
-  if (notes.length > EVENT.maxNotesChars) {
-    errors['notes'] = `Notes must be ${String(EVENT.maxNotesChars)} characters or fewer.`;
-  }
-  return { budget: budget.value, guests: guests.value, notes, errors };
+  return {
+    budget: validateNumericBounds(
+      raw.budget,
+      EVENT.minBudget,
+      EVENT.maxBudget,
+      'rupee amount',
+      formatRupees,
+    ),
+    guests: validateNumericBounds(
+      raw.guests,
+      EVENT.minGuests,
+      EVENT.maxGuests,
+      'number of guests',
+      String,
+    ),
+  };
 }
 
 /**
@@ -105,16 +98,27 @@ export function validateEventForm(
   raw: RawEventForm,
   today: string,
 ): { readonly input: EventInput | null; readonly errors: FormErrors } {
-  const checked = collectErrors(raw, today);
-  if (Object.keys(checked.errors).length > 0) return { input: null, errors: checked.errors };
+  const errors: Record<string, string> = {};
+  const validType = isEventType(raw.eventType);
+  if (!validType) errors['eventType'] = 'Choose a valid event type.';
+  const dateErr = validateDateBound(raw.eventDate, today);
+  if (dateErr) errors['eventDate'] = dateErr;
+  const { budget, guests } = checkNumbers(raw);
+  if (budget.error) errors['budget'] = budget.error;
+  if (guests.error) errors['guests'] = guests.error;
+  const notes = raw.notes.trim();
+  if (notes.length > EVENT.maxNotesChars) {
+    errors['notes'] = `Notes must be ${String(EVENT.maxNotesChars)} characters or fewer.`;
+  }
+  if (!validType || Object.keys(errors).length > 0) return { input: null, errors };
   return {
     input: {
-      eventType: raw.eventType as EventType,
+      eventType: raw.eventType,
       eventDate: raw.eventDate,
-      budget: checked.budget,
-      guests: checked.guests,
+      budget: budget.value,
+      guests: guests.value,
       today,
-      ...(checked.notes ? { notes: checked.notes } : {}),
+      ...(notes ? { notes } : {}),
     },
     errors: {},
   };

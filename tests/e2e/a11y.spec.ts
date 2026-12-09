@@ -127,3 +127,13 @@ test('shareable #plan= link hydrates form and auto-runs the crew', async ({ page
   await expect(page.locator('.summary-strip')).toContainText('Conference');
   await expect(page.locator('.summary-strip')).toContainText('₹2,50,000');
 });
+
+test('200% zoom (640x360): zero horizontal overflow and zero axe violations', async ({ page }) => {
+  await mockAgentApis(page);
+  await page.setViewportSize({ width: 640, height: 360 });
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Try an example' }).click();
+  await page.getByRole('button', { name: 'Plan my event' }).click();
+  await expect(page.getByRole('heading', { name: 'Your event plan' })).toBeVisible();
+  await assertZeroAxeViolationsAndNoOverflow(page);
+});

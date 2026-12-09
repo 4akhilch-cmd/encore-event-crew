@@ -11,7 +11,6 @@ import {
   formatIsoDate,
   formatRupees,
   hashEventInput,
-  parseIsoDateUtc,
   toLocalIsoDate,
 } from '../../src/ui/format';
 import { classifyChecklistDue, computeBudgetInsights } from '../../src/ui/insights';
@@ -64,10 +63,11 @@ describe('ui/format', () => {
     expect(formatIsoDate('not-a-date')).toBe('not-a-date');
   });
 
-  it('performs UTC-safe date arithmetic and rejects invalid calendar dates', () => {
-    expect(parseIsoDateUtc('2026-02-30')).toBeNull();
+  it('delegates date arithmetic to core/dates and handles invalid inputs safely', () => {
+    expect(addDaysIso('2026-02-30', 5)).toBe('2026-02-30');
     expect(addDaysIso('2026-12-09', 75)).toBe('2027-02-22');
     expect(addYearsIso('2026-12-09', 3)).toBe('2029-12-09');
+    expect(addYearsIso('invalid', 3)).toBe('invalid');
     expect(daysBetweenIso('2026-12-09', '2027-02-22')).toBe(75);
     expect(daysBetweenIso('bad', '2027-02-22')).toBe(0);
     expect(toLocalIsoDate(new Date(2026, 11, 9))).toBe('2026-12-09');
