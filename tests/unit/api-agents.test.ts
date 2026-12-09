@@ -352,14 +352,17 @@ describe('api/critic', () => {
     items: [{ id: 'sched-1', date: '2027-01-10', title: 'Book hall', phase: 'booking' as const }],
   };
 
-  it('returns warning-only AI_REVIEW issues with sanitised text', async () => {
+  it('maps at most one blocking issue to AI_BLOCKER error and others to AI_REVIEW warnings', async () => {
     const handler = createCriticHandler({
       getClient: () =>
         fakeClient(
           vi.fn().mockResolvedValue({
             issues: [
-              { message: '<b>No rain backup</b> for outdoor lawn.' },
-              { message: '<i></i>' },
+              { message: '<b>No rain backup</b> for outdoor lawn.', blocking: true },
+              { message: 'Second blocker downgraded to warning.', blocking: true },
+              { message: '<i></i>', blocking: false },
+              { message: 'Advisory note.', blocking: false },
+              { message: 'Extra fourth issue truncated.', blocking: false },
             ],
           }),
         ),
@@ -373,9 +376,21 @@ describe('api/critic', () => {
       source: 'ai',
       issues: [
         {
+          code: 'AI_BLOCKER',
+          severity: 'error',
+          message: 'No rain backup for outdoor lawn.',
+          workstream: 'schedule',
+        },
+        {
           code: 'AI_REVIEW',
           severity: 'warning',
-          message: 'No rain backup for outdoor lawn.',
+          message: 'Second blocker downgraded to warning.',
+          workstream: 'schedule',
+        },
+        {
+          code: 'AI_REVIEW',
+          severity: 'warning',
+          message: 'Advisory note.',
           workstream: 'schedule',
         },
       ],

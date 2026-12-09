@@ -127,6 +127,39 @@ describe('core/orchestrator runCrew', () => {
     expect(approveEvent?.message).toBe('Approved the budget after 2 revisions.');
   });
 
+  it('sends back on round-1 AI_BLOCKER and downgrades remaining AI_BLOCKER on final round without repair', async () => {
+    const events: AgentEvent[] = [];
+    const transport = makeGoodTransport('ai');
+    transport.critic = vi.fn((_input: EventInput, artifact: Artifact) => {
+      if (artifact.workstream === 'checklist') {
+        return Promise.resolve({
+          source: 'ai' as const,
+          issues: [
+            {
+              code: 'AI_BLOCKER',
+              severity: 'error' as const,
+              message: 'no rain backup for an outdoor wedding.',
+              workstream: 'checklist' as const,
+            },
+          ],
+        });
+      }
+      return Promise.resolve({ source: 'ai' as const, issues: [] as readonly Issue[] });
+    });
+
+    const plan = await runCrew(sampleInput, transport, (e) => events.push(e));
+    expect(plan.rounds).toEqual({ schedule: 0, budget: 0, checklist: 1 });
+    expect(plan.repaired).toEqual([]);
+    const rejectEvent = events.find((e) => e.kind === 'reject' && e.workstream === 'checklist');
+    expect(rejectEvent?.message).toBe(
+      'Sent back the checklist: no rain backup for an outdoor wedding.',
+    );
+    const approveEvent = events.find((e) => e.kind === 'approve' && e.workstream === 'checklist');
+    expect(approveEvent?.message).toBe(
+      'Approved the checklist after 1 revision (with 1 watch-out).',
+    );
+  });
+
   it('repairs with rules when still wrong after 2 rounds', async () => {
     const events: AgentEvent[] = [];
     const transport = makeGoodTransport('ai');

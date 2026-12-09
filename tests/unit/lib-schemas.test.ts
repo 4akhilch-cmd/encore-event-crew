@@ -161,12 +161,22 @@ describe('lib/schemas request and model schemas', () => {
     ).toBe(true);
     expect(
       CriticModelOutputSchema.safeParse({
-        issues: [{ message: 'No rain backup for outdoor venue.' }],
+        issues: [{ message: 'No rain backup for outdoor venue.', blocking: true }],
       }).success,
     ).toBe(true);
     expect(
       CriticModelOutputSchema.safeParse({
-        issues: [{ message: '1' }, { message: '2' }, { message: '3' }, { message: '4' }],
+        issues: [{ message: 'Missing blocking field.' }],
+      }).success,
+    ).toBe(false);
+    expect(
+      CriticModelOutputSchema.safeParse({
+        issues: [
+          { message: '1', blocking: false },
+          { message: '2', blocking: false },
+          { message: '3', blocking: false },
+          { message: '4', blocking: false },
+        ],
       }).success,
     ).toBe(false);
 

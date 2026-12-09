@@ -56,9 +56,17 @@ const SCENARIOS: readonly Scenario[] = [
 
 const transport = createHttpTransport(fetch, baseUrl);
 
+const PAUSE_MS = Number(process.env['LIVE_RUN_PAUSE_MS'] ?? '20000');
+
 console.log(`Live run against: ${baseUrl} (today=${today})\n`);
 
-for (const scenario of SCENARIOS) {
+for (let i = 0; i < SCENARIOS.length; i += 1) {
+  const scenario = SCENARIOS[i];
+  if (!scenario) continue;
+  if (i > 0 && PAUSE_MS > 0) {
+    console.log(`(waiting ${String(Math.round(PAUSE_MS / 1000))}s to respect free-tier RPM...)\n`);
+    await new Promise((resolve) => setTimeout(resolve, PAUSE_MS));
+  }
   console.log(`=== ${scenario.label} ===`);
   const startedAt = Date.now();
   const plan = await runCrew(scenario.input, transport, (event) => {

@@ -136,16 +136,20 @@ async function safeWorkhorse(
   }
 }
 
-/** Calls the Devil's Advocate AI critic, enforcing warning-only severity and safe fallback. */
+/** Calls Devil's Advocate AI critic; allows `AI_BLOCKER` errors only before the final round. */
 async function safeCritic(
   input: EventInput,
   artifact: Artifact,
+  allowBlocker: boolean,
   ctx: RunContext,
 ): Promise<readonly Issue[]> {
   try {
     const res = await ctx.transport.critic(input, artifact);
     ctx.sources.push(res.source);
-    return res.issues.map((issue) => ({ ...issue, severity: 'warning' as const }));
+    return res.issues.map((issue) => {
+      const keepError = allowBlocker && issue.code === 'AI_BLOCKER' && issue.severity === 'error';
+      return { ...issue, severity: keepError ? ('error' as const) : ('warning' as const) };
+    });
   } catch {
     ctx.sources.push('fallback');
     ctx.emit({
@@ -204,7 +208,11 @@ async function reviewRound(
 ): Promise<{ readonly approved: boolean; readonly draft: Artifact }> {
   const { input, task, draft, round, roundsUsed } = params;
   const ws = task.workstream;
-  const issues = [...checkArtifact(input, draft), ...(await safeCritic(input, draft, ctx))];
+  const allowBlocker = round < EVENT.maxRevisionRounds;
+  const issues = [
+    ...checkArtifact(input, draft),
+    ...(await safeCritic(input, draft, allowBlocker, ctx)),
+  ];
   if (!hasErrors(issues)) {
     ctx.emit({
       agent: 'devils-advocate',

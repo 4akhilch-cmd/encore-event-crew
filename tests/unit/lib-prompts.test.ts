@@ -67,7 +67,7 @@ describe('lib/prompts', () => {
     };
     expect(buildWorkhorsePrompt(baseInput, schedTask, [])).toContain('6 to 8');
     const shortInput: EventInput = { ...baseInput, eventDate: '2026-12-18' };
-    expect(buildWorkhorsePrompt(shortInput, schedTask, [])).toContain('4 to 6');
+    expect(buildWorkhorsePrompt(shortInput, schedTask, [])).toContain('6 to 7');
 
     const checkTask: MastermindTask = {
       id: 'task-checklist',

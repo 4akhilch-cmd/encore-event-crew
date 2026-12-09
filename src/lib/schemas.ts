@@ -218,6 +218,7 @@ export const CriticModelOutputSchema = z.strictObject({
     .array(
       z.strictObject({
         message: z.string().trim().min(1).max(EVENT.maxTextChars),
+        blocking: z.boolean(),
       }),
     )
     .max(EVENT.maxAiIssues),
@@ -333,8 +334,11 @@ export const CRITIC_GEMINI_SCHEMA: Schema = {
       type: Type.ARRAY,
       items: {
         type: Type.OBJECT,
-        required: ['message'],
-        properties: { message: { type: Type.STRING } },
+        required: ['message', 'blocking'],
+        properties: {
+          message: { type: Type.STRING },
+          blocking: { type: Type.BOOLEAN },
+        },
       },
     },
   },

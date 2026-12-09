@@ -42,6 +42,29 @@ function fallback(reason: Parameters<typeof logAiFallback>[1]): CriticResponse {
   return { source: 'fallback', issues: [] };
 }
 
+/** Maps sanitised critic output into at most one `AI_BLOCKER` error plus `AI_REVIEW` warnings. */
+function mapCriticIssues(
+  raw: readonly { readonly message: string; readonly blocking: boolean }[],
+  workstream: CriticRequest['artifact']['workstream'],
+): Issue[] {
+  const issues: Issue[] = [];
+  let blockerUsed = false;
+  for (const item of raw) {
+    const message = sanitiseModelText(item.message, EVENT.maxTextChars);
+    if (message.length === 0) continue;
+    const isBlocker = item.blocking && !blockerUsed;
+    if (isBlocker) blockerUsed = true;
+    issues.push({
+      code: isBlocker ? 'AI_BLOCKER' : 'AI_REVIEW',
+      severity: isBlocker ? 'error' : 'warning',
+      message,
+      workstream,
+    });
+    if (issues.length >= EVENT.maxAiIssues) break;
+  }
+  return issues;
+}
+
 /** Executes one `/api/critic` call with deterministic fallback. */
 async function executeCritic(
   req: CriticRequest,
@@ -56,17 +79,7 @@ async function executeCritic(
       CriticModelOutputSchema,
       DEVILS_ADVOCATE_PROMPT,
     );
-    const issues: Issue[] = out.issues
-      .map((item) => sanitiseModelText(item.message, EVENT.maxTextChars))
-      .filter((message) => message.length > 0)
-      .slice(0, EVENT.maxAiIssues)
-      .map((message) => ({
-        code: 'AI_REVIEW',
-        severity: 'warning',
-        message,
-        workstream: req.artifact.workstream,
-      }));
-    return { source: 'ai', issues };
+    return { source: 'ai', issues: mapCriticIssues(out.issues, req.artifact.workstream) };
   } catch (error: unknown) {
     return fallback(classifyFallbackReason(error));
   }
