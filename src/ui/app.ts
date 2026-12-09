@@ -17,23 +17,30 @@ import { decodePlanHash } from './share';
 
 function buildHero(): HTMLElement {
   const header = el('header', { className: 'hero' });
-  const brand = el('div', { className: 'brand-bar' });
+  const masthead = el('div', { className: 'brand-bar' });
+  const mark = el('span', { className: 'brand-mark', text: 'E', attrs: { 'aria-hidden': 'true' } });
+  const name = el('span', { className: 'brand-name', text: APP.name });
+  const tag = el('span', { className: 'brand-tag', text: 'Multi-Agent Event Planner' });
   const dots = el('span', { className: 'brand-dots', attrs: { 'aria-hidden': 'true' } });
   dots.append(
     el('span', { className: 'brand-dot brand-dot-m' }),
     el('span', { className: 'brand-dot brand-dot-w' }),
     el('span', { className: 'brand-dot brand-dot-d' }),
   );
-  brand.append(dots, el('span', { text: APP.name }));
+  masthead.append(mark, name, tag, dots);
   const h1 = el('h1', {
     className: 'hero-title',
     text: 'Plan the event. Let the agents argue about it.',
+  });
+  const note = el('p', {
+    className: 'hero-note',
+    text: 'Every rupee and date checked until it adds up.',
   });
   const sub = el('p', {
     className: 'hero-subtitle',
     text: "Enter your event details and watch Mastermind, Workhorse, and Devil's Advocate build—and challenge—your schedule, budget, and checklist.",
   });
-  header.append(brand, h1, sub);
+  header.append(masthead, h1, note, sub);
   return header;
 }
 
