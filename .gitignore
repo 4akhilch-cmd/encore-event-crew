@@ -19,6 +19,7 @@ Thumbs.db
 check.log
 
 # Private AI-tool notes (keep out of the public repo)
-CLAUDE.md
 docs/HANDOFF.md
-.claude/
+
+.vercel
+.env*

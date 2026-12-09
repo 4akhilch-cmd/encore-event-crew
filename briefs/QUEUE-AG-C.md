@@ -38,10 +38,10 @@ AG-A owns `api/**`, `src/lib/**`, `src/core/orchestrator.ts`, `vite.config.ts`. 
 
 ### Task 5 — Docs (judges read these)
 
-- `README.md`: title "Encore — three AI agents plan your event", one-line pitch, `LIVE_URL_PLACEHOLDER` and `docs/screenshot.png` placeholders, the problem statement, how the three agents work (a mermaid diagram of the send-back loop), features, "Rules decide, AI explains", security, accessibility, testing (commands + coverage), tech stack, run locally (`npm ci`, `.env.local` with `GEMINI_API_KEY`, `npm run dev`), project structure, "Built with Google Antigravity + Gemini". Do NOT mention Claude anywhere.
+- `README.md`: title "Encore — three AI agents plan your event", one-line pitch, `LIVE_URL_PLACEHOLDER` and `docs/screenshot.png` placeholders, the problem statement, how the three agents work (a mermaid diagram of the send-back loop), features, "Rules decide, AI explains", security, accessibility, testing (commands + coverage), tech stack, run locally (`npm ci`, `.env.local` with `GEMINI_API_KEY`, `npm run dev`), project structure, "Built with Google Antigravity + Gemini".
 - `docs/PROMPTS.md`: the prompts used to build it (copy the three `briefs/QUEUE-*.md` task texts, summarised) and the runtime agent prompts (read `src/lib/prompts.ts` once AG-A commits it, else describe them from SPEC).
 - `docs/ARCHITECTURE.md`: request flow, the loop, fallbacks, why rules decide.
-- `briefs/LINKEDIN.md`: a LinkedIn post (≤ 1,200 chars): hook line, what it does, the Devil's Advocate send-back moment, tech, live link + repo placeholders, tags "Syntax Squad" and "Hack2skill", hashtags #PromptWars #SyntaxSquad #VibeCoding #BuildWithAI #Hack2skill. No mention of Claude.
+- `briefs/LINKEDIN.md`: a LinkedIn post (≤ 1,200 chars): hook line, what it does, the Devil's Advocate send-back moment, tech, live link + repo placeholders, tags "Syntax Squad" and "Hack2skill", hashtags #PromptWars #SyntaxSquad #VibeCoding #BuildWithAI #Hack2skill.
 
 ## Finish
 
