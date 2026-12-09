@@ -27,5 +27,51 @@ export const API = {
 /** App identity shown in the UI. Rename per hackathon. */
 export const APP = {
   name: 'Encore',
-  tagline: 'Three AI agents plan your event and check each other's work',
+  tagline: "Three AI agents plan your event and check each other's work",
+} as const;
+
+/** Budget share per category (fractions summing to 1) for each event type. */
+export const BUDGET_SHARES = {
+  wedding: { Venue: 0.25, Catering: 0.35, Decor: 0.12, Entertainment: 0.1, Photography: 0.08, Logistics: 0.04, Contingency: 0.06 },
+  birthday: { Venue: 0.2, Catering: 0.4, Decor: 0.15, Entertainment: 0.12, Photography: 0.05, Contingency: 0.08 },
+  conference: { Venue: 0.3, Catering: 0.25, 'AV & tech': 0.15, Marketing: 0.1, Speakers: 0.08, Logistics: 0.05, Contingency: 0.07 },
+  corporate: { Venue: 0.28, Catering: 0.32, 'AV & tech': 0.12, Entertainment: 0.1, Logistics: 0.08, Contingency: 0.1 },
+  party: { Venue: 0.2, Catering: 0.4, Decor: 0.12, Entertainment: 0.18, Contingency: 0.1 },
+  meetup: { Venue: 0.25, Catering: 0.35, 'AV & tech': 0.15, Marketing: 0.1, Swag: 0.07, Contingency: 0.08 },
+  other: { Venue: 0.25, Catering: 0.35, Decor: 0.1, Entertainment: 0.1, Logistics: 0.1, Contingency: 0.1 },
+} as const;
+
+/** Minimum realistic catering spend per guest, in rupees, per event type. */
+export const MIN_CATERING_PER_GUEST = {
+  wedding: 800,
+  birthday: 300,
+  conference: 400,
+  corporate: 600,
+  party: 350,
+  meetup: 150,
+  other: 300,
+} as const;
+
+/** Event-planning limits and rule thresholds (SPEC section 7). */
+export const EVENT = {
+  minBudget: 1_000,
+  maxBudget: 100_000_000,
+  minGuests: 1,
+  maxGuests: 10_000,
+  maxYearsAhead: 3,
+  maxNotesChars: 300,
+  maxTextChars: 160,
+  maxScheduleItems: 20,
+  maxBudgetLines: 12,
+  maxChecklistItems: 25,
+  minChecklistItems: 8,
+  minScheduleItems: 4,
+  maxAiIssues: 3,
+  maxRevisionRounds: 2,
+  minContingencyShare: 0.05,
+  budgetToleranceRupees: 1,
+  shortNoticeDays: 14,
+  todayClampDays: 1,
+  cateringCategory: 'Catering',
+  contingencyCategory: 'Contingency',
 } as const;

@@ -1,6 +1,6 @@
 # Rules for the coding agent
 
-This repo is judged on: **JUDGING_CRITERIA** (copy them from the event page). Every change must keep or improve all of them. Read `docs/SPEC.md` first.
+This repo is judged on: **Code Quality, Security, Efficiency, Testing, Accessibility, Problem Statement Alignment** (AI auto-scorer) (copy them from the event page). Every change must keep or improve all of them. Read `docs/SPEC.md` first.
 
 ## Always
 - Follow `docs/SPEC.md`. Don't add features outside it.
