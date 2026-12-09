@@ -1,0 +1,126 @@
+/*
+ * Encore — Strict Monochrome Swiss Editorial stylesheet
+ * Pure black canvas, crisp white & grey typography, thin white/grey borders,
+ * zero accent colours, zero gradients, zero glows.
+ * Uses NextMove's self-hosted OFL fonts (Inter Tight + IBM Plex Mono) and
+ * Swiss spacing scale. CSP stays font-src 'self', style-src 'self'.
+ *
+ * Verified WCAG 2.2 AA contrast ratios (all >= 4.5:1):
+ *   --text (#ffffff) on --bg (#000000): 21.0:1 | on --surface (#0a0a0a): 19.7:1
+ *   --text-secondary (#d4d4d4) on --bg (#000000): 14.1:1 | on --surface-raised (#141414): 12.4:1
+ *   --muted (#a3a3a3) on --bg (#000000): 8.3:1 | on --surface-raised (#141414): 7.2:1
+ *   --inv-text (#000000) on --inv-bg (#ffffff): 21.0:1
+ */
+
+/* ── Self-hosted fonts (OFL, latin subset) ────────────────────────────────── */
+@font-face {
+  font-family: 'IBM Plex Mono';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url('/fonts/IBMPlexMono-500.woff2') format('woff2');
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: 'IBM Plex Mono';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('/fonts/IBMPlexMono-600.woff2') format('woff2');
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: 'Inter Tight';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url('/fonts/InterTight-500.woff2') format('woff2');
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: 'Inter Tight';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('/fonts/InterTight-700.woff2') format('woff2');
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: 'Inter Tight';
+  font-style: normal;
+  font-weight: 800;
+  font-display: swap;
+  src: url('/fonts/InterTight-800.woff2') format('woff2');
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: 'Inter Tight';
+  font-style: normal;
+  font-weight: 900;
+  font-display: swap;
+  src: url('/fonts/InterTight-900.woff2') format('woff2');
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* ── Strict monochrome design tokens ──────────────────────────────────────── */
+:root {
+  color-scheme: dark;
+
+  /* Pure black-and-white palette */
+  --bg: #000000;
+  --surface: #0a0a0a;
+  --surface-raised: #141414;
+  --surface-hover: #1c1c1c;
+  --surface-inset: #050505;
+  --border: #2a2a2a;
+  --border-strong: #525252;
+  --border-bright: #ffffff;
+  --text: #ffffff;
+  --text-secondary: #d4d4d4;
+  --muted: #a3a3a3;
+  --inv-bg: #ffffff;
+  --inv-text: #000000;
+
+  /* NextMove typography */
+  --font-display: 'Inter Tight', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-sans: 'Inter Tight', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, 'Cascadia Mono', menlo, consolas, monospace;
+
+  /* NextMove spacing scale (4px base) */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+
+  /* Sharp editorial geometry */
+  --radius-sm: 0px;
+  --radius-md: 0px;
+  --radius-lg: 0px;
+
+  /* Targets, motion & focus */
+  --target-min: 44px;
+  --duration-fast: 140ms;
+  --ease-out: cubic-bezier(0.2, 0.75, 0.2, 1);
+  --focus-ring: 2px solid #ffffff;
+  --focus-offset: 3px;
+}

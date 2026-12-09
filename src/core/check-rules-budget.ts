@@ -1,86 +1,15 @@
 /**
  * @module core/check-rules-budget
- * Declarative rule-table entries (`{ code, severity, workstream, test }`) and
- * shared rule-table evaluators for budget and input feasibility checks.
+ * Declarative rule-table entries (`{ code, severity, workstream, test }`)
+ * for the `budget` workstream, re-exporting rule engine helpers and input rules.
  */
-import { BUDGET_SHARES, CORE_FORMAT, EVENT, MIN_CATERING_PER_GUEST } from '../config';
-import { daysBetween, isIsoDate } from './dates';
+import { CORE_FORMAT, EVENT, MIN_CATERING_PER_GUEST } from '../config';
+import { defineRule, evaluateRule, evaluateRuleTable, type RuleSpec } from './check-rule-engine';
 import { formatInr, normaliseKey } from './text-utils';
-import type { BudgetLine, EventInput, Issue, Workstream } from './types';
+import type { BudgetLine, EventInput } from './types';
 
-/** Declarative specification of one deterministic Devil's Advocate rule. */
-export interface RuleSpec<TPayload> {
-  readonly code: string;
-  readonly severity: 'error' | 'warning';
-  readonly workstream: Workstream;
-  readonly test: (input: EventInput, payload: TPayload) => string | null;
-}
-
-/**
- * Constructs a typed `RuleSpec` entry for a workstream rule table.
- *
- * @param code - Stable machine-readable rule identifier.
- * @param severity - `'error'` (forces send-back/repair) or `'warning'`.
- * @param workstream - Target workstream associated with the issue.
- * @param test - Pure predicate returning a human message when violated or `null`.
- * @returns Immutable `RuleSpec` descriptor.
- */
-export function defineRule<TPayload>(
-  code: string,
-  severity: 'error' | 'warning',
-  workstream: Workstream,
-  test: (input: EventInput, payload: TPayload) => string | null,
-): RuleSpec<TPayload> {
-  return { code, severity, workstream, test };
-}
-
-/**
- * Evaluates a single `RuleSpec` into an `Issue` or `null`.
- *
- * @param rule - Declarative rule specification.
- * @param input - Event planning parameters.
- * @param payload - Workstream lines, items or input payload.
- * @returns Populated `Issue` when violated, otherwise `null`.
- */
-export function evaluateRule<TPayload>(
-  rule: RuleSpec<TPayload>,
-  input: EventInput,
-  payload: TPayload,
-): Issue | null {
-  const message = rule.test(input, payload);
-  if (message === null) {
-    return null;
-  }
-  return {
-    code: rule.code,
-    severity: rule.severity,
-    workstream: rule.workstream,
-    message,
-  };
-}
-
-/**
- * Evaluates an ordered table of `RuleSpec` entries and collects all triggered issues.
- *
- * @param table - Array of declarative rules for one workstream or input.
- * @param input - Event planning parameters.
- * @param payload - Workstream payload under inspection.
- * @returns Ordered array of `Issue` objects for every rule that triggered.
- */
-export function evaluateRuleTable<TPayload>(
-  table: readonly RuleSpec<TPayload>[],
-  input: EventInput,
-  payload: TPayload,
-): Issue[] {
-  const issues: Issue[] = [];
-  for (const rule of table) {
-    const issue = evaluateRule(rule, input, payload);
-    if (issue !== null) {
-      issues.push(issue);
-    }
-  }
-  return issues;
-}
+export { defineRule, evaluateRule, evaluateRuleTable, type RuleSpec };
+export { INPUT_RULES, LOW_BUDGET_PER_GUEST_RULE, SHORT_NOTICE_RULE } from './check-rules-input';
 
 /** Sums all lines matching `targetCategory` case-insensitively. */
 function sumCategory(lines: readonly BudgetLine[], targetCategory: string): number {
@@ -157,24 +86,6 @@ function testBudgetDuplicate(_input: EventInput, lines: readonly BudgetLine[]): 
   return null;
 }
 
-/** Checks whether the event is under `EVENT.shortNoticeDays` away. */
-function testShortNotice(input: EventInput): string | null {
-  if (!isIsoDate(input.today) || !isIsoDate(input.eventDate)) return null;
-  const days = daysBetween(input.today, input.eventDate);
-  if (days >= EVENT.shortNoticeDays) return null;
-  const clamped = Math.max(0, days);
-  return `Short notice: only ${String(clamped)} day${clamped === 1 ? '' : 's'} until your ${input.eventType} (under ${String(EVENT.shortNoticeDays)} days).`;
-}
-
-/** Checks whether total budget per guest can comfortably support baseline catering. */
-function testLowBudgetPerGuest(input: EventInput): string | null {
-  const perGuest = input.budget / Math.max(EVENT.minGuests, input.guests);
-  const minCatering = MIN_CATERING_PER_GUEST[input.eventType];
-  const recommended = Math.ceil(minCatering / BUDGET_SHARES[input.eventType].Catering);
-  if (perGuest >= recommended) return null;
-  return `Budget averages ₹${formatInr(Math.floor(perGuest))} per guest — tight for a ${input.eventType} (recommend ≥₹${formatInr(recommended)} per guest so catering meets ₹${formatInr(minCatering)}/guest).`;
-}
-
 /** Rule `BUDGET_EMPTY`: budget table must contain at least one category. */
 export const BUDGET_EMPTY_RULE = defineRule('BUDGET_EMPTY', 'error', 'budget', testBudgetEmpty);
 
@@ -226,21 +137,4 @@ export const BUDGET_RULES: readonly RuleSpec<readonly BudgetLine[]>[] = [
   CATERING_TOO_LOW_RULE,
   NO_CONTINGENCY_RULE,
   BUDGET_DUPLICATE_CATEGORY_RULE,
-];
-
-/** Rule `SHORT_NOTICE`: warns when event date is under `EVENT.shortNoticeDays` away. */
-export const SHORT_NOTICE_RULE = defineRule('SHORT_NOTICE', 'warning', 'schedule', testShortNotice);
-
-/** Rule `LOW_BUDGET_PER_GUEST`: warns when total budget per guest squeezes baseline catering. */
-export const LOW_BUDGET_PER_GUEST_RULE = defineRule(
-  'LOW_BUDGET_PER_GUEST',
-  'warning',
-  'budget',
-  testLowBudgetPerGuest,
-);
-
-/** Ordered declarative rule table for `EventInput` feasibility warnings. */
-export const INPUT_RULES: readonly RuleSpec<EventInput>[] = [
-  SHORT_NOTICE_RULE,
-  LOW_BUDGET_PER_GUEST_RULE,
 ];

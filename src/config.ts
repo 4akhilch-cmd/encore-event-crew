@@ -111,7 +111,9 @@ export const EVENT = {
   minChecklistItems: 10,
   minScheduleItems: 6,
   maxAiIssues: 3,
+  maxFeedbackIssues: 20,
   maxRevisionRounds: 2,
+  workstreamCount: 3,
   minContingencyShare: 0.05,
   budgetToleranceRupees: 1,
   shortNoticeDays: 14,
@@ -122,6 +124,7 @@ export const EVENT = {
 
 /** UTC calendar arithmetic constants shared across core date and repair modules. */
 export const CORE_TIME = {
+  msPerSecond: 1_000,
   msPerDay: 86_400_000,
   isoDateLength: 10,
   fallbackToday: '2026-01-01',
@@ -131,6 +134,30 @@ export const CORE_TIME = {
 export const CORE_FORMAT = {
   locale: 'en-IN',
   percentScale: 100,
+  base36Radix: 36,
+} as const;
+
+/** Standard HTTP status codes used by API route factories and error classifiers. */
+export const HTTP_STATUS = {
+  ok: 200,
+  badRequest: 400,
+  methodNotAllowed: 405,
+  payloadTooLarge: 413,
+  unsupportedMediaType: 415,
+  tooManyRequests: 429,
+  internalServerError: 500,
+  minValid: 100,
+  maxValid: 599,
+} as const;
+
+/** Target item-count ranges embedded in Workhorse prompts. */
+export const PROMPT_TARGETS = {
+  scheduleMin: 6,
+  scheduleMax: 8,
+  budgetMin: 5,
+  budgetMax: 7,
+  checklistMin: 10,
+  checklistMax: 14,
 } as const;
 
 /** Deterministic schedule placement offsets and lead-time fractions for baseline plans. */

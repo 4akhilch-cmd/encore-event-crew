@@ -1,0 +1,122 @@
+/* ── Checklist ────────────────────────────────────────────────────────────── */
+.checklist-progress {
+  margin: 0 0 var(--space-4);
+  display: inline-block;
+  padding: 3px 10px;
+  border: 1px solid var(--border-bright);
+  background: var(--bg);
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text);
+}
+
+.checklist-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.checklist-item {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  background: var(--bg);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  transition: background-color var(--duration-fast) var(--ease-out);
+}
+
+.checklist-item:hover {
+  background: var(--surface-raised);
+}
+
+.checklist-soon {
+  border-left: 3px solid var(--text-secondary);
+}
+
+.checklist-overdue {
+  border-left: 4px solid var(--border-bright);
+}
+
+.checklist-box {
+  width: 1.2rem;
+  height: 1.2rem;
+  margin-top: 0.12rem;
+  accent-color: #ffffff;
+  cursor: pointer;
+  flex: none;
+}
+
+.checklist-label {
+  flex: 1;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--text);
+  cursor: pointer;
+}
+
+.checklist-item.is-done {
+  background: var(--surface-inset);
+  border-color: var(--border);
+}
+
+.checklist-item.is-done .checklist-label {
+  text-decoration: line-through;
+  color: var(--muted);
+}
+
+.checklist-meta {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.due-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border-radius: var(--radius-sm);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  border: 1px solid var(--border-bright);
+}
+
+.due-badge-soon {
+  color: var(--text);
+  background: transparent;
+}
+
+.due-badge-overdue {
+  color: var(--inv-text);
+  background: var(--inv-bg);
+}
+
+.checklist-due {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+@media (max-width: 520px) {
+  .checklist-item {
+    flex-wrap: wrap;
+  }
+
+  .checklist-meta {
+    width: 100%;
+    padding-left: 1.95rem;
+  }
+}

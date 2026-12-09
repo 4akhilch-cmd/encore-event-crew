@@ -4,21 +4,19 @@
  * running, live workstream progress line, linked argument view, and an
  * `aria-live="polite"` chronological activity log.
  */
-import type { AgentEvent, AgentName, Workstream } from '../core/types';
+import type { AgentEvent, AgentName } from '../core/types';
 import { createArgumentView } from './agent-arguments';
+import {
+  buildAgentCard,
+  formatProgressLine,
+  setCardWorking,
+  updateAgentCards,
+  updateWorkstreamProgress,
+  type AgentCardDom,
+  type RoomState,
+} from './agent-cards';
 import { buildLogEntry } from './agent-log';
-import { AGENT_META, WORKSTREAM_LABELS, WORKSTREAMS } from './constants';
 import { clear, el } from './dom';
-
-interface AgentCardDom {
-  readonly card: HTMLElement;
-  readonly statusEl: HTMLElement;
-}
-
-interface RoomState {
-  readonly workstreams: Record<Workstream, string>;
-  rejections: number;
-}
 
 /** Controller returned by `createAgentRoom` for streaming events into the UI. */
 export interface AgentRoomHandle {
@@ -28,77 +26,7 @@ export interface AgentRoomHandle {
   finish(): void;
 }
 
-function buildAgentCard(agent: AgentName): AgentCardDom {
-  const meta = AGENT_META[agent];
-  const card = el('article', { className: `agent-card agent-card-${meta.cssKey}` });
-  const top = el('div', { className: 'agent-card-top' });
-  const avatar = el('span', {
-    className: `agent-avatar agent-avatar-${meta.cssKey}`,
-    text: meta.monogram,
-    attrs: { 'aria-hidden': 'true' },
-  });
-  const titleWrap = el('div', { className: 'agent-card-title' });
-  titleWrap.append(
-    el('h3', { className: 'agent-name', text: meta.name }),
-    el('p', { className: 'agent-role', text: meta.role }),
-  );
-  const pulse = el('span', {
-    className: `agent-pulse agent-pulse-${meta.cssKey}`,
-    attrs: { 'aria-hidden': 'true' },
-  });
-  top.append(avatar, titleWrap, pulse);
-  const statusEl = el('p', { className: 'agent-status', text: 'Standing by' });
-  card.append(top, statusEl);
-  return { card, statusEl };
-}
-
-function formatProgressLine(workstreams: Readonly<Record<Workstream, string>>): string {
-  return WORKSTREAMS.map((ws) => `${WORKSTREAM_LABELS[ws]} ${workstreams[ws]}`).join(' · ');
-}
-
-function updateWorkstreamProgress(state: RoomState, event: AgentEvent): void {
-  const ws = event.workstream;
-  if (!ws) return;
-  const roundSuffix = event.round ? ` round ${String(event.round)}` : '';
-  if (event.kind === 'draft') state.workstreams[ws] = `↻ drafting${roundSuffix}`;
-  if (event.kind === 'reject') state.workstreams[ws] = `✕ sent back${roundSuffix}`;
-  if (event.kind === 'revise') state.workstreams[ws] = `↻${roundSuffix || ' revising'}`;
-  if (event.kind === 'approve') state.workstreams[ws] = '✓';
-  if (event.kind === 'repair') state.workstreams[ws] = '✓ repaired';
-}
-
-function setCardWorking(card: AgentCardDom, working: boolean, text: string): void {
-  card.card.classList.toggle('is-working', working);
-  card.statusEl.textContent = text;
-}
-
-function updateAgentCards(
-  cards: Readonly<Record<AgentName, AgentCardDom>>,
-  state: RoomState,
-  event: AgentEvent,
-): void {
-  const wsLabel = event.workstream ? WORKSTREAM_LABELS[event.workstream].toLowerCase() : 'plan';
-  const roundTxt = event.round ? ` (round ${String(event.round)})` : '';
-  if (event.agent === 'mastermind') {
-    const active = event.kind === 'start';
-    const text = event.kind === 'done' ? 'Done' : active ? 'Thinking…' : 'Assigned 3 workstreams';
-    setCardWorking(cards.mastermind, active, text);
-    return;
-  }
-  if (event.agent === 'workhorse') {
-    const verb = event.kind === 'revise' ? 'Revising' : 'Drafting';
-    setCardWorking(cards.workhorse, true, `${verb} ${wsLabel}${roundTxt}…`);
-    return;
-  }
-  if (event.kind === 'reject') {
-    state.rejections += 1;
-    const noun = state.rejections === 1 ? 'draft' : 'drafts';
-    setCardWorking(cards['devils-advocate'], true, `Sent back ${String(state.rejections)} ${noun}`);
-  } else if (event.kind === 'approve' || event.kind === 'repair') {
-    setCardWorking(cards['devils-advocate'], true, `Checked ${wsLabel}${roundTxt}`);
-  }
-}
-
+/** Builds the Agent room section shell containing header, cards, arguments, and log. */
 function buildRoomShell(argumentContainer: HTMLElement): {
   readonly section: HTMLElement;
   readonly progress: HTMLElement;
@@ -133,6 +61,7 @@ function buildRoomShell(argumentContainer: HTMLElement): {
   return { section, progress, cards, logList };
 }
 
+/** Resets Agent room DOM and counters for a fresh crew run. */
 function resetRoom(
   section: HTMLElement,
   progress: HTMLElement,
@@ -155,6 +84,7 @@ function resetRoom(
 
 /**
  * Creates the live Agent room section with agent cards, argument view, and log.
+ *
  * @returns Handle with `section`, `reset()`, `pushEvent()`, and `finish()`.
  */
 export function createAgentRoom(): AgentRoomHandle {

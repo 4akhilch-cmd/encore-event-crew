@@ -65,29 +65,8 @@ function resolveLatestThread(
   }
 }
 
-function buildThreadCard(thread: ArgumentThread): HTMLElement {
-  const item = el('li', { className: 'arg-card' });
-  const header = el('div', { className: 'arg-header' });
-  header.append(
-    el('span', { className: 'chip', text: WORKSTREAM_LABELS[thread.workstream] }),
-    el('span', {
-      className: thread.fixMessage ? 'stamp stamp-approve' : 'stamp stamp-reject',
-      text: thread.fixMessage ? 'RESOLVED' : 'IN REVISION',
-    }),
-  );
-
-  const flow = el('div', { className: 'arg-flow' });
-  const before = el('div', { className: 'arg-step arg-before' });
-  before.append(
-    el('span', {
-      className: 'arg-step-label',
-      text: `Round ${String(thread.rejectRound)} · Sent back`,
-    }),
-    el('p', { className: 'arg-step-text', text: thread.rejectReason }),
-  );
-
-  const arrow = el('span', { className: 'arg-arrow', text: '→', attrs: { 'aria-hidden': 'true' } });
-
+/** Builds the right-hand resolution (or pending) step box of an argument card. */
+function buildResolutionStep(thread: ArgumentThread): HTMLElement {
   const after = el('div', {
     className: thread.fixMessage ? 'arg-step arg-after' : 'arg-step arg-pending',
   });
@@ -103,8 +82,31 @@ function buildThreadCard(thread: ArgumentThread): HTMLElement {
       text: thread.fixMessage ?? 'Workhorse is revising this workstream.',
     }),
   );
+  return after;
+}
 
-  flow.append(before, arrow, after);
+/** Builds one before -> after argument thread card. */
+function buildThreadCard(thread: ArgumentThread): HTMLElement {
+  const item = el('li', { className: 'arg-card' });
+  const header = el('div', { className: 'arg-header' });
+  header.append(
+    el('span', { className: 'chip', text: WORKSTREAM_LABELS[thread.workstream] }),
+    el('span', {
+      className: thread.fixMessage ? 'stamp stamp-approve' : 'stamp stamp-reject',
+      text: thread.fixMessage ? 'RESOLVED' : 'IN REVISION',
+    }),
+  );
+  const before = el('div', { className: 'arg-step arg-before' });
+  before.append(
+    el('span', {
+      className: 'arg-step-label',
+      text: `Round ${String(thread.rejectRound)} · Sent back`,
+    }),
+    el('p', { className: 'arg-step-text', text: thread.rejectReason }),
+  );
+  const arrow = el('span', { className: 'arg-arrow', text: '→', attrs: { 'aria-hidden': 'true' } });
+  const flow = el('div', { className: 'arg-flow' });
+  flow.append(before, arrow, buildResolutionStep(thread));
   item.append(header, flow);
   return item;
 }

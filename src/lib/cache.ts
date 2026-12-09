@@ -36,7 +36,13 @@ function canonicalise(value: unknown): unknown {
   return value;
 }
 
-/** Produces a deterministic SHA-256 hex cache key for a namespace and payload. */
+/**
+ * Produces a deterministic SHA-256 hex cache key for a namespace and payload.
+ *
+ * @param namespace - Logical route or feature prefix.
+ * @param payload - Arbitrary JSON-serialisable input object.
+ * @returns Lowercase hex SHA-256 digest.
+ */
 export function hashCacheKey(namespace: string, payload: unknown): string {
   const serialised = JSON.stringify(canonicalise(payload));
   return createHash('sha256').update(`${namespace}:${serialised}`).digest('hex');

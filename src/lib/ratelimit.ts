@@ -19,7 +19,13 @@ export interface RateLimitResult {
   readonly resetMs: number;
 }
 
-/** Extracts the best-effort client IP address from request headers or socket info. */
+/**
+ * Extracts the best-effort client IP address from request headers or socket info.
+ *
+ * @param headers - Lowercased HTTP request header map.
+ * @param remoteAddress - Optional fallback socket address.
+ * @returns Client IP string or `'unknown'` when unavailable.
+ */
 export function extractClientIp(
   headers: Readonly<Record<string, string | string[] | undefined>>,
   remoteAddress?: string,

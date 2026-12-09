@@ -4,13 +4,16 @@
  * Mastermind, Workhorse (schedule, budget, checklist), and Devil's Advocate.
  */
 import { z } from 'zod';
-import { EVENT } from '../config';
+import { CORE_TIME, EVENT } from '../config';
 
 const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
-const ISO_DATE_CHARS = 10;
-const MASTERMIND_TASK_COUNT = 3;
 
-/** Splits a validated `YYYY-MM-DD` string into numeric `[year, month, day]`. */
+/**
+ * Splits a validated `YYYY-MM-DD` string into numeric `[year, month, day]`.
+ *
+ * @param value - ISO calendar date string.
+ * @returns Tuple of `[year, month, day]` integers.
+ */
 export function parseIsoParts(value: string): readonly [number, number, number] {
   return [Number(value.slice(0, 4)), Number(value.slice(5, 7)), Number(value.slice(8, 10))];
 }
@@ -37,7 +40,7 @@ export const SchedulePhaseSchema = z.enum(['planning', 'booking', 'final-week', 
 /** Strict `YYYY-MM-DD` calendar date schema. */
 export const IsoDateSchema = z
   .string()
-  .max(ISO_DATE_CHARS)
+  .max(CORE_TIME.isoDateLength)
   .refine(isValidIsoDate, { error: 'Invalid ISO date' });
 
 /** Model output schema for `/api/mastermind` (ids are added on the server). */
@@ -51,7 +54,7 @@ export const MastermindModelOutputSchema = z.strictObject({
         instructions: z.string().trim().min(1).max(EVENT.maxTextChars),
       }),
     )
-    .length(MASTERMIND_TASK_COUNT),
+    .length(EVENT.workstreamCount),
 });
 
 /** Parsed Mastermind model output. */

@@ -1,0 +1,49 @@
+/* ── Print stylesheet: crisp black-on-white ───────────────────────────────── */
+@media print {
+  :root {
+    color-scheme: light;
+    --bg: #ffffff;
+    --surface: #ffffff;
+    --surface-raised: #f4f4f4;
+    --surface-inset: #ffffff;
+    --border: #d4d4d4;
+    --border-strong: #111111;
+    --border-bright: #111111;
+    --text: #000000;
+    --text-secondary: #222222;
+    --muted: #525252;
+    --inv-bg: #000000;
+    --inv-text: #ffffff;
+  }
+
+  body,
+  html {
+    background: #ffffff;
+    color: #000000;
+  }
+
+  .skip-link,
+  .form-panel,
+  .agent-room,
+  .export-bar,
+  .tablist {
+    display: none !important;
+  }
+
+  .panel {
+    border: 0;
+    padding: 0;
+    margin: 0;
+  }
+
+  .tabpanel[hidden] {
+    display: block !important;
+    margin-top: var(--space-5);
+  }
+
+  .budget-bar-fill {
+    background: #000000;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+}

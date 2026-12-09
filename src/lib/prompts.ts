@@ -4,17 +4,10 @@
  * (Mastermind, Workhorse, Devil's Advocate). All user free text is sanitised
  * and wrapped in `<user_input>` tags so the model treats it strictly as data.
  */
-import { API, EVENT, MIN_CATERING_PER_GUEST } from '../config';
+import { API, EVENT, MIN_CATERING_PER_GUEST, PROMPT_TARGETS } from '../config';
 import { daysBetween } from '../core/dates';
 import type { Artifact, EventInput, Issue, MastermindTask, Workstream } from '../core/types';
 import { wrapUserInput } from './sanitise';
-
-const TARGET_SCHEDULE_MIN = 6;
-const TARGET_SCHEDULE_MAX = 8;
-const TARGET_BUDGET_MIN = 5;
-const TARGET_BUDGET_MAX = 7;
-const TARGET_CHECKLIST_MIN = 10;
-const TARGET_CHECKLIST_MAX = 14;
 
 /** System instruction sent with every Gemini call. */
 export const SYSTEM_INSTRUCTION = [
@@ -54,7 +47,13 @@ export const DEVILS_ADVOCATE_PROMPT = [
   SYSTEM_INSTRUCTION,
 ].join(' ');
 
-/** Builds a prompt from a fixed task line plus untrusted user text. */
+/**
+ * Builds a prompt from a fixed task line plus untrusted user text.
+ *
+ * @param task - Fixed instruction line.
+ * @param userText - Raw user-provided text to sanitise and wrap.
+ * @returns Combined prompt string with `<user_input>` delimiters.
+ */
 export function buildUserPrompt(task: string, userText: string): string {
   return `${task}\n${wrapUserInput(userText, API.maxUserInputChars)}`;
 }
@@ -83,8 +82,8 @@ function workstreamRules(workstream: Workstream, input: EventInput): string {
   if (workstream === 'schedule') {
     const target =
       daysUntil < EVENT.shortNoticeDays
-        ? `${String(EVENT.minScheduleItems)} to ${String(TARGET_SCHEDULE_MIN + 1)}`
-        : `${String(TARGET_SCHEDULE_MIN)} to ${String(TARGET_SCHEDULE_MAX)}`;
+        ? `${String(EVENT.minScheduleItems)} to ${String(PROMPT_TARGETS.scheduleMin + 1)}`
+        : `${String(PROMPT_TARGETS.scheduleMin)} to ${String(PROMPT_TARGETS.scheduleMax)}`;
     return [
       `Produce ${target} chronological milestones (at least ${String(EVENT.minScheduleItems)}, at most ${String(EVENT.maxScheduleItems)}).`,
       `Every date MUST be between ${input.today} and ${input.eventDate} inclusive, sorted earliest to latest, with no duplicate titles.`,
@@ -95,18 +94,23 @@ function workstreamRules(workstream: Workstream, input: EventInput): string {
     const minCatering = MIN_CATERING_PER_GUEST[input.eventType] * input.guests;
     const minContingency = Math.ceil(input.budget * EVENT.minContingencyShare);
     return [
-      `Produce ${String(TARGET_BUDGET_MIN)} to ${String(TARGET_BUDGET_MAX)} distinct budget categories whose integer rupee amounts sum to EXACTLY ${String(input.budget)}.`,
+      `Produce ${String(PROMPT_TARGETS.budgetMin)} to ${String(PROMPT_TARGETS.budgetMax)} distinct budget categories whose integer rupee amounts sum to EXACTLY ${String(input.budget)}.`,
       `Required category "${EVENT.cateringCategory}" >= ₹${String(minCatering)} (₹${String(MIN_CATERING_PER_GUEST[input.eventType])}/guest).`,
       `Required category "${EVENT.contingencyCategory}" >= ₹${String(minContingency)} (5% reserve).`,
     ].join(' ');
   }
   return [
-    `Produce ${String(TARGET_CHECKLIST_MIN)} to ${String(TARGET_CHECKLIST_MAX)} concrete, unique action items (at least ${String(EVENT.minChecklistItems)}, at most ${String(EVENT.maxChecklistItems)}).`,
+    `Produce ${String(PROMPT_TARGETS.checklistMin)} to ${String(PROMPT_TARGETS.checklistMax)} concrete, unique action items (at least ${String(EVENT.minChecklistItems)}, at most ${String(EVENT.maxChecklistItems)}).`,
     `Every dueDate MUST be between ${input.today} and ${input.eventDate} inclusive.`,
   ].join(' ');
 }
 
-/** Builds the user prompt for the Mastermind agent. */
+/**
+ * Builds the user prompt for the Mastermind agent.
+ *
+ * @param input - Validated event planning parameters.
+ * @returns Formatted prompt instructing Mastermind to assign 3 workstreams.
+ */
 export function buildMastermindPrompt(input: EventInput): string {
   return [
     'Plan this event by assigning exactly 3 tasks (one each for schedule, budget, checklist).',
@@ -115,7 +119,15 @@ export function buildMastermindPrompt(input: EventInput): string {
   ].join('\n\n');
 }
 
-/** Builds the user prompt for the Workhorse agent, including revision feedback when present. */
+/**
+ * Builds the user prompt for the Workhorse agent, including revision feedback when present.
+ *
+ * @param input - Validated event planning parameters.
+ * @param task - Assigned Mastermind workstream task.
+ * @param feedback - Devil's Advocate issues from the prior round (empty on initial draft).
+ * @param previous - Optional prior draft artifact to revise.
+ * @returns Formatted Workhorse prompt string.
+ */
 export function buildWorkhorsePrompt(
   input: EventInput,
   task: MastermindTask,
@@ -142,7 +154,13 @@ export function buildWorkhorsePrompt(
   return sections.join('\n\n');
 }
 
-/** Builds the user prompt for the Devil's Advocate critic agent. */
+/**
+ * Builds the user prompt for the Devil's Advocate critic agent.
+ *
+ * @param input - Validated event planning parameters.
+ * @param artifact - Workhorse draft deliverable under review.
+ * @returns Formatted Devil's Advocate review prompt string.
+ */
 export function buildCriticPrompt(input: EventInput, artifact: Artifact): string {
   return [
     `Review this "${artifact.workstream}" draft sceptically as Devil's Advocate.`,
