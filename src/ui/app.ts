@@ -21,26 +21,16 @@ function buildHero(): HTMLElement {
   const mark = el('span', { className: 'brand-mark', text: 'E', attrs: { 'aria-hidden': 'true' } });
   const name = el('span', { className: 'brand-name', text: APP.name });
   const tag = el('span', { className: 'brand-tag', text: 'Multi-Agent Event Planner' });
-  const dots = el('span', { className: 'brand-dots', attrs: { 'aria-hidden': 'true' } });
-  dots.append(
-    el('span', { className: 'brand-dot brand-dot-m' }),
-    el('span', { className: 'brand-dot brand-dot-w' }),
-    el('span', { className: 'brand-dot brand-dot-d' }),
-  );
-  masthead.append(mark, name, tag, dots);
+  masthead.append(mark, name, tag);
   const h1 = el('h1', {
     className: 'hero-title',
     text: 'Plan the event. Let the agents argue about it.',
-  });
-  const note = el('p', {
-    className: 'hero-note',
-    text: 'Every rupee and date checked until it adds up.',
   });
   const sub = el('p', {
     className: 'hero-subtitle',
     text: "Enter your event details and watch Mastermind, Workhorse, and Devil's Advocate build—and challenge—your schedule, budget, and checklist.",
   });
-  header.append(masthead, h1, note, sub);
+  header.append(masthead, h1, sub);
   return header;
 }
 
