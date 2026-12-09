@@ -4,10 +4,12 @@
  * tabbed Results view, and export controls.
  */
 import { APP } from '../config';
+import { runCrew } from '../core/orchestrator';
 import type { EventInput } from '../core/types';
+import { createHttpTransport } from '../lib/transport';
 import { createAgentRoom } from './agent-room';
 import { el } from './dom';
-import { runFakeCrew } from './fake-run';
+import { createExportBar } from './export';
 import { createEventForm } from './form';
 import { createResultsView } from './results';
 
@@ -37,17 +39,18 @@ function buildHero(): HTMLElement {
 export function mountApp(root: HTMLElement): void {
   const agentRoom = createAgentRoom();
   const resultsView = createResultsView();
+  const transport = createHttpTransport();
 
   const handleSubmit = (input: EventInput): void => {
     formHandle.setBusy(true);
     resultsView.hide();
     agentRoom.reset();
-    void runFakeCrew(input, (ev) => {
+    void runCrew(input, transport, (ev) => {
       agentRoom.pushEvent(ev);
     })
       .then((plan) => {
         agentRoom.finish();
-        resultsView.show(plan);
+        resultsView.show(plan, createExportBar(plan));
       })
       .finally(() => {
         formHandle.setBusy(false);
