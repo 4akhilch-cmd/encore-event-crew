@@ -1,0 +1,40 @@
+/**
+ * @module ui/dom
+ * Safe, minimal DOM helpers. All text is set via `textContent` only;
+ * no `innerHTML` or inline style strings are ever used.
+ */
+
+/** Options for creating an HTML element with safe attributes. */
+export interface ElOptions {
+  readonly className?: string;
+  readonly id?: string;
+  readonly text?: string;
+  readonly attrs?: Readonly<Record<string, string>>;
+}
+
+/** Creates an HTML element with optional class, id, textContent, and attributes. */
+export function el<K extends keyof HTMLElementTagNameMap>(
+  tag: K,
+  options: ElOptions = {},
+): HTMLElementTagNameMap[K] {
+  const node = document.createElement(tag);
+  if (options.className) node.className = options.className;
+  if (options.id) node.id = options.id;
+  if (options.text !== undefined) node.textContent = options.text;
+  if (options.attrs) {
+    for (const [key, value] of Object.entries(options.attrs)) {
+      node.setAttribute(key, value);
+    }
+  }
+  return node;
+}
+
+/** Removes all child nodes from an element safely without innerHTML. */
+export function clear(node: HTMLElement): void {
+  node.replaceChildren();
+}
+
+/** Sets a CSS custom property on an element (used for dynamic bar widths). */
+export function setCssVar(node: HTMLElement, name: `--${string}`, value: string): void {
+  node.style.setProperty(name, value);
+}

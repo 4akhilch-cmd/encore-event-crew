@@ -1,1 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><title>NextMove</title><rect width="32" height="32" rx="8" fill="#1D5C46"/><path d="M8 8h4v4H8zM16 8h4v4h-4zM12 12h4v4h-4zM20 12h4v4h-4zM8 16h4v4H8zM16 16h4v4h-4zM12 20h4v4h-4zM20 20h4v4h-4z" fill="#FAF6EE" opacity=".12"/><path d="M10 23V10.5h11" fill="none" stroke="#FAF6EE" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><rect x="7.5" y="20.5" width="5" height="5" rx="1.5" fill="#FAF6EE"/><circle cx="22.5" cy="10.5" r="3.5" fill="#F2A271"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <title>Encore</title>
+  <rect width="32" height="32" rx="7" fill="#0B1020" />
+  <rect x="1" y="1" width="30" height="30" rx="6" fill="none" stroke="#243159" stroke-width="1.5" />
+  <circle cx="9.5" cy="11" r="3" fill="#8AB4FF" />
+  <circle cx="16" cy="11" r="3" fill="#7EE0B5" />
+  <circle cx="22.5" cy="11" r="3" fill="#FF6B6B" />
+  <rect x="7" y="19" width="18" height="4" rx="2" fill="#C6F432" />
+</svg>
