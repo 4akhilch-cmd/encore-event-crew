@@ -38,3 +38,5 @@ Done when: every rule has a passing and a failing test.
 
 ## Finish
 Write `briefs/DONE-AG-C.md`: tasks done, check summary, anything unfinished. Don't push, don't add dependencies, don't ask questions (note choices in `docs/DECISIONS.md`). Stuck > 3 attempts → note and move on.
+
+Git note: if git says "dubious ownership", run `git config --global --add safe.directory C:/dev/promptwars-ss` once.

@@ -34,3 +34,5 @@ Tabs: **Schedule** (vertical timeline grouped by phase, dates via `formatDateLon
 
 ## Finish
 Write `briefs/DONE-AG-B.md`: tasks done, check summary, anything unfinished. Don't push, don't add dependencies, don't ask questions (note choices in `docs/DECISIONS.md` — append only). Stuck > 3 attempts → note and move on. A human will take over UI polishing around 13:20, so leave the code clean and readable.
+
+Git note: if git says "dubious ownership", run `git config --global --add safe.directory C:/dev/promptwars-ss` once.
