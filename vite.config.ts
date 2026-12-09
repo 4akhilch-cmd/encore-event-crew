@@ -8,7 +8,7 @@ import { defineConfig, loadEnv, type Plugin } from 'vite';
 import type { ApiHandler } from './src/lib/http';
 
 /** Add every new `api/<name>.ts` route here so `npm run dev` serves it. */
-const API_ROUTES = new Set(['ask', 'health', 'mastermind', 'workhorse', 'critic']);
+const API_ROUTES = new Set(['health', 'mastermind', 'workhorse', 'critic']);
 
 const SERVER_ENV_KEYS = ['GEMINI_API_KEY', 'GEMINI_MODEL', 'GEMINI_EMBED_MODEL'] as const;
 
