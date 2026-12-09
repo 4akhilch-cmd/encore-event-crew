@@ -383,7 +383,7 @@ export function baselineMastermind(input: EventInput): MastermindPlan {
 }
 
 /** Builds deterministic schedule milestones scaled or compressed to the available lead time. */
-function buildBaselineSchedule(input: EventInput): readonly ScheduleItem[] {
+export function baselineSchedule(input: EventInput): readonly ScheduleItem[] {
   const leadDays = Math.max(0, daysBetween(input.today, input.eventDate));
   const content = EVENT_CONTENT[input.eventType];
   if (leadDays < EVENT.shortNoticeDays) {
@@ -403,7 +403,7 @@ function buildBaselineSchedule(input: EventInput): readonly ScheduleItem[] {
 }
 
 /** Builds deterministic integer-rupee budget lines whose sum equals `input.budget` exactly. */
-function buildBaselineBudget(input: EventInput): readonly BudgetLine[] {
+export function baselineBudget(input: EventInput): readonly BudgetLine[] {
   const entries = Object.entries(BUDGET_SHARES[input.eventType]);
   let allocated = 0;
   return entries.map(([category, share], idx) => {
@@ -419,7 +419,7 @@ function buildBaselineBudget(input: EventInput): readonly BudgetLine[] {
 }
 
 /** Builds 12 event-type-specific checklist items with monotonic due dates in `[today, eventDate]`. */
-function buildBaselineChecklist(input: EventInput): readonly ChecklistItem[] {
+export function baselineChecklist(input: EventInput): readonly ChecklistItem[] {
   const leadDays = Math.max(0, daysBetween(input.today, input.eventDate));
   const texts = EVENT_CONTENT[input.eventType].checklist;
   const count = texts.length;
@@ -433,10 +433,10 @@ function buildBaselineChecklist(input: EventInput): readonly ChecklistItem[] {
 /** Builds a deterministic Workhorse deliverable (`schedule`, `budget` or `checklist`). */
 export function baselineArtifact(input: EventInput, workstream: Workstream): Artifact {
   if (workstream === 'schedule') {
-    return { workstream: 'schedule', items: buildBaselineSchedule(input) };
+    return { workstream: 'schedule', items: baselineSchedule(input) };
   }
   if (workstream === 'budget') {
-    return { workstream: 'budget', lines: buildBaselineBudget(input) };
+    return { workstream: 'budget', lines: baselineBudget(input) };
   }
-  return { workstream: 'checklist', items: buildBaselineChecklist(input) };
+  return { workstream: 'checklist', items: baselineChecklist(input) };
 }
