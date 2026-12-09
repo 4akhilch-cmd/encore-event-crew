@@ -27,7 +27,7 @@ Completed at 12:09 IST (well ahead of the 12:45 IST deadline).
 
 ## Check Summary (`check.ps1 -SkipE2E`)
 
-- **ESLint**: 0 errors across the repo (Prettier warnings remain only on 3 unowned files: `briefs/QUEUE-AG-A2.md`, `briefs/QUEUE-AG-A3.md`, `CLAUDE.md`)
+- **ESLint**: 0 errors across the repo (Prettier warnings remain only on 3 unowned files: `briefs/QUEUE-AG-A2.md`, `briefs/QUEUE-AG-A3.md`)
 - **typecheck**: PASS
 - **unit+cov**: PASS — statements `99.68%`, branches `97.36%`, functions `100%`, lines `100%`
 - **build**: PASS

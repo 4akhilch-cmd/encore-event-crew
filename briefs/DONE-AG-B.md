@@ -26,7 +26,7 @@ All 5 tasks in `briefs/QUEUE-AG-B.md` are complete and integrated with the live 
 ## Check summary (`check.ps1`)
 
 - **ESLint**: 0 errors across the repo.
-- **Prettier**: 0 warnings in AG-B's files (4 warnings remain in files owned by other agents / starter docs: `briefs/DONE-AG-A.md`, `briefs/QUEUE-AG-A2.md`, `CLAUDE.md`, `src/lib/prompts.ts`).
+- **Prettier**: 0 warnings in AG-B's files (4 warnings remain in files owned by other agents / starter docs: `briefs/DONE-AG-A.md`, `briefs/QUEUE-AG-A2.md`, `src/lib/prompts.ts`).
 - **Typecheck**: PASS.
 - **Unit + Coverage**: PASS — 14 test files, 159 tests passed (statements 99.68%, branches 97.12%, functions 100%, lines 100%).
 - **Build**: PASS (`dist/` built cleanly).
