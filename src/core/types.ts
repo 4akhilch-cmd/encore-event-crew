@@ -7,13 +7,7 @@
 
 /** Kinds of event the planner supports. */
 export type EventType =
-  | 'wedding'
-  | 'birthday'
-  | 'conference'
-  | 'corporate'
-  | 'party'
-  | 'meetup'
-  | 'other';
+  'wedding' | 'birthday' | 'conference' | 'corporate' | 'party' | 'meetup' | 'other';
 
 /** The four required user inputs (+ optional notes and the client's date). */
 export interface EventInput {
@@ -94,15 +88,7 @@ export type AgentName = 'mastermind' | 'workhorse' | 'devils-advocate';
 
 /** What happened in one step of the crew run. */
 export type AgentEventKind =
-  | 'start'
-  | 'plan'
-  | 'draft'
-  | 'reject'
-  | 'approve'
-  | 'revise'
-  | 'repair'
-  | 'fallback'
-  | 'done';
+  'start' | 'plan' | 'draft' | 'reject' | 'approve' | 'revise' | 'repair' | 'fallback' | 'done';
 
 /** One entry in the Agent room log. */
 export interface AgentEvent {
@@ -138,5 +124,8 @@ export interface AgentTransport {
     feedback: readonly Issue[],
     previous?: Artifact,
   ): Promise<{ source: Source; artifact: Artifact }>;
-  critic(input: EventInput, artifact: Artifact): Promise<{ source: Source; issues: readonly Issue[] }>;
+  critic(
+    input: EventInput,
+    artifact: Artifact,
+  ): Promise<{ source: Source; issues: readonly Issue[] }>;
 }

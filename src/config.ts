@@ -32,13 +32,57 @@ export const APP = {
 
 /** Budget share per category (fractions summing to 1) for each event type. */
 export const BUDGET_SHARES = {
-  wedding: { Venue: 0.25, Catering: 0.35, Decor: 0.12, Entertainment: 0.1, Photography: 0.08, Logistics: 0.04, Contingency: 0.06 },
-  birthday: { Venue: 0.2, Catering: 0.4, Decor: 0.15, Entertainment: 0.12, Photography: 0.05, Contingency: 0.08 },
-  conference: { Venue: 0.3, Catering: 0.25, 'AV & tech': 0.15, Marketing: 0.1, Speakers: 0.08, Logistics: 0.05, Contingency: 0.07 },
-  corporate: { Venue: 0.28, Catering: 0.32, 'AV & tech': 0.12, Entertainment: 0.1, Logistics: 0.08, Contingency: 0.1 },
+  wedding: {
+    Venue: 0.25,
+    Catering: 0.35,
+    Decor: 0.12,
+    Entertainment: 0.1,
+    Photography: 0.08,
+    Logistics: 0.04,
+    Contingency: 0.06,
+  },
+  birthday: {
+    Venue: 0.2,
+    Catering: 0.4,
+    Decor: 0.15,
+    Entertainment: 0.12,
+    Photography: 0.05,
+    Contingency: 0.08,
+  },
+  conference: {
+    Venue: 0.3,
+    Catering: 0.25,
+    'AV & tech': 0.15,
+    Marketing: 0.1,
+    Speakers: 0.08,
+    Logistics: 0.05,
+    Contingency: 0.07,
+  },
+  corporate: {
+    Venue: 0.28,
+    Catering: 0.32,
+    'AV & tech': 0.12,
+    Entertainment: 0.1,
+    Logistics: 0.08,
+    Contingency: 0.1,
+  },
   party: { Venue: 0.2, Catering: 0.4, Decor: 0.12, Entertainment: 0.18, Contingency: 0.1 },
-  meetup: { Venue: 0.25, Catering: 0.35, 'AV & tech': 0.15, Marketing: 0.1, Swag: 0.07, Contingency: 0.08 },
-  other: { Venue: 0.25, Catering: 0.35, Decor: 0.1, Entertainment: 0.1, Logistics: 0.1, Contingency: 0.1 },
+  meetup: {
+    Venue: 0.25,
+    Catering: 0.35,
+    'AV & tech': 0.15,
+    Marketing: 0.1,
+    Swag: 0.07,
+    Contingency: 0.08,
+  },
+  other: {
+    Venue: 0.25,
+    Catering: 0.35,
+    Decor: 0.1,
+    Entertainment: 0.1,
+    Logistics: 0.1,
+    Contingency: 0.1,
+  },
 } as const;
 
 /** Minimum realistic catering spend per guest, in rupees, per event type. */
