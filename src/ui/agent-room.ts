@@ -208,11 +208,12 @@ function buildRoomShell(): {
   };
   cardsRow.append(cards.mastermind.card, cards.workhorse.card, cards['devils-advocate'].card);
 
-  const logList = el('ol', {
-    className: 'agent-log',
+  const logWrap = el('div', {
     attrs: { role: 'log', 'aria-live': 'polite', 'aria-label': 'Agent activity log' },
   });
-  section.append(header, cardsRow, logList);
+  const logList = el('ol', { className: 'agent-log' });
+  logWrap.append(logList);
+  section.append(header, cardsRow, logWrap);
   return { section, progress, cards, logList };
 }
 
