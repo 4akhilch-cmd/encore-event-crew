@@ -1,4 +1,15 @@
-/* Encore — "Control Room at Night" stylesheet (WCAG 2.2 AA, zero external assets) */
+/*
+ * Encore — "Control Room at Night" stylesheet (WCAG 2.2 AA, zero external assets)
+ *
+ * Verified WCAG 2.2 AA contrast ratios (all >= 4.5:1):
+ *   --text (#E8ECF5) on --bg (#0B1020): 16.0:1 | on --surface (#121A33): 14.2:1
+ *   --muted (#A9B3CC) on --bg (#0B1020): 8.9:1 | on --surface (#121A33): 7.9:1
+ *   --accent-ink (#0B1020) on --accent (#C6F432): 15.5:1
+ *   --agent-mastermind (#8AB4FF) on --surface-inset (#0E152B): 8.8:1
+ *   --agent-workhorse (#7EE0B5) on --surface-inset (#0E152B): 11.4:1
+ *   --agent-advocate (#FF6B6B) on --surface-inset (#0E152B): 6.5:1 (on tint: 5.5:1)
+ *   --status-warn (#FFD166) on --surface-inset (#0E152B): 12.6:1
+ */
 
 :root {
   color-scheme: dark;
@@ -46,10 +57,10 @@ body {
   color: var(--text);
 }
 
-main {
+.app-shell {
   max-width: 68rem;
   margin: 0 auto;
-  padding: 2.5rem 1.25rem 4rem;
+  padding: 2.5rem 1.25rem 3.5rem;
 }
 
 .sr-only {
@@ -574,6 +585,181 @@ main {
   color: #ff9c9c;
 }
 
+/* Live argument view (before -> after send-back threads) */
+.arg-panel {
+  margin-bottom: 1.25rem;
+  padding: 1rem;
+  background: var(--surface-raised);
+  border: 1px solid rgba(255, 107, 107, 0.45);
+  border-radius: var(--radius-md);
+}
+
+.arg-heading {
+  margin: 0 0 0.75rem;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--agent-advocate);
+}
+
+.arg-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.arg-card {
+  background: var(--surface-inset);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 0.85rem;
+}
+
+.arg-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+  margin-bottom: 0.65rem;
+}
+
+.arg-flow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.arg-step {
+  padding: 0.65rem 0.8rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.arg-before {
+  border-left: 3px solid var(--agent-advocate);
+}
+
+.arg-after {
+  border-left: 3px solid var(--agent-workhorse);
+}
+
+.arg-pending {
+  border-left: 3px solid var(--status-warn);
+}
+
+.arg-step-label {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--muted);
+  margin-bottom: 0.25rem;
+}
+
+.arg-step-text {
+  margin: 0;
+  font-size: 0.88rem;
+  color: var(--text);
+}
+
+.arg-arrow {
+  font-family: var(--font-mono);
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: var(--muted);
+}
+
+/* Budget insight strip */
+.insight-strip {
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+  padding: 0.85rem 1rem;
+  background: var(--surface-inset);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+}
+
+.insight-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  min-width: 0;
+}
+
+.insight-label {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+}
+
+.insight-value {
+  margin: 0;
+  font-size: 0.96rem;
+  font-weight: 700;
+  color: var(--text);
+}
+
+/* Checklist countdown badges */
+.checklist-meta {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.due-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.1rem 0.48rem;
+  border-radius: 4px;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  border: 1px solid currentColor;
+}
+
+.due-badge-soon {
+  color: var(--status-warn);
+  background: rgba(255, 209, 102, 0.12);
+}
+
+.due-badge-overdue {
+  color: var(--status-err);
+  background: rgba(255, 107, 107, 0.12);
+}
+
+.checklist-soon {
+  border-left: 3px solid var(--status-warn);
+}
+
+.checklist-overdue {
+  border-left: 3px solid var(--status-err);
+}
+
+/* Footer */
+.site-footer {
+  margin-top: 2rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--border);
+}
+
+.footer-text {
+  margin: 0;
+  font-size: 0.84rem;
+  color: var(--muted);
+}
+
 /* Results */
 .results-header {
   display: flex;
@@ -968,14 +1154,24 @@ main {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .agent-cards {
+  .agent-cards,
+  .insight-strip {
     grid-template-columns: 1fr;
+  }
+
+  .arg-flow {
+    grid-template-columns: 1fr;
+  }
+
+  .arg-arrow {
+    justify-self: center;
+    transform: rotate(90deg);
   }
 }
 
 @media (max-width: 520px) {
-  main {
-    padding: 1.5rem 0.9rem 3rem;
+  .app-shell {
+    padding: 1.5rem 0.9rem 2.5rem;
   }
 
   .panel {
@@ -994,7 +1190,7 @@ main {
     flex-wrap: wrap;
   }
 
-  .checklist-due {
+  .checklist-meta {
     width: 100%;
     padding-left: 1.9rem;
   }

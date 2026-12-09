@@ -1,7 +1,7 @@
 /**
  * @module ui/app
  * Root Encore UI: mounts the hero, event-input form, live Agent room,
- * tabbed Results view, and export controls.
+ * tabbed Results view, export controls, and shareable `#plan=` URL hydration.
  */
 import { APP } from '../config';
 import { runCrew } from '../core/orchestrator';
@@ -11,7 +11,9 @@ import { createAgentRoom } from './agent-room';
 import { el } from './dom';
 import { createExportBar } from './export';
 import { createEventForm } from './form';
+import { todayIso } from './format';
 import { createResultsView } from './results';
+import { decodePlanHash } from './share';
 
 function buildHero(): HTMLElement {
   const header = el('header', { className: 'hero' });
@@ -35,7 +37,22 @@ function buildHero(): HTMLElement {
   return header;
 }
 
-/** Mounts the Encore event-planning application into the given root element. */
+function buildFooter(): HTMLElement {
+  const footer = el('footer', { className: 'site-footer' });
+  footer.append(
+    el('p', {
+      className: 'footer-text',
+      text: 'Rules decide every total and date; Gemini drafts and explains.',
+    }),
+  );
+  return footer;
+}
+
+/**
+ * Mounts the Encore event-planning application into the given root element.
+ * Automatically hydrates and runs if a valid `#plan=` share hash is present.
+ * @param root Container element (`#app`).
+ */
 export function mountApp(root: HTMLElement): void {
   const agentRoom = createAgentRoom();
   const resultsView = createResultsView();
@@ -58,5 +75,13 @@ export function mountApp(root: HTMLElement): void {
   };
 
   const formHandle = createEventForm(handleSubmit);
-  root.append(buildHero(), formHandle.section, agentRoom.section, resultsView.section);
+  const main = el('main', { id: 'main', attrs: { tabindex: '-1' } });
+  main.append(formHandle.section, agentRoom.section, resultsView.section);
+  root.append(buildHero(), main, buildFooter());
+
+  const shared = decodePlanHash(window.location.hash, todayIso());
+  if (shared) {
+    formHandle.setValues(shared);
+    handleSubmit(shared);
+  }
 }

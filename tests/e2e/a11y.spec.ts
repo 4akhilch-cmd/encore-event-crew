@@ -2,16 +2,18 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, type Page, test } from '@playwright/test';
 import { baselineArtifact, baselineMastermind } from '../../src/core/baseline';
 import type { EventInput, Issue, MastermindTask } from '../../src/core/types';
+import { encodePlanHash } from '../../src/ui/share';
 
-async function mockAgentApis(page: Page): Promise<void> {
+async function mockAgentApis(page: Page, workhorseDelayMs = 0): Promise<void> {
   await page.route('**/api/mastermind', async (route) => {
     const body = route.request().postDataJSON() as { input: EventInput };
-    await route.fulfill({
-      json: { source: 'ai', plan: baselineMastermind(body.input) },
-    });
+    await route.fulfill({ json: { source: 'ai', plan: baselineMastermind(body.input) } });
   });
 
   await page.route('**/api/workhorse', async (route) => {
+    if (workhorseDelayMs > 0) {
+      await new Promise((r) => setTimeout(r, workhorseDelayMs));
+    }
     const body = route.request().postDataJSON() as {
       input: EventInput;
       task: MastermindTask;
@@ -19,7 +21,6 @@ async function mockAgentApis(page: Page): Promise<void> {
     };
     const artifact = baselineArtifact(body.input, body.task.workstream);
     if (artifact.workstream === 'budget' && body.feedback.length === 0) {
-      // Deliberately overshoot by ₹42,000 on round 1 so Devil's Advocate sends it back.
       const overBudget = {
         workstream: 'budget' as const,
         lines: artifact.lines.map((line, idx) =>
@@ -37,83 +38,92 @@ async function mockAgentApis(page: Page): Promise<void> {
   });
 }
 
-async function assertAccessibleAndNoOverflow(page: Page): Promise<void> {
+async function assertZeroAxeViolationsAndNoOverflow(page: Page): Promise<void> {
   const results = await new AxeBuilder({ page })
     .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
     .analyze();
-  const severe = results.violations.filter(
-    (v) => v.impact === 'serious' || v.impact === 'critical',
-  );
-  expect(severe.map((v) => `${v.id}: ${v.help}`)).toEqual([]);
+  expect(results.violations.map((v) => `${v.impact ?? 'unknown'}:${v.id} - ${v.help}`)).toEqual([]);
   const overflow = await page.evaluate(
     () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
   );
   expect(overflow).toBeLessThanOrEqual(1);
 }
 
-test.beforeEach(async ({ page }) => {
+test('empty form: zero axe violations of any severity and no overflow', async ({ page }) => {
   await mockAgentApis(page);
-});
-
-test('empty form: zero serious/critical WCAG 2.2 AA violations and no overflow', async ({
-  page,
-}) => {
   await page.goto('/');
   await expect(page.getByRole('heading', { level: 1 })).toContainText(
     'Plan the event. Let the agents argue about it.',
   );
-  await assertAccessibleAndNoOverflow(page);
+  await assertZeroAxeViolationsAndNoOverflow(page);
 });
 
-test('full journey: example -> plan -> results tabs -> checklist persists -> axe clean', async ({
+test('running state: aria-busy active and zero axe violations', async ({ page }) => {
+  await mockAgentApis(page, 600);
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Try an example' }).click();
+  await page.getByRole('button', { name: 'Plan my event' }).click();
+  await expect(page.locator('.agent-room')).toHaveAttribute('aria-busy', 'true');
+  await assertZeroAxeViolationsAndNoOverflow(page);
+  await expect(page.getByRole('heading', { name: 'Your event plan' })).toBeVisible();
+  await expect(page.locator('.agent-room')).toHaveAttribute('aria-busy', 'false');
+});
+
+test('full journey: argument view, focus handoff, insights, checklist persistence, axe clean', async ({
   page,
 }) => {
+  await mockAgentApis(page);
   await page.goto('/');
   await page.getByRole('button', { name: 'Try an example' }).click();
   await page.getByRole('button', { name: 'Plan my event' }).click();
 
-  // Agent room shows Devil's Advocate rejection and approval.
-  await expect(page.getByRole('heading', { name: 'Agent room' })).toBeVisible();
-  await expect(page.getByText('SENT BACK').first()).toBeVisible();
-  await expect(page.getByText('APPROVED').first()).toBeVisible();
+  // Focus moves to the results heading when done.
+  const resultsHeading = page.getByRole('heading', { name: 'Your event plan' });
+  await expect(resultsHeading).toBeVisible();
+  await expect(resultsHeading).toBeFocused();
 
-  // Results section with all 4 tabs visible.
-  await expect(page.getByRole('heading', { name: 'Your event plan' })).toBeVisible();
+  // Live argument view links Devil's Advocate rejection -> Workhorse fix.
+  await expect(page.getByRole('heading', { name: 'Live send-backs & fixes' })).toBeVisible();
+  await expect(page.locator('.arg-panel')).toContainText('RESOLVED');
+
+  // Keyboard tab navigation to Budget + insight strip + exact total.
   const scheduleTab = page.getByRole('tab', { name: 'Schedule' });
   const budgetTab = page.getByRole('tab', { name: 'Budget' });
-  const checklistTab = page.getByRole('tab', { name: 'Checklist' });
-  const trailTab = page.getByRole('tab', { name: 'Review trail' });
-
-  await expect(scheduleTab).toHaveAttribute('aria-selected', 'true');
-  await expect(budgetTab).toBeVisible();
-  await expect(checklistTab).toBeVisible();
-  await expect(trailTab).toBeVisible();
-
-  // Keyboard navigation across tabs.
   await scheduleTab.focus();
   await page.keyboard.press('ArrowRight');
   await expect(budgetTab).toHaveAttribute('aria-selected', 'true');
+  await expect(page.locator('.insight-strip')).toContainText('₹4,000');
   await expect(page.getByRole('table')).toContainText('₹6,00,000');
 
-  // Review trail proves the Devil's Advocate send-back is recorded.
-  await trailTab.click();
-  await expect(page.getByRole('tabpanel', { name: 'Review trail' })).toContainText('SENT BACK');
-
   // Checklist tick persists across reload.
-  await checklistTab.click();
-  const firstCheckbox = page.getByRole('checkbox').first();
-  await firstCheckbox.check();
+  await page.getByRole('tab', { name: 'Checklist' }).click();
+  await page.getByRole('checkbox').first().check();
   await expect(page.locator('.checklist-progress')).toContainText('1 /');
 
-  // Axe check on the populated results view.
-  await assertAccessibleAndNoOverflow(page);
+  // Zero axe violations of ANY severity on the populated results view.
+  await assertZeroAxeViolationsAndNoOverflow(page);
 
-  // Reload and re-run the same example input -> checklist tick still checked.
+  // Reload and re-run -> checklist tick persists.
   await page.reload();
   await page.getByRole('button', { name: 'Try an example' }).click();
   await page.getByRole('button', { name: 'Plan my event' }).click();
   await expect(page.getByRole('heading', { name: 'Your event plan' })).toBeVisible();
   await page.getByRole('tab', { name: 'Checklist' }).click();
   await expect(page.getByRole('checkbox').first()).toBeChecked();
-  await expect(page.locator('.checklist-progress')).toContainText('1 /');
+});
+
+test('shareable #plan= link hydrates form and auto-runs the crew', async ({ page }) => {
+  await mockAgentApis(page);
+  const futureDate = new Date(Date.now() + 30 * 86_400_000).toISOString().slice(0, 10);
+  const hash = encodePlanHash({
+    eventType: 'conference',
+    eventDate: futureDate,
+    budget: 250_000,
+    guests: 80,
+    today: new Date().toISOString().slice(0, 10),
+  });
+  await page.goto(`/${hash}`);
+  await expect(page.getByRole('heading', { name: 'Your event plan' })).toBeVisible();
+  await expect(page.locator('.summary-strip')).toContainText('Conference');
+  await expect(page.locator('.summary-strip')).toContainText('₹2,50,000');
 });

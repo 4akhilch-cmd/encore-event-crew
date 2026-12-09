@@ -1,15 +1,17 @@
 /**
  * @module ui/export
  * Export helpers and toolbar for a finished `FinalPlan`: plain-text clipboard
- * copy, RFC 5545 all-day `.ics` calendar download, and print trigger.
+ * copy, shareable `#plan=...` link copy, RFC 5545 all-day `.ics` download, and
+ * print trigger.
  */
 import { addDays, formatDateLong, isIsoDate } from '../core/dates';
 import type { FinalPlan, ScheduleItem } from '../core/types';
+import { UI } from './constants';
 import { el } from './dom';
 import { formatEventType, formatRupees, hashEventInput } from './format';
+import { encodePlanHash } from './share';
 
 const CRLF = '\r\n';
-const DOWNLOAD_REVOKE_DELAY_MS = 1_000;
 
 function compactIsoDate(iso: string): string {
   return iso.replace(/-/g, '');
@@ -49,7 +51,11 @@ function buildVevent(
   ];
 }
 
-/** Builds a valid RFC 5545 `.ics` calendar string containing all-day VEVENTs. */
+/**
+ * Builds a valid RFC 5545 `.ics` calendar string containing all-day VEVENTs.
+ * @param plan Finished event plan.
+ * @returns CRLF-delimited VCALENDAR string.
+ */
 export function buildIcs(plan: FinalPlan): string {
   const stampDate = isIsoDate(plan.input.today) ? compactIsoDate(plan.input.today) : '20260101';
   const dtstamp = `${stampDate}T000000Z`;
@@ -68,7 +74,11 @@ export function buildIcs(plan: FinalPlan): string {
   return lines.join(CRLF);
 }
 
-/** Formats a finished `FinalPlan` as clean plain text for clipboard export. */
+/**
+ * Formats a finished `FinalPlan` as clean plain text for clipboard export.
+ * @param plan Finished event plan.
+ * @returns Human-readable plain-text plan summary.
+ */
 export function buildPlanText(plan: FinalPlan): string {
   const typeLabel = formatEventType(plan.input.eventType);
   const totalBudget = plan.budget.reduce((sum, line) => sum + line.amount, 0);
@@ -106,53 +116,57 @@ function triggerIcsDownload(plan: FinalPlan): void {
   link.remove();
   globalThis.setTimeout(() => {
     URL.revokeObjectURL(url);
-  }, DOWNLOAD_REVOKE_DELAY_MS);
+  }, UI.downloadRevokeDelayMs);
 }
 
-function attachCopyHandler(btn: HTMLButtonElement, status: HTMLElement, plan: FinalPlan): void {
-  btn.addEventListener('click', () => {
-    const text = buildPlanText(plan);
-    void navigator.clipboard
-      .writeText(text)
-      .then(() => {
-        status.textContent = 'Copied plan to clipboard.';
-      })
-      .catch(() => {
-        status.textContent = 'Clipboard unavailable in this browser.';
-      });
+function copyTextToClipboard(text: string, status: HTMLElement, okMessage: string): void {
+  void navigator.clipboard
+    .writeText(text)
+    .then(() => {
+      status.textContent = okMessage;
+    })
+    .catch(() => {
+      status.textContent = 'Clipboard unavailable in this browser.';
+    });
+}
+
+function buildActionBtn(label: string, onClick: () => void): HTMLButtonElement {
+  const btn = el('button', {
+    className: 'btn btn-secondary btn-compact',
+    text: label,
+    attrs: { type: 'button' },
   });
+  btn.addEventListener('click', onClick);
+  return btn;
 }
 
-/** Creates the Export toolbar ("Copy as text", "Download calendar (.ics)", "Print"). */
+/**
+ * Creates the Export toolbar: copy text, copy share link, download `.ics`, print.
+ * @param plan Finished event plan.
+ * @returns Toolbar container element.
+ */
 export function createExportBar(plan: FinalPlan): HTMLElement {
   const wrap = el('div', { className: 'export-bar' });
-  const copyBtn = el('button', {
-    className: 'btn btn-secondary btn-compact',
-    text: 'Copy as text',
-    attrs: { type: 'button' },
-  });
-  const icsBtn = el('button', {
-    className: 'btn btn-secondary btn-compact',
-    text: 'Download calendar (.ics)',
-    attrs: { type: 'button' },
-  });
-  const printBtn = el('button', {
-    className: 'btn btn-secondary btn-compact',
-    text: 'Print',
-    attrs: { type: 'button' },
-  });
   const status = el('span', {
     className: 'export-status',
     attrs: { role: 'status', 'aria-live': 'polite' },
   });
-  attachCopyHandler(copyBtn, status, plan);
-  icsBtn.addEventListener('click', () => {
+  const copyBtn = buildActionBtn('Copy as text', () => {
+    copyTextToClipboard(buildPlanText(plan), status, 'Copied plan to clipboard.');
+  });
+  const shareBtn = buildActionBtn('Copy share link', () => {
+    const hash = encodePlanHash(plan.input);
+    const shareUrl = `${window.location.origin}${window.location.pathname}${hash}`;
+    window.history.replaceState(null, '', hash);
+    copyTextToClipboard(shareUrl, status, 'Shareable link copied.');
+  });
+  const icsBtn = buildActionBtn('Download calendar (.ics)', () => {
     triggerIcsDownload(plan);
     status.textContent = 'Calendar file downloaded.';
   });
-  printBtn.addEventListener('click', () => {
+  const printBtn = buildActionBtn('Print', () => {
     window.print();
   });
-  wrap.append(copyBtn, icsBtn, printBtn, status);
+  wrap.append(copyBtn, shareBtn, icsBtn, printBtn, status);
   return wrap;
 }

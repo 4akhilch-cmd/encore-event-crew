@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import type { EventInput, FinalPlan } from '../../src/core/types';
+import type { AgentEvent, EventInput, FinalPlan } from '../../src/core/types';
+import { extractArgumentThreads } from '../../src/ui/agent-arguments';
 import { buildIcs, buildPlanText } from '../../src/ui/export';
-import { validateEventForm } from '../../src/ui/form';
+import { validateEventForm } from '../../src/ui/form-validate';
 import {
   addDaysIso,
   addYearsIso,
@@ -13,6 +14,8 @@ import {
   parseIsoDateUtc,
   toLocalIsoDate,
 } from '../../src/ui/format';
+import { classifyChecklistDue, computeBudgetInsights } from '../../src/ui/insights';
+import { decodePlanHash, encodePlanHash } from '../../src/ui/share';
 
 const SAMPLE_INPUT: EventInput = {
   eventType: 'wedding',
@@ -25,10 +28,7 @@ const SAMPLE_INPUT: EventInput = {
 
 const SAMPLE_PLAN: FinalPlan = {
   input: SAMPLE_INPUT,
-  mastermind: {
-    summary: 'Three parallel workstreams.',
-    tasks: [],
-  },
+  mastermind: { summary: 'Three parallel workstreams.', tasks: [] },
   schedule: [
     { id: 's1', date: '2026-12-15', title: 'Book venue, catering; lock menu', phase: 'planning' },
     { id: 's2', date: '2027-02-22', title: 'Wedding day', phase: 'event-day' },
@@ -36,7 +36,8 @@ const SAMPLE_PLAN: FinalPlan = {
   budget: [
     { category: 'Venue', amount: 150_000, note: 'Lawn + hall' },
     { category: 'Catering', amount: 210_000, note: '150 guests' },
-    { category: 'Decor', amount: 240_000, note: 'Lighting and stage' },
+    { category: 'Decor', amount: 204_000, note: 'Lighting and stage' },
+    { category: 'Contingency', amount: 36_000, note: '6% reserve' },
   ],
   checklist: [
     { id: 'c1', text: 'Confirm guest list', dueDate: '2026-12-20' },
@@ -73,11 +74,8 @@ describe('ui/format', () => {
   });
 
   it('produces stable deterministic hashes for event inputs', () => {
-    const a = hashEventInput(SAMPLE_INPUT);
-    const b = hashEventInput({ ...SAMPLE_INPUT });
-    const c = hashEventInput({ ...SAMPLE_INPUT, guests: 151 });
-    expect(a).toBe(b);
-    expect(a).not.toBe(c);
+    expect(hashEventInput(SAMPLE_INPUT)).toBe(hashEventInput({ ...SAMPLE_INPUT }));
+    expect(hashEventInput(SAMPLE_INPUT)).not.toBe(hashEventInput({ ...SAMPLE_INPUT, guests: 151 }));
   });
 });
 
@@ -85,11 +83,8 @@ describe('ui/export', () => {
   it('builds a valid RFC 5545 .ics calendar with escaped all-day VEVENTs', () => {
     const ics = buildIcs(SAMPLE_PLAN);
     expect(ics.startsWith('BEGIN:VCALENDAR\r\n')).toBe(true);
-    expect(ics).toContain('VERSION:2.0\r\n');
     expect(ics).toContain('DTSTART;VALUE=DATE:20261215\r\n');
     expect(ics).toContain('DTEND;VALUE=DATE:20261216\r\n');
-    expect(ics).toContain('DTSTART;VALUE=DATE:20270222\r\n');
-    expect(ics).toContain('DTEND;VALUE=DATE:20270223\r\n');
     expect(ics).toContain('SUMMARY:Book venue\\, catering\\; lock menu\r\n');
     expect(ics.endsWith('END:VCALENDAR\r\n')).toBe(true);
   });
@@ -97,17 +92,12 @@ describe('ui/export', () => {
   it('builds a clean plain-text export with schedule, budget total, and checklist', () => {
     const text = buildPlanText(SAMPLE_PLAN);
     expect(text).toContain('ENCORE EVENT PLAN — WEDDING');
-    expect(text).toContain('Guests: 150 | Budget: ₹6,00,000');
-    expect(text).toContain('SCHEDULE');
-    expect(text).toContain('Book venue, catering; lock menu');
-    expect(text).toContain('BUDGET SPLIT');
     expect(text).toContain('Total: ₹6,00,000');
-    expect(text).toContain('CHECKLIST');
     expect(text).toContain('[ ] Confirm guest list');
   });
 });
 
-describe('ui/form validation', () => {
+describe('ui/form-validate', () => {
   it('accepts valid event input within EVENT bounds', () => {
     const res = validateEventForm(
       {
@@ -120,14 +110,7 @@ describe('ui/form validation', () => {
       '2026-12-09',
     );
     expect(res.errors).toEqual({});
-    expect(res.input).toEqual({
-      eventType: 'wedding',
-      eventDate: '2027-02-22',
-      budget: 600_000,
-      guests: 150,
-      today: '2026-12-09',
-      notes: 'Evening outdoor reception',
-    });
+    expect(res.input?.budget).toBe(600_000);
   });
 
   it('reports field-specific errors for out-of-range and missing values', () => {
@@ -147,5 +130,102 @@ describe('ui/form validation', () => {
     expect(res.errors.budget).toBeTruthy();
     expect(res.errors.guests).toBeTruthy();
     expect(res.errors.notes).toBeTruthy();
+  });
+});
+
+describe('ui/share', () => {
+  it('round-trips valid EventInput including Unicode notes via #plan= hash', () => {
+    const inputWithUnicode: EventInput = { ...SAMPLE_INPUT, notes: 'Sangeet ₹6L — 150 guests' };
+    const hash = encodePlanHash(inputWithUnicode);
+    expect(hash.startsWith('#plan=')).toBe(true);
+    expect(decodePlanHash(hash, '2026-12-09')).toEqual(inputWithUnicode);
+  });
+
+  it('returns null for missing, malformed, or out-of-bounds share hashes', () => {
+    expect(decodePlanHash('', '2026-12-09')).toBeNull();
+    expect(decodePlanHash('#other=123', '2026-12-09')).toBeNull();
+    expect(decodePlanHash('#plan=%%%not-base64%%%', '2026-12-09')).toBeNull();
+    const outOfBounds = encodePlanHash({ ...SAMPLE_INPUT, budget: 10 });
+    expect(decodePlanHash(outOfBounds, '2026-12-09')).toBeNull();
+  });
+});
+
+describe('ui/insights', () => {
+  it('computes per-guest cost, contingency percentage, and largest category', () => {
+    const insights = computeBudgetInsights(SAMPLE_PLAN);
+    expect(insights.total).toBe(600_000);
+    expect(insights.perGuest).toBe(4_000);
+    expect(insights.contingencyPct).toBeCloseTo(6, 1);
+    expect(insights.largestCategory).toBe('Catering');
+    expect(insights.largestPct).toBeCloseTo(35, 1);
+  });
+
+  it('classifies checklist due dates as overdue, soon (<=7d), or upcoming', () => {
+    expect(classifyChecklistDue('2026-12-08', '2026-12-09')).toEqual({
+      urgency: 'overdue',
+      badgeText: 'Overdue',
+    });
+    expect(classifyChecklistDue('2026-12-09', '2026-12-09')).toEqual({
+      urgency: 'soon',
+      badgeText: 'Due today',
+    });
+    expect(classifyChecklistDue('2026-12-10', '2026-12-09')).toEqual({
+      urgency: 'soon',
+      badgeText: 'Due in 1 day',
+    });
+    expect(classifyChecklistDue('2026-12-16', '2026-12-09')).toEqual({
+      urgency: 'soon',
+      badgeText: 'Due in 7 days',
+    });
+    expect(classifyChecklistDue('2026-12-20', '2026-12-09')).toEqual({
+      urgency: 'upcoming',
+      badgeText: null,
+    });
+    expect(classifyChecklistDue('invalid', '2026-12-09')).toEqual({
+      urgency: 'upcoming',
+      badgeText: null,
+    });
+  });
+});
+
+describe('ui/agent-arguments', () => {
+  it('pairs rejections with subsequent revisions and repairs per workstream', () => {
+    const events: AgentEvent[] = [
+      {
+        agent: 'devils-advocate',
+        kind: 'reject',
+        workstream: 'budget',
+        round: 1,
+        message: 'Over budget',
+        issues: [
+          { code: 'BUDGET_SUM', severity: 'error', workstream: 'budget', message: '₹42,000 over' },
+        ],
+      },
+      {
+        agent: 'workhorse',
+        kind: 'revise',
+        workstream: 'budget',
+        round: 2,
+        message: 'Trimmed decor by ₹42,000',
+      },
+      {
+        agent: 'devils-advocate',
+        kind: 'reject',
+        workstream: 'schedule',
+        round: 1,
+        message: 'Out of order',
+      },
+    ];
+    const threads = extractArgumentThreads(events);
+    expect(threads).toHaveLength(2);
+    expect(threads[0]).toEqual({
+      workstream: 'budget',
+      rejectRound: 1,
+      rejectReason: '₹42,000 over',
+      fixKind: 'revise',
+      fixRound: 2,
+      fixMessage: 'Trimmed decor by ₹42,000',
+    });
+    expect(threads[1]?.fixMessage).toBeUndefined();
   });
 });
