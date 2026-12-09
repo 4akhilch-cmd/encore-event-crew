@@ -5,14 +5,27 @@
  */
 import { baselineMastermind } from '../core/baseline';
 import type {
+  AgentEvent,
   Artifact,
+  BudgetLine,
+  ChecklistItem,
   EventInput,
+  FinalPlan,
   Issue,
   MastermindPlan,
   MastermindTask,
+  ScheduleItem,
   Source,
   Workstream,
 } from '../core/types';
+
+/** Outcome produced by a single workstream after its review/revision loop. */
+export interface WorkstreamOutcome {
+  readonly workstream: Workstream;
+  readonly artifact: Artifact;
+  readonly roundsUsed: number;
+  readonly repaired: boolean;
+}
 
 const WORKSTREAMS: readonly Workstream[] = ['schedule', 'budget', 'checklist'];
 
@@ -96,4 +109,47 @@ export function formatApproveMessage(
   if (roundsUsed === 0) return `Approved the ${workstream} on first review${warnSuffix}.`;
   const unit = roundsUsed === 1 ? 'revision' : 'revisions';
   return `Approved the ${workstream} after ${String(roundsUsed)} ${unit}${warnSuffix}.`;
+}
+
+/**
+ * Assembles the final plan payload from the three workstream outcomes.
+ *
+ * @param input - Validated event input.
+ * @param mastermind - Mastermind breakdown.
+ * @param outcomes - Completed outcomes for schedule, budget, and checklist.
+ * @param events - Chronological Agent room event log.
+ * @param sources - Recorded per-call response sources.
+ * @returns Complete {@link FinalPlan}.
+ */
+export function assemblePlan(
+  input: EventInput,
+  mastermind: MastermindPlan,
+  outcomes: readonly WorkstreamOutcome[],
+  events: readonly AgentEvent[],
+  sources: readonly Source[],
+): FinalPlan {
+  let schedule: readonly ScheduleItem[] = [];
+  let budget: readonly BudgetLine[] = [];
+  let checklist: readonly ChecklistItem[] = [];
+  const rounds: Record<Workstream, number> = { schedule: 0, budget: 0, checklist: 0 };
+  const repaired: Workstream[] = [];
+
+  for (const out of outcomes) {
+    rounds[out.workstream] = out.roundsUsed;
+    if (out.repaired) repaired.push(out.workstream);
+    if (out.artifact.workstream === 'schedule') schedule = out.artifact.items;
+    else if (out.artifact.workstream === 'budget') budget = out.artifact.lines;
+    else checklist = out.artifact.items;
+  }
+  return {
+    input,
+    mastermind,
+    schedule,
+    budget,
+    checklist,
+    rounds,
+    repaired,
+    events,
+    source: aggregateSource(sources),
+  };
 }

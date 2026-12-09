@@ -7,10 +7,11 @@
  */
 import { EVENT } from '../config';
 import {
-  aggregateSource,
+  assemblePlan,
   formatApproveMessage,
   formatDraftMessage,
   formatRejectMessage,
+  type WorkstreamOutcome,
 } from '../lib/orchestrator-helpers';
 import {
   safeCritic,
@@ -24,23 +25,13 @@ import type {
   AgentEvent,
   AgentTransport,
   Artifact,
-  BudgetLine,
-  ChecklistItem,
   EventInput,
   FinalPlan,
-  MastermindPlan,
+  Issue,
   MastermindTask,
-  ScheduleItem,
   Source,
   Workstream,
 } from './types';
-
-interface WorkstreamOutcome {
-  readonly workstream: Workstream;
-  readonly artifact: Artifact;
-  readonly roundsUsed: number;
-  readonly repaired: boolean;
-}
 
 interface ReviewInput {
   readonly input: EventInput;
@@ -48,6 +39,29 @@ interface ReviewInput {
   readonly draft: Artifact;
   readonly round: number;
   readonly roundsUsed: number;
+}
+
+/** Emits a rejection event, requests a Workhorse revision, and emits `revise`. */
+async function emitRejectAndRevise(
+  params: ReviewInput,
+  issues: readonly Issue[],
+  ctx: RunContext,
+): Promise<Artifact> {
+  const { input, task, draft, round } = params;
+  const ws = task.workstream;
+  const rejectMsg = formatRejectMessage(ws, issues);
+  ctx.emit({
+    agent: 'devils-advocate',
+    kind: 'reject',
+    workstream: ws,
+    round,
+    message: rejectMsg,
+    issues,
+  });
+  const revised = await safeWorkhorse(input, task, issues, draft, ctx);
+  const revMsg = `Revised the ${ws} to address Devil's Advocate feedback (round ${String(round)}).`;
+  ctx.emit({ agent: 'workhorse', kind: 'revise', workstream: ws, round, message: revMsg });
+  return revised;
 }
 
 /** Finalises a workstream after the revision loop, repairing with rules if errors remain. */
@@ -108,19 +122,7 @@ async function reviewRound(
     });
     return { approved: true, draft };
   }
-  const rejectMsg = formatRejectMessage(ws, issues);
-  ctx.emit({
-    agent: 'devils-advocate',
-    kind: 'reject',
-    workstream: ws,
-    round,
-    message: rejectMsg,
-    issues,
-  });
-  const revised = await safeWorkhorse(input, task, issues, draft, ctx);
-  const revMsg = `Revised the ${ws} to address Devil's Advocate feedback (round ${String(round)}).`;
-  ctx.emit({ agent: 'workhorse', kind: 'revise', workstream: ws, round, message: revMsg });
-  return { approved: false, draft: revised };
+  return { approved: false, draft: await emitRejectAndRevise(params, issues, ctx) };
 }
 
 /** Runs draft -> review -> revise -> repair for a single workstream. */
@@ -149,40 +151,6 @@ async function runWorkstream(
   return finaliseWorkstream(input, ws, draft, roundsUsed, ctx);
 }
 
-/** Assembles the final plan payload from the three workstream outcomes. */
-function assemblePlan(
-  input: EventInput,
-  mastermind: MastermindPlan,
-  outcomes: readonly WorkstreamOutcome[],
-  events: readonly AgentEvent[],
-  sources: readonly Source[],
-): FinalPlan {
-  let schedule: readonly ScheduleItem[] = [];
-  let budget: readonly BudgetLine[] = [];
-  let checklist: readonly ChecklistItem[] = [];
-  const rounds: Record<Workstream, number> = { schedule: 0, budget: 0, checklist: 0 };
-  const repaired: Workstream[] = [];
-
-  for (const out of outcomes) {
-    rounds[out.workstream] = out.roundsUsed;
-    if (out.repaired) repaired.push(out.workstream);
-    if (out.artifact.workstream === 'schedule') schedule = out.artifact.items;
-    else if (out.artifact.workstream === 'budget') budget = out.artifact.lines;
-    else checklist = out.artifact.items;
-  }
-  return {
-    input,
-    mastermind,
-    schedule,
-    budget,
-    checklist,
-    rounds,
-    repaired,
-    events,
-    source: aggregateSource(sources),
-  };
-}
-
 /**
  * Runs the full Mastermind -> Workhorse -> Devil's Advocate event-planning crew.
  *
@@ -198,24 +166,27 @@ export async function runCrew(
 ): Promise<FinalPlan> {
   const events: AgentEvent[] = [];
   const sources: Source[] = [];
-  const emit = (event: AgentEvent): void => {
-    events.push(event);
-    onEvent(event);
+  const ctx: RunContext = {
+    transport,
+    sources,
+    emit: (event) => {
+      events.push(event);
+      onEvent(event);
+    },
   };
-  const ctx: RunContext = { transport, emit, sources };
 
-  emit({
+  ctx.emit({
     agent: 'mastermind',
     kind: 'start',
     message: `Planning your ${input.eventType} for ${String(input.guests)} guests.`,
   });
   const mastermind = await safeMastermind(input, ctx);
-  emit({ agent: 'mastermind', kind: 'plan', message: mastermind.summary });
+  ctx.emit({ agent: 'mastermind', kind: 'plan', message: mastermind.summary });
 
   const outcomes = await Promise.all(
     mastermind.tasks.map((task) => runWorkstream(input, task, ctx)),
   );
-  emit({
+  ctx.emit({
     agent: 'mastermind',
     kind: 'done',
     message: `All 3 workstreams are ready for your ${input.eventType}.`,

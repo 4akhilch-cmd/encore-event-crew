@@ -18,14 +18,18 @@ interface CacheEntry<V> {
   readonly expiresAt: number;
 }
 
-/** Recursively canonicalises values so object key order never affects cache hashes. */
+/** Recursively canonicalises values so key order and string spacing never affect cache hashes. */
 function canonicalise(value: unknown): unknown {
+  if (typeof value === 'string') return value.trim().replace(/\s+/g, ' ');
   if (Array.isArray(value)) return value.map(canonicalise);
   if (value !== null && typeof value === 'object') {
+    const entries = Object.entries(value).sort(([a], [b]) => a.localeCompare(b));
     const sorted: Record<string, unknown> = {};
-    for (const key of Object.keys(value).sort()) {
-      const entry = (value as Record<string, unknown>)[key];
-      if (entry !== undefined) sorted[key] = canonicalise(entry);
+    for (const [key, entry] of entries) {
+      if (entry === undefined) continue;
+      const normalised = canonicalise(entry);
+      if (key === 'notes' && normalised === '') continue;
+      sorted[key] = normalised;
     }
     return sorted;
   }

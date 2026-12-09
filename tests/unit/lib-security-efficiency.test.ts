@@ -104,7 +104,7 @@ describe('efficiency: critic short-circuit and canonical cache normalisation', (
     await invoke(handler, {
       input: {
         today: validInput.today,
-        notes: validInput.notes,
+        notes: '  Outdoor   lawn  ',
         guests: validInput.guests,
         budget: validInput.budget,
         eventDate: validInput.eventDate,
@@ -112,6 +112,17 @@ describe('efficiency: critic short-circuit and canonical cache normalisation', (
       },
     });
     expect(gen).toHaveBeenCalledTimes(1);
+
+    const noNotes: EventInput = {
+      eventType: validInput.eventType,
+      eventDate: validInput.eventDate,
+      budget: validInput.budget,
+      guests: validInput.guests,
+      today: validInput.today,
+    };
+    await invoke(handler, { input: noNotes });
+    await invoke(handler, { input: { ...noNotes, notes: '   ' } });
+    expect(gen).toHaveBeenCalledTimes(2);
   });
 });
 

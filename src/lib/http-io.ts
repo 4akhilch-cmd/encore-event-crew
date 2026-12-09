@@ -104,10 +104,15 @@ export async function readRawBody(
     if (Buffer.byteLength(raw, 'utf8') > maxBytes) throw new BodyTooLargeError();
     return raw;
   }
-  if (!req[Symbol.asyncIterator]) return '';
+  const getIterator = req[Symbol.asyncIterator];
+  if (!getIterator) return '';
+  const iterator = getIterator.call(req);
   const chunks: Buffer[] = [];
   let total = 0;
-  for await (const chunk of req as AsyncIterable<Buffer | Uint8Array | string>) {
+  for (;;) {
+    const step = await iterator.next();
+    if (step.done) break;
+    const chunk = step.value;
     const buf = typeof chunk === 'string' ? Buffer.from(chunk, 'utf8') : Buffer.from(chunk);
     total += buf.byteLength;
     if (total > maxBytes) throw new BodyTooLargeError();

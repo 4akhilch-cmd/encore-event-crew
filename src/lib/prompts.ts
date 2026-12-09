@@ -5,10 +5,10 @@
  * and wrapped in `<user_input>` tags so the model treats it strictly as data.
  */
 import { API, EVENT, MIN_CATERING_PER_GUEST } from '../config';
+import { daysBetween } from '../core/dates';
 import type { Artifact, EventInput, Issue, MastermindTask, Workstream } from '../core/types';
 import { wrapUserInput } from './sanitise';
 
-const MS_PER_DAY = 86_400_000;
 const TARGET_SCHEDULE_MIN = 6;
 const TARGET_SCHEDULE_MAX = 8;
 const TARGET_BUDGET_MIN = 5;
@@ -59,19 +59,9 @@ export function buildUserPrompt(task: string, userText: string): string {
   return `${task}\n${wrapUserInput(userText, API.maxUserInputChars)}`;
 }
 
-/** Converts a `YYYY-MM-DD` string into UTC epoch milliseconds. */
-function isoToUtcMs(iso: string): number {
-  const y = Number(iso.slice(0, 4));
-  const m = Number(iso.slice(5, 7));
-  const d = Number(iso.slice(8, 10));
-  return Date.UTC(y, m - 1, d);
-}
-
 /** Computes derived numeric facts in code so the model never has to do arithmetic. */
 function formatEventFacts(input: EventInput): string {
-  const daysUntil = Math.round(
-    (isoToUtcMs(input.eventDate) - isoToUtcMs(input.today)) / MS_PER_DAY,
-  );
+  const daysUntil = daysBetween(input.today, input.eventDate);
   const budgetPerGuest = Math.round(input.budget / input.guests);
   const lines = [
     `Event type: ${input.eventType}`,
@@ -89,9 +79,7 @@ function formatEventFacts(input: EventInput): string {
 
 /** Computes exact numeric targets for a workstream so Workhorse never guesses thresholds. */
 function workstreamRules(workstream: Workstream, input: EventInput): string {
-  const daysUntil = Math.round(
-    (isoToUtcMs(input.eventDate) - isoToUtcMs(input.today)) / MS_PER_DAY,
-  );
+  const daysUntil = daysBetween(input.today, input.eventDate);
   if (workstream === 'schedule') {
     const target =
       daysUntil < EVENT.shortNoticeDays

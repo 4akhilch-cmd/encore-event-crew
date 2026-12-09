@@ -119,3 +119,30 @@ export const EVENT = {
   cateringCategory: 'Catering',
   contingencyCategory: 'Contingency',
 } as const;
+
+/** UTC calendar arithmetic constants shared across core date and repair modules. */
+export const CORE_TIME = {
+  msPerDay: 86_400_000,
+  isoDateLength: 10,
+  fallbackToday: '2026-01-01',
+} as const;
+
+/** Locale and percentage formatting constants used by core rules and notes. */
+export const CORE_FORMAT = {
+  locale: 'en-IN',
+  percentScale: 100,
+} as const;
+
+/** Deterministic schedule placement offsets and lead-time fractions for baseline plans. */
+export const BASELINE_TIMING = {
+  finalWeekDays: 7,
+  finalCheckDays: 2,
+  fullPreWindowFractions: [0, 0.2, 0.4, 0.6, 0.8, 0.95],
+  shortLeadFractions: [0, 0.2, 0.4, 0.65, 0.85, 1],
+} as const;
+
+/** Deterministic budget repair slot limits and default fallback weights. */
+export const REPAIR_CONFIG = {
+  reservedBudgetSlots: 2,
+  defaultSlotWeight: 1,
+} as const;

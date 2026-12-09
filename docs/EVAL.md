@@ -8,14 +8,14 @@
 
 ## 1. Scores (0–100)
 
-| Criterion | Score | One-line justification |
-| --- | ---: | --- |
-| **Code Quality** | **84** | Seven production files exceed 200 lines, 15 functions exceed 30 lines (including an in-progress 69-line UI function), and `INR_FORMATTER`/date math/API boilerplate/magic numbers are duplicated across modules. |
-| **Security** | **90** | Strong CSP, headers, zod strict schemas, `<user_input>` isolation, and `textContent`-only DOM, but lacks `415` Content-Type enforcement and explicit injection/HTML-sanitisation regression tests. |
-| **Efficiency** | **86** | Workstreams run in parallel with caching and a 10 s timeout, but `reviewRound` still calls the AI critic even when deterministic rules already force a send-back. |
-| **Testing** | **88** | `src/core` + `src/lib` + `api` hit 99.68% statement coverage, yet `src/ui/**` is excluded from coverage, property/edge-case matrix tests are absent, and `a11y.spec.ts` ignores moderate/minor axe violations. |
-| **Accessibility** | **88** | Solid landmarks, labels, keyboard tabs, and ≥ 5.70:1 contrast tokens, but missing `aria-busy` on the running Agent Room, focus handoff to results, and running-state axe coverage. |
-| **Problem Statement Alignment** | **90** | All 4 inputs, 3 agents, 3 outputs, and send-back loop exist in code, but `README.md` lacks a brief-to-code mapping table and `docs/PROMPTS.md` / `docs/ARCHITECTURE.md` are stale on `AI_BLOCKER`. |
+| Criterion                       |  Score | One-line justification                                                                                                                                                                                           |
+| ------------------------------- | -----: | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Code Quality**                | **84** | Seven production files exceed 200 lines, 15 functions exceed 30 lines (including an in-progress 69-line UI function), and `INR_FORMATTER`/date math/API boilerplate/magic numbers are duplicated across modules. |
+| **Security**                    | **90** | Strong CSP, headers, zod strict schemas, `<user_input>` isolation, and `textContent`-only DOM, but lacks `415` Content-Type enforcement and explicit injection/HTML-sanitisation regression tests.               |
+| **Efficiency**                  | **86** | Workstreams run in parallel with caching and a 10 s timeout, but `reviewRound` still calls the AI critic even when deterministic rules already force a send-back.                                                |
+| **Testing**                     | **88** | `src/core` + `src/lib` + `api` hit 99.68% statement coverage, yet `src/ui/**` is excluded from coverage, property/edge-case matrix tests are absent, and `a11y.spec.ts` ignores moderate/minor axe violations.   |
+| **Accessibility**               | **88** | Solid landmarks, labels, keyboard tabs, and ≥ 5.70:1 contrast tokens, but missing `aria-busy` on the running Agent Room, focus handoff to results, and running-state axe coverage.                               |
+| **Problem Statement Alignment** | **90** | All 4 inputs, 3 agents, 3 outputs, and send-back loop exist in code, but `README.md` lacks a brief-to-code mapping table and `docs/PROMPTS.md` / `docs/ARCHITECTURE.md` are stale on `AI_BLOCKER`.               |
 
 **Predicted Overall:** **87.7 / 100**
 
@@ -36,11 +36,11 @@
 9. `src/lib/schemas.ts` — **261** (was 345 at HEAD)
 10. `src/ui/agent-room.ts` — **259**
 
-*(Note: `src/lib/gemini.ts` was 350 lines and `src/ui/form.ts` was 414 lines at HEAD; both are mid-split in the working tree.)*
+_(Note: `src/lib/gemini.ts` was 350 lines and `src/ui/form.ts` was 414 lines at HEAD; both are mid-split in the working tree.)_
 
 ### Top 10 Longest Production Functions (`api/` + `src/`)
 
-1. `src/ui/form-fields.ts:132-200` (`buildFormElements`) — **69 lines** *(exceeds ESLint 40-line cap!)*
+1. `src/ui/form-fields.ts:132-200` (`buildFormElements`) — **69 lines** _(exceeds ESLint 40-line cap!)_
 2. `src/core/orchestrator.ts:205-244` (`reviewRound`) — **40 lines**
 3. `src/ui/results.ts:119-157` (`buildTabSet`) — **39 lines**
 4. `src/ui/agent-room.ts:221-258` (`createAgentRoom`) — **38 lines**
