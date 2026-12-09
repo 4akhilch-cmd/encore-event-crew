@@ -8,6 +8,8 @@
 
 **Live app:** https://encore-event-crew.vercel.app (no login, no setup)
 
+![Encore home page: the three agents, the red-pen annotation and the event form](docs/hero.png)
+
 ![Encore: the Agent room, where Devil's Advocate sends a draft back and Workhorse fixes it](docs/screenshot.png)
 
 Most AI planners use one model that confidently hands you a budget that does not add up. **Encore runs a crew of three agents**: a **Mastermind** splits your event into work, a **Workhorse** drafts it, and a **Devil's Advocate** checks every rupee and every date and **sends the work back** until it is right. You watch the argument happen live.
@@ -115,7 +117,7 @@ Every number here comes from `npm run check` on this repository.
 | Coverage (`api/`, `src/core`, `src/lib`) | **99.7% statements, 96.9% branches, 100% functions, 100% lines** (gate: ≥ 95%)                                                                        |
 | End-to-end and accessibility             | Playwright journey + `@axe-core/playwright`: **0 violations** on the empty form, running Agent room, results, share link, 360 px mobile and 200% zoom |
 | Static checks                            | TypeScript `strict` + `noUncheckedIndexedAccess`, ESLint `strictTypeChecked` with a 40-line function cap, Prettier                                    |
-| CI                                       | GitHub Actions runs lint, typecheck, tests with coverage and build on every push (`.github/workflows/ci.yml`)                                         |
+| CI                                       | GitHub Actions runs lint, typecheck, tests with coverage, build and the Playwright + axe suite on every push (`.github/workflows/ci.yml`)             |
 
 **Efficiency.** The three workstreams run in parallel; the AI critic is skipped when the rules already reject a draft; responses are cached in a bounded LRU (`src/lib/cache.ts`); every Gemini call has a 10 s timeout and a deterministic fallback. Live runs against the deployed app (`scripts/live-run.ts`) finish in about 5–10 s, with one send-back round per workstream and an exact rupee total.
 

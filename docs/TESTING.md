@@ -25,4 +25,4 @@ All Gemini calls are mocked in unit tests, so the suite needs no API key and no 
 npm run check   # lint + typecheck + tests with coverage + build + e2e
 ```
 
-The same gate (minus e2e) runs in GitHub Actions on every push: `.github/workflows/ci.yml`.
+The same gate, including the Playwright + axe suite, runs in GitHub Actions on every push: `.github/workflows/ci.yml`.
