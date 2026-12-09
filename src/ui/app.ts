@@ -5,6 +5,7 @@
  */
 import { APP } from '../config';
 import type { EventInput } from '../core/types';
+import { createAgentRoom } from './agent-room';
 import { el } from './dom';
 import { runFakeCrew } from './fake-run';
 import { createEventForm } from './form';
@@ -33,21 +34,22 @@ function buildHero(): HTMLElement {
 
 /** Mounts the Encore event-planning application into the given root element. */
 export function mountApp(root: HTMLElement): void {
-  const statusRegion = el('p', {
-    className: 'sr-only',
-    attrs: { role: 'status', 'aria-live': 'polite' },
-  });
+  const agentRoom = createAgentRoom();
 
   const handleSubmit = (input: EventInput): void => {
     formHandle.setBusy(true);
-    statusRegion.textContent = 'Agents started planning your event.';
+    agentRoom.reset();
     void runFakeCrew(input, (ev) => {
-      statusRegion.textContent = ev.message;
-    }).finally(() => {
-      formHandle.setBusy(false);
-    });
+      agentRoom.pushEvent(ev);
+    })
+      .then(() => {
+        agentRoom.finish();
+      })
+      .finally(() => {
+        formHandle.setBusy(false);
+      });
   };
 
   const formHandle = createEventForm(handleSubmit);
-  root.append(buildHero(), formHandle.section, statusRegion);
+  root.append(buildHero(), formHandle.section, agentRoom.section);
 }
