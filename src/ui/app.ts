@@ -3,7 +3,6 @@
  * Root Encore UI: mounts the hero, event-input form, live Agent room,
  * tabbed Results view, export controls, and shareable `#plan=` URL hydration.
  */
-import { APP } from '../config';
 import { runCrew } from '../core/orchestrator';
 import type { EventInput } from '../core/types';
 import { createHttpTransport } from '../lib/transport';
@@ -11,28 +10,10 @@ import { createAgentRoom } from './agent-room';
 import { el } from './dom';
 import { createExportBar } from './export';
 import { createEventForm } from './form';
+import { buildHero } from './hero';
 import { todayIso } from './format';
 import { createResultsView } from './results';
 import { decodePlanHash } from './share';
-
-function buildHero(): HTMLElement {
-  const header = el('header', { className: 'hero' });
-  const masthead = el('div', { className: 'brand-bar' });
-  const mark = el('span', { className: 'brand-mark', text: 'E', attrs: { 'aria-hidden': 'true' } });
-  const name = el('span', { className: 'brand-name', text: APP.name });
-  const tag = el('span', { className: 'brand-tag', text: 'Multi-Agent Event Planner' });
-  masthead.append(mark, name, tag);
-  const h1 = el('h1', {
-    className: 'hero-title',
-    text: 'Plan the event. Let the agents argue about it.',
-  });
-  const sub = el('p', {
-    className: 'hero-subtitle',
-    text: "Enter your event details and watch Mastermind, Workhorse, and Devil's Advocate build—and challenge—your schedule, budget, and checklist.",
-  });
-  header.append(masthead, h1, sub);
-  return header;
-}
 
 function buildFooter(): HTMLElement {
   const footer = el('footer', { className: 'site-footer' });

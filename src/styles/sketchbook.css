@@ -1,0 +1,248 @@
+/*
+ * Sketchbook layer (shared visual language with NextMove).
+ * Loaded after the structural stylesheets: paper dot grid, ink-bordered cards
+ * with offset shadows, highlighter hovers, and the Devil's Advocate's red pen.
+ */
+
+/* ── Paper ────────────────────────────────────────────────────────────────── */
+body {
+  background-color: var(--paper);
+  background-image:
+    radial-gradient(1200px 720px at 50% 35%, transparent 58%, var(--paper-vignette) 100%),
+    radial-gradient(circle, var(--paper-dot) 1px, transparent 1.4px);
+  background-size:
+    100% 100%,
+    24px 24px;
+  background-attachment: fixed;
+}
+
+::selection {
+  background: var(--highlighter-soft);
+  color: var(--ink);
+}
+
+/* ── Masthead & hero ──────────────────────────────────────────────────────── */
+.hero {
+  border-bottom: 2px solid var(--ink);
+}
+
+.brand-mark {
+  background: var(--pen);
+  color: var(--on-pen);
+  box-shadow: var(--shadow-card-sm);
+}
+
+.brand-bar .theme-toggle {
+  margin-inline-start: auto;
+}
+
+.pen-underline {
+  text-decoration-line: underline;
+  text-decoration-color: var(--pen);
+  text-decoration-thickness: 0.12em;
+  text-underline-offset: 0.12em;
+}
+
+.hero-note {
+  margin: var(--space-3) 0 0;
+  font-family: var(--font-hand);
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: var(--pen-text);
+  transform: rotate(-1.2deg);
+  transform-origin: left center;
+}
+
+.hero-steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-4);
+  margin: var(--space-5) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hero-step {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--space-3);
+  align-items: start;
+  padding: var(--space-4);
+  background: var(--paper);
+  border: 2px solid var(--card-border-color);
+  box-shadow: var(--shadow-card-sm);
+}
+
+.hero-step:nth-child(3) {
+  border-color: var(--pen);
+  box-shadow: 3px 3px 0 var(--pen);
+}
+
+.hero-step-text {
+  margin: 0;
+  font-size: 0.92rem;
+  line-height: 1.4;
+  color: var(--text-secondary);
+}
+
+.hero-step-text strong {
+  display: block;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-weight: 800;
+}
+
+/* ── Cards & panels ───────────────────────────────────────────────────────── */
+.panel {
+  position: relative;
+  border: 2px solid var(--card-border-color);
+  box-shadow: var(--shadow-card);
+}
+
+.panel::before {
+  content: '';
+  position: absolute;
+  inset-block-start: -0.65rem;
+  inset-inline-start: 1.25rem;
+  inline-size: 4.75rem;
+  block-size: 1.3rem;
+  background: var(--tape);
+  transform: rotate(-4deg);
+  pointer-events: none;
+}
+
+.agent-card,
+.arg-card,
+.checklist-item {
+  border: 2px solid var(--card-border-color);
+  box-shadow: var(--shadow-card-sm);
+}
+
+.log-entry {
+  border: 0;
+  border-bottom: 1px dashed var(--rule-line);
+  background: transparent;
+  box-shadow: none;
+}
+
+.agent-card.is-working {
+  background: var(--paper);
+  box-shadow: 5px 5px 0 var(--card-shadow-color);
+  transform: translate(-1px, -1px);
+}
+
+.agent-avatar-advocate {
+  background: var(--pen);
+  color: var(--on-pen);
+  border-color: var(--pen);
+}
+
+.agent-card.is-working .agent-pulse {
+  background: var(--pen);
+}
+
+.arg-before {
+  border-left: 4px solid var(--pen);
+}
+
+.arg-after {
+  border-left: 4px solid var(--ink);
+}
+
+.budget-bar-fill {
+  background: var(--ink);
+}
+
+.budget-bar-row:hover .budget-bar-fill {
+  background: var(--pen);
+}
+
+/* ── Buttons, fields, tabs ────────────────────────────────────────────────── */
+.btn,
+.tab-btn,
+.field-control {
+  border-width: 2px;
+  border-color: var(--card-border-color);
+}
+
+.btn:hover:not(:disabled),
+.btn:focus-visible:not(:disabled),
+.tab-btn:hover,
+.tab-btn:focus-visible {
+  background: var(--highlighter-soft);
+  color: var(--ink);
+  box-shadow: var(--shadow-card-sm);
+}
+
+.btn:active:not(:disabled) {
+  transform: translate(1px, 1px);
+  box-shadow: none;
+}
+
+.btn-primary,
+.tab-btn[aria-selected='true'] {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--on-ink);
+}
+
+.btn-primary:hover:not(:disabled),
+.btn-primary:focus-visible:not(:disabled),
+.tab-btn[aria-selected='true']:hover,
+.tab-btn[aria-selected='true']:focus-visible {
+  background: var(--ink);
+  color: var(--on-ink);
+  box-shadow: 4px 4px 0 var(--pen);
+}
+
+.field-control:focus-visible {
+  background: var(--paper);
+  box-shadow: var(--shadow-card-sm);
+}
+
+.theme-toggle {
+  min-block-size: var(--target-min);
+  padding: var(--space-2) var(--space-3);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+/* ── Stamps: the red pen ──────────────────────────────────────────────────── */
+.stamp {
+  border-width: 2px;
+}
+
+.stamp-reject {
+  background: var(--pen-tint);
+  color: var(--pen-text);
+  border-color: var(--pen);
+  transform: rotate(-3deg);
+}
+
+.stamp-approve {
+  background: var(--paper);
+  color: var(--ink);
+  border-color: var(--ink);
+  transform: rotate(2deg);
+}
+
+.stamp-repair {
+  color: var(--blue-ink);
+  border-color: var(--blue-ink);
+}
+
+@media (max-width: 720px) {
+  .hero-steps {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .agent-card.is-working,
+  .btn:active:not(:disabled) {
+    transform: none;
+  }
+}

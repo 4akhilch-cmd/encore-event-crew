@@ -79,24 +79,50 @@
     U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
-/* ── Strict monochrome design tokens ──────────────────────────────────────── */
+/* ── "Sketchbook" design tokens (shared with NextMove) ─────────────────────
+ * Cream dot-grid paper, ink black, ONE pen-red accent, highlighter on hover.
+ * light-dark() follows prefers-color-scheme; <html data-theme> overrides it.
+ * Contrast (light / dark): ink on paper 17.6:1 / 16.0:1, muted on paper
+ * 6.9:1 / 8.2:1, pen-text on paper 5.6:1 / 6.3:1, on-ink on ink 19.6:1.
+ */
 :root {
-  color-scheme: dark;
+  color-scheme: light dark;
 
-  /* Pure black-and-white palette */
-  --bg: #000000;
-  --surface: #0a0a0a;
-  --surface-raised: #141414;
-  --surface-hover: #1c1c1c;
-  --surface-inset: #050505;
-  --border: #2a2a2a;
-  --border-strong: #525252;
-  --border-bright: #ffffff;
-  --text: #ffffff;
-  --text-secondary: #d4d4d4;
-  --muted: #a3a3a3;
-  --inv-bg: #ffffff;
-  --inv-text: #000000;
+  --paper: light-dark(#f3efe4, #171613);
+  --paper-sunken: light-dark(#e9e3d3, #22201b);
+  --paper-dot: light-dark(rgb(40 40 40 / 22%), rgb(243 239 228 / 14%));
+  --paper-vignette: light-dark(rgb(120 100 60 / 12%), rgb(0 0 0 / 35%));
+  --ink: light-dark(#111111, #f3efe4);
+  --on-ink: light-dark(#ffffff, #111111);
+  --graphite: light-dark(#2e2e2c, #d4cfc0);
+  --pen: light-dark(#d3261c, #ff7b70);
+  --pen-text: light-dark(#b81d14, #ff8e85);
+  --on-pen: light-dark(#ffffff, #170a09);
+  --pen-tint: light-dark(#fbe6e4, #3d1b19);
+  --blue-ink: light-dark(#1e3ab8, #91abff);
+  --highlighter-soft: light-dark(rgb(255 225 74 / 62%), rgb(255 225 74 / 14%));
+  --tape: light-dark(rgb(236 222 170 / 78%), rgb(210 194 140 / 34%));
+  --rule-line: light-dark(rgb(17 17 17 / 22%), rgb(243 239 228 / 22%));
+  --card-border-color: light-dark(#111111, #cfc8b5);
+  --card-shadow-color: light-dark(#111111, #050504);
+  --shadow-card: 6px 6px 0 var(--card-shadow-color);
+  --shadow-card-sm: 3px 3px 0 var(--card-shadow-color);
+  --shadow-card-pen: 6px 6px 0 var(--pen);
+
+  /* Semantic aliases used across every stylesheet */
+  --bg: var(--paper);
+  --surface: var(--paper);
+  --surface-raised: var(--paper-sunken);
+  --surface-hover: var(--highlighter-soft);
+  --surface-inset: var(--paper-sunken);
+  --border: var(--rule-line);
+  --border-strong: var(--card-border-color);
+  --border-bright: var(--ink);
+  --text: var(--ink);
+  --text-secondary: var(--graphite);
+  --muted: light-dark(#55534c, #b4afa0);
+  --inv-bg: var(--ink);
+  --inv-text: var(--on-ink);
 
   /* NextMove typography */
   --font-display: 'Inter Tight', system-ui, -apple-system, 'Segoe UI', sans-serif;
@@ -121,6 +147,33 @@
   --target-min: 44px;
   --duration-fast: 140ms;
   --ease-out: cubic-bezier(0.2, 0.75, 0.2, 1);
-  --focus-ring: 2px solid #ffffff;
+  --focus-ring: 3px solid var(--pen);
+  --font-hand: 'Kalam', cursive;
   --focus-offset: 3px;
+}
+
+/* Manual theme override from the header toggle (persisted in localStorage). */
+html[data-theme='light'] {
+  color-scheme: light;
+}
+
+html[data-theme='dark'] {
+  color-scheme: dark;
+}
+
+/* Kalam handwriting: small margin annotations only. */
+@font-face {
+  font-family: Kalam;
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/Kalam-400.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: Kalam;
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('/fonts/Kalam-700.woff2') format('woff2');
 }
