@@ -29,11 +29,13 @@ sequenceDiagram
 
     loop Round 1..2 (EVENT.maxRevisionRounds)
       Orch->>Core: checkArtifact(input, draft)
-      Orch->>API: POST /api/critic { input, artifact }
-      API-->>Orch: AI_REVIEW warnings (≤ 3)
+      opt No deterministic rule errors
+        Orch->>API: POST /api/critic { input, artifact }
+        API-->>Orch: AI_BLOCKER (≤ 1) + AI_REVIEW warnings (≤ 3 total)
+      end
       alt No 'error' issues
         Orch-->>UI: onEvent('approve')
-      else Has 'error' issues
+      else Has 'error' issues (rule error or AI_BLOCKER before final round)
         Orch-->>UI: onEvent('reject', issues)
         Orch->>API: POST /api/workhorse { input, task, feedback, previous }
         Orch-->>UI: onEvent('revise')
@@ -58,9 +60,10 @@ sequenceDiagram
 1. **Mastermind phase:** Requests a 3-task breakdown (`schedule`, `budget`, `checklist`). If the model omits any workstream, the missing task is filled from `baselineMastermind(input)` so all three workstreams always run.
 2. **Parallel execution (`Promise.all`):** Because schedule milestones, rupee allocations and action checklists only depend on `EventInput` and their Mastermind brief, all three workstreams execute concurrently — cutting wall-clock latency to roughly a single workstream's duration.
 3. **Review & send-back (max 2 rounds):**
-   - On each round, `checkArtifact(input, draft)` runs synchronously in memory while `/api/critic` evaluates domain blind spots (`AI_REVIEW` warnings and critical `AI_BLOCKER` send-backs).
-   - `hasErrors(issues)` inspects `severity === 'error'` (covering deterministic rule errors as well as any `AI_BLOCKER` raised by Devil's Advocate). If `false`, Devil's Advocate emits `approve` and the loop exits immediately.
-   - If `true`, Devil's Advocate emits `reject` with the specific offending rules (for example, `"Budget adds up to ₹6,42,000 — ₹42,000 over your ₹6,00,000."`), and Workhorse is invoked with both the `issues` list and `previous: draft` to revise.
+   - On each round, `checkArtifact(input, draft)` runs synchronously in memory first. If deterministic rule errors already exist, `/api/critic` is **short-circuited** (saving a Gemini call and 1–3 s of latency) and the draft is sent straight back to Workhorse.
+   - When deterministic rules pass, `/api/critic` evaluates domain blind spots and may return at most one `AI_BLOCKER` (`severity: 'error'`) plus advisory `AI_REVIEW` warnings (max `EVENT.maxAiIssues = 3` total). On the final round (`round === EVENT.maxRevisionRounds`), `allowBlocker` is `false` so any `AI_BLOCKER` is downgraded to a warning and never triggers deterministic `repairArtifact`.
+   - `hasErrors(issues)` inspects `severity === 'error'` (covering deterministic rule errors as well as an active `AI_BLOCKER`). If `false`, Devil's Advocate emits `approve` and the loop exits immediately.
+   - If `true`, Devil's Advocate emits `reject` with the specific offending rules or `AI_BLOCKER` reason (for example, `"Budget adds up to ₹6,42,000 — ₹42,000 over your ₹6,00,000."`), and Workhorse is invoked with both the `issues` list and `previous: draft` to revise.
 4. **Deterministic post-loop guarantee:** If a draft still triggers any `error` rule after `EVENT.maxRevisionRounds` (2), `repairArtifact(input, draft)` deterministically fixes it and emits `repair` (`REPAIRED BY RULES` in the UI).
 
 ---
