@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { EVENT } from '../../src/config';
 import { baselineArtifact, baselineMastermind } from '../../src/core/baseline';
+import { checkArtifact, hasErrors } from '../../src/core/checks';
 import { addDays, isIsoDate } from '../../src/core/dates';
 import type { EventInput, EventType, SchedulePhase } from '../../src/core/types';
 
@@ -64,8 +65,9 @@ describe('core/baseline', () => {
 
           const schedule = baselineArtifact(input, 'schedule');
           expect(schedule.workstream).toBe('schedule');
+          expect(hasErrors(checkArtifact(input, schedule))).toBe(false);
           if (schedule.workstream === 'schedule') {
-            expect(schedule.items.length).toBeGreaterThanOrEqual(6);
+            expect(schedule.items.length).toBeGreaterThanOrEqual(EVENT.minScheduleItems);
             expect(schedule.items.length).toBeLessThanOrEqual(10);
             if (leadDays < EVENT.shortNoticeDays) {
               expect(schedule.items.length).toBe(6);
@@ -105,8 +107,9 @@ describe('core/baseline', () => {
 
           const checklist = baselineArtifact(input, 'checklist');
           expect(checklist.workstream).toBe('checklist');
+          expect(hasErrors(checkArtifact(input, checklist))).toBe(false);
           if (checklist.workstream === 'checklist') {
-            expect(checklist.items.length).toBeGreaterThanOrEqual(10);
+            expect(checklist.items.length).toBeGreaterThanOrEqual(EVENT.minChecklistItems);
             expect(checklist.items.length).toBeLessThanOrEqual(14);
             for (const item of checklist.items) {
               expect(isIsoDate(item.dueDate)).toBe(true);

@@ -58,8 +58,8 @@ sequenceDiagram
 1. **Mastermind phase:** Requests a 3-task breakdown (`schedule`, `budget`, `checklist`). If the model omits any workstream, the missing task is filled from `baselineMastermind(input)` so all three workstreams always run.
 2. **Parallel execution (`Promise.all`):** Because schedule milestones, rupee allocations and action checklists only depend on `EventInput` and their Mastermind brief, all three workstreams execute concurrently — cutting wall-clock latency to roughly a single workstream's duration.
 3. **Review & send-back (max 2 rounds):**
-   - On each round, `checkArtifact(input, draft)` runs synchronously in memory while `/api/critic` fetches up to 3 domain warnings (`severity: 'warning'`, `code: 'AI_REVIEW'`).
-   - `hasErrors(issues)` inspects only `severity === 'error'`. If `false`, Devil's Advocate emits `approve` and the loop exits immediately.
+   - On each round, `checkArtifact(input, draft)` runs synchronously in memory while `/api/critic` evaluates domain blind spots (`AI_REVIEW` warnings and critical `AI_BLOCKER` send-backs).
+   - `hasErrors(issues)` inspects `severity === 'error'` (covering deterministic rule errors as well as any `AI_BLOCKER` raised by Devil's Advocate). If `false`, Devil's Advocate emits `approve` and the loop exits immediately.
    - If `true`, Devil's Advocate emits `reject` with the specific offending rules (for example, `"Budget adds up to ₹6,42,000 — ₹42,000 over your ₹6,00,000."`), and Workhorse is invoked with both the `issues` list and `previous: draft` to revise.
 4. **Deterministic post-loop guarantee:** If a draft still triggers any `error` rule after `EVENT.maxRevisionRounds` (2), `repairArtifact(input, draft)` deterministically fixes it and emits `repair` (`REPAIRED BY RULES` in the UI).
 
@@ -84,6 +84,6 @@ Encore is designed so a user run **never crashes or dead-ends**, whether Gemini 
 LLMs excel at domain texture — knowing that an Indian wedding needs a mehendi slot or a tech conference needs a speaker CFP and Wi-Fi load check — yet frequently drift on arithmetic constraints and date boundaries:
 
 - **Exact rupee sums:** Budget splits generated token-by-token routinely miss the target sum by thousands of rupees. `checkBudgetSumMismatch` catches discrepancies > ₹1, and `repairArtifact` allocates integer rupees across floors (`MIN_CATERING_PER_GUEST * guests` and `≥ 5 %` contingency) so the last line absorbs rounding to the exact rupee.
-- **Asymmetric authority:** Allowing an LLM critic to _approve_ math or dates creates false negatives when both generator and critic hallucinate. In Encore, `src/core/checks.ts` holds veto power (`severity: 'error'`), while the AI critic (`api/critic.ts`) is structurally restricted to `severity: 'warning'`.
+- **One-way critic authority:** Allowing an LLM critic to _waive_ broken math or dates creates false negatives when both generator and critic hallucinate. In Encore, `src/core/checks.ts` holds non-negotiable veto power on numbers, counts and dates, while `/api/critic` can additionally flag `AI_REVIEW` warnings or block a draft with an `AI_BLOCKER` send-back — never override a failed rule.
 - **UTC-only date arithmetic:** Browser and serverless timezones differ (`IST` vs `UTC`). `src/core/dates.ts` parses and formats `YYYY-MM-DD` strings strictly at UTC midnight (`T00:00:00.000Z`), eliminating off-by-one day shifts.
 - **Security boundary:** Wrapping untrusted user notes in `<user_input>` tags, validating every boundary with `zod`, enforcing a strict CSP and rendering exclusively via `textContent` ensures neither prompt injection nor model output can execute script or corrupt financial totals.

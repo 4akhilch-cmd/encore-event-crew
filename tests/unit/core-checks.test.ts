@@ -42,12 +42,14 @@ const VALID_BUDGET: readonly BudgetLine[] = [
 
 const VALID_SCHEDULE: readonly ScheduleItem[] = [
   { id: 's1', date: '2026-12-09', title: 'Kickoff', phase: 'planning' },
-  { id: 's2', date: '2027-01-05', title: 'Book venue', phase: 'booking' },
-  { id: 's3', date: '2027-02-15', title: 'Lock headcount', phase: 'final-week' },
-  { id: 's4', date: '2027-02-22', title: 'Wedding day', phase: 'event-day' },
+  { id: 's2', date: '2026-12-22', title: 'Shortlist venues', phase: 'planning' },
+  { id: 's3', date: '2027-01-05', title: 'Book venue', phase: 'booking' },
+  { id: 's4', date: '2027-01-25', title: 'Confirm caterer', phase: 'booking' },
+  { id: 's5', date: '2027-02-15', title: 'Lock headcount', phase: 'final-week' },
+  { id: 's6', date: '2027-02-22', title: 'Wedding day', phase: 'event-day' },
 ];
 
-const VALID_CHECKLIST: readonly ChecklistItem[] = Array.from({ length: 8 }, (_, idx) => ({
+const VALID_CHECKLIST: readonly ChecklistItem[] = Array.from({ length: 10 }, (_, idx) => ({
   id: `c${String(idx + 1)}`,
   text: `Wedding task number ${String(idx + 1)}`,
   dueDate: '2027-01-15',
@@ -152,13 +154,13 @@ describe('core/checks', () => {
   });
 
   describe('schedule rules', () => {
-    it('SCHEDULE_TOO_SHORT: passes ≥4 items and fails fewer', () => {
+    it('SCHEDULE_TOO_SHORT: passes ≥6 items and fails fewer', () => {
       expect(checkScheduleTooShort(VALID_SCHEDULE)).toBeNull();
       const oneItem = checkScheduleTooShort([VALID_SCHEDULE[0]!]);
       expect(oneItem?.code).toBe('SCHEDULE_TOO_SHORT');
       expect(oneItem?.severity).toBe('error');
       expect(oneItem?.message).toContain('1 milestone ');
-      expect(checkScheduleTooShort(VALID_SCHEDULE.slice(0, 2))?.message).toContain('2 milestones');
+      expect(checkScheduleTooShort(VALID_SCHEDULE.slice(0, 5))?.message).toContain('5 milestones');
     });
 
     it('SCHEDULE_BAD_DATE: passes valid ISO dates and fails malformed dates', () => {
@@ -206,17 +208,17 @@ describe('core/checks', () => {
 
     it('SCHEDULE_NO_EVENT_DAY: passes when eventDate is present and fails when missing', () => {
       expect(checkScheduleNoEventDay(SAMPLE_INPUT, VALID_SCHEDULE)).toBeNull();
-      const missing = checkScheduleNoEventDay(SAMPLE_INPUT, VALID_SCHEDULE.slice(0, 3));
+      const missing = checkScheduleNoEventDay(SAMPLE_INPUT, VALID_SCHEDULE.slice(0, 5));
       expect(missing?.code).toBe('SCHEDULE_NO_EVENT_DAY');
       expect(missing?.severity).toBe('error');
     });
   });
 
   describe('checklist rules', () => {
-    it('CHECKLIST_TOO_SHORT: passes ≥8 items and fails fewer', () => {
+    it('CHECKLIST_TOO_SHORT: passes ≥10 items and fails fewer', () => {
       expect(checkChecklistTooShort(VALID_CHECKLIST)).toBeNull();
       expect(checkChecklistTooShort([VALID_CHECKLIST[0]!])?.message).toContain('1 item ');
-      const short = checkChecklistTooShort(VALID_CHECKLIST.slice(0, 3));
+      const short = checkChecklistTooShort(VALID_CHECKLIST.slice(0, 9));
       expect(short?.code).toBe('CHECKLIST_TOO_SHORT');
       expect(short?.severity).toBe('error');
     });

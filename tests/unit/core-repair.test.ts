@@ -90,6 +90,22 @@ const BROKEN_ARTIFACTS: readonly BrokenCase[] = [
     broken: { workstream: 'schedule', items: [] },
   },
   {
+    name: '1-day-away short-notice broken schedule tops up to ≥6 milestones',
+    input: { ...SAMPLE_INPUT, eventDate: '2026-12-10' },
+    broken: {
+      workstream: 'schedule',
+      items: [{ id: 's1', date: '2026-12-09', title: 'Rapid call', phase: 'planning' }],
+    },
+  },
+  {
+    name: '1-day-away short-notice broken checklist tops up to ≥10 tasks',
+    input: { ...SAMPLE_INPUT, eventDate: '2026-12-10' },
+    broken: {
+      workstream: 'checklist',
+      items: [{ id: 'c1', text: 'Quick venue call', dueDate: '2026-12-09' }],
+    },
+  },
+  {
     name: 'schedule with past, future, malformed dates, duplicates, unordered phases and missing event day',
     input: SAMPLE_INPUT,
     broken: {

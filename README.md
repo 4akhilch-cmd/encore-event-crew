@@ -2,7 +2,8 @@
 
 > Three AI agents plan your event, and one of them is paid to doubt the other two.
 
-**Live app:** `LIVE_URL_PLACEHOLDER`
+**Live app:** https://encore-event-crew.vercel.app
+**Repository:** https://github.com/4akhilch-cmd/encore-event-crew
 
 ![Encore screenshot](docs/screenshot.png)
 
@@ -18,7 +19,7 @@ Planning an event means juggling the schedule, budget and tasks, and mistakes ar
 
 - **Mastermind** breaks down the event into three concrete workstream briefs with exact lead-time and per-guest figures.
 - **Workhorse** drafts each deliverable in parallel and revises when work is sent back.
-- **Devil's Advocate** checks every draft for mathematical, chronological and practical mistakes, sends broken drafts back with specific reasons, and triggers deterministic rule repair if errors remain after two revision rounds.
+- **Devil's Advocate** checks every draft for mathematical, chronological and practical mistakes — blocking drafts on deterministic rule errors or a critical `AI_BLOCKER` send-back with specific reasons — and triggers deterministic rule repair if rule errors remain after two revision rounds.
 
 ---
 
@@ -31,9 +32,9 @@ flowchart TD
   P --> W["Workhorse drafts deliverable (/api/workhorse)"]
   W --> DA["Devil's Advocate review: core/checks.ts + /api/critic"]
   DA -->|"0 error issues"| OK["Stamp APPROVED"]
-  DA -->|"Error issues & round ≤ 2"| SB["Stamp SENT BACK + revise via Workhorse"]
+  DA -->|"Rule error or AI_BLOCKER & round ≤ 2"| SB["Stamp SENT BACK + revise via Workhorse"]
   SB --> DA
-  DA -->|"Still has errors after round 2"| RP["Deterministic auto-fix (core/repair.ts) + REPAIRED BY RULES"]
+  DA -->|"Rule errors remain after round 2"| RP["Deterministic auto-fix (core/repair.ts) + REPAIRED BY RULES"]
   OK --> OUT["FinalPlan: Schedule + Budget split + Checklist + Review trail"]
   RP --> OUT
 ```
@@ -58,8 +59,8 @@ Encore separates deterministic truth from natural-language generation:
 
 1. **Deterministic truth (`src/core/`):**
    - `src/core/dates.ts` performs UTC-only ISO `YYYY-MM-DD` validation, day math, clamping and `en-IN` formatting without local-timezone or DST drift.
-   - `src/core/checks.ts` runs 18 pure rule functions (`BUDGET_SUM_MISMATCH`, `CATERING_TOO_LOW`, `NO_CONTINGENCY`, `SCHEDULE_AFTER_EVENT`, `SCHEDULE_NO_EVENT_DAY`, `CHECKLIST_TOO_SHORT`, etc.). The AI critic can **only add warnings** (`AI_REVIEW`); it can never approve a draft that fails a rule error.
-   - `src/core/repair.ts` guarantees an error-free deliverable if any issue survives round 2 — dropping negatives, enforcing catering and 5 % contingency floors when affordable, rescaling integer rupees so the last line absorbs rounding, clamping/sorting dates and topping up from baseline.
+   - `src/core/checks.ts` runs 18 pure rule functions (`BUDGET_SUM_MISMATCH`, `CATERING_TOO_LOW`, `NO_CONTINGENCY`, `SCHEDULE_AFTER_EVENT`, `SCHEDULE_NO_EVENT_DAY`, `CHECKLIST_TOO_SHORT`, etc.). The AI critic can never waive or approve a draft that fails a rule error; it can only tighten review by adding `AI_REVIEW` warnings or blocking a flawed draft with an `AI_BLOCKER` send-back.
+   - `src/core/repair.ts` guarantees an error-free deliverable if any rule error survives round 2 — dropping negatives, enforcing catering and 5 % contingency floors when affordable, rescaling integer rupees so the last line absorbs rounding, clamping/sorting dates and topping up from baseline.
    - `src/core/baseline.ts` generates a complete, event-specific plan offline when no API key is configured or if a network call fails.
 2. **AI reasoning & phrasing (`api/` + `src/lib/`):**
    - Gemini (`gemini-flash-lite-latest`) tailors task breakdowns, milestone titles, category notes and practical blind-spot warnings to the user's event context.
