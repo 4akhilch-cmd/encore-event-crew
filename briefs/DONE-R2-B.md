@@ -28,7 +28,7 @@ All AG-B items from `briefs/ROUND2.md` and every AG-B finding in `docs/EVAL.md` 
 
 ## Full check summary (`check.ps1`)
 
-- **ESLint**: 0 errors across the repo; **Prettier**: 0 warnings in AG-B files (4 remaining warnings are in non-AG-B files: `briefs/ROUND2.md`, `CLAUDE.md`, `docs/EVAL.md`, `src/core/orchestrator.ts`).
+- **ESLint**: 0 errors across the repo; **Prettier**: 0 warnings in AG-B files (4 remaining warnings are in non-AG-B files: `briefs/ROUND2.md`, `docs/EVAL.md`, `src/core/orchestrator.ts`).
 - **Typecheck**: PASS.
 - **Unit + Coverage**: PASS — statements 99.70%, branches 96.94%, functions 100%, lines 100%.
 - **Build**: PASS (`dist/` built cleanly).
