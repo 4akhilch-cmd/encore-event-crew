@@ -63,6 +63,14 @@ describe('lib/transport', () => {
     await expect(transport.mastermind(sampleInput)).rejects.toThrow('HTTP 500');
   });
 
+  it('supports an optional baseUrl and strips trailing slashes', async () => {
+    const fetchFn = mockFetch(200, { source: 'ai', ok: true });
+    const transport = createHttpTransport(fetchFn, 'https://encore-event-crew.vercel.app/');
+    await transport.mastermind(sampleInput);
+    const calls = (fetchFn as unknown as ReturnType<typeof vi.fn>).mock.calls;
+    expect(calls[0]?.[0]).toBe('https://encore-event-crew.vercel.app/api/mastermind');
+  });
+
   it('defaults to global fetch when no fetchFn is passed', () => {
     const transport = createHttpTransport();
     expect(typeof transport.mastermind).toBe('function');

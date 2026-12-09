@@ -23,10 +23,11 @@ async function postJson<T>(fetchFn: FetchFn, url: string, body: unknown): Promis
 }
 
 /** Creates an {@link AgentTransport} backed by POST JSON calls to `/api/*`. */
-export function createHttpTransport(fetchFn: FetchFn = fetch): AgentTransport {
+export function createHttpTransport(fetchFn: FetchFn = fetch, baseUrl = ''): AgentTransport {
+  const prefix = baseUrl.replace(/\/+$/, '');
   return {
     mastermind: (input: EventInput) =>
-      postJson<MastermindResponse>(fetchFn, '/api/mastermind', { input }),
+      postJson<MastermindResponse>(fetchFn, `${prefix}/api/mastermind`, { input }),
     workhorse: (
       input: EventInput,
       task: MastermindTask,
@@ -35,10 +36,10 @@ export function createHttpTransport(fetchFn: FetchFn = fetch): AgentTransport {
     ) =>
       postJson<WorkhorseResponse>(
         fetchFn,
-        '/api/workhorse',
+        `${prefix}/api/workhorse`,
         previous === undefined ? { input, task, feedback } : { input, task, feedback, previous },
       ),
     critic: (input: EventInput, artifact: Artifact) =>
-      postJson<CriticResponse>(fetchFn, '/api/critic', { input, artifact }),
+      postJson<CriticResponse>(fetchFn, `${prefix}/api/critic`, { input, artifact }),
   };
 }

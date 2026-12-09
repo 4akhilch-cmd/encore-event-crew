@@ -60,6 +60,9 @@ describe('core/orchestrator runCrew', () => {
     expect(events[1]?.kind).toBe('plan');
     expect(events[events.length - 1]?.kind).toBe('done');
     expect(events.filter((e) => e.kind === 'approve')).toHaveLength(3);
+    expect(
+      events.find((e) => e.kind === 'approve' && e.workstream === 'schedule')?.message,
+    ).toContain('watch-out');
   });
 
   it('rejects budget, revises in round 1, and approves with human-readable messages', async () => {

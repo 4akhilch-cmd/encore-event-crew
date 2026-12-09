@@ -4,11 +4,17 @@
  * (Mastermind, Workhorse, Devil's Advocate). All user free text is sanitised
  * and wrapped in `<user_input>` tags so the model treats it strictly as data.
  */
-import { API, EVENT } from '../config';
+import { API, EVENT, MIN_CATERING_PER_GUEST } from '../config';
 import type { Artifact, EventInput, Issue, MastermindTask, Workstream } from '../core/types';
 import { wrapUserInput } from './sanitise';
 
 const MS_PER_DAY = 86_400_000;
+const TARGET_SCHEDULE_MIN = 6;
+const TARGET_SCHEDULE_MAX = 8;
+const TARGET_BUDGET_MIN = 5;
+const TARGET_BUDGET_MAX = 7;
+const TARGET_CHECKLIST_MIN = 10;
+const TARGET_CHECKLIST_MAX = 14;
 
 /** System instruction sent with every Gemini call. */
 export const SYSTEM_INSTRUCTION = [
@@ -81,24 +87,34 @@ function formatEventFacts(input: EventInput): string {
   return lines.join('\n');
 }
 
-/** Returns workstream-specific formatting and rule reminders for Workhorse. */
+/** Computes exact numeric targets for a workstream so Workhorse never guesses thresholds. */
 function workstreamRules(workstream: Workstream, input: EventInput): string {
+  const daysUntil = Math.round(
+    (isoToUtcMs(input.eventDate) - isoToUtcMs(input.today)) / MS_PER_DAY,
+  );
   if (workstream === 'schedule') {
+    const target =
+      daysUntil < EVENT.shortNoticeDays
+        ? `${String(EVENT.minScheduleItems)} to ${String(TARGET_SCHEDULE_MIN)}`
+        : `${String(TARGET_SCHEDULE_MIN)} to ${String(TARGET_SCHEDULE_MAX)}`;
     return [
-      `Produce ${String(EVENT.minScheduleItems)} to ${String(EVENT.maxScheduleItems)} chronological milestones.`,
-      `Every date must be between ${input.today} and ${input.eventDate} inclusive.`,
+      `Produce ${target} chronological milestones (at least ${String(EVENT.minScheduleItems)}, at most ${String(EVENT.maxScheduleItems)}).`,
+      `Every date MUST be between ${input.today} and ${input.eventDate} inclusive, sorted earliest to latest, with no duplicate titles.`,
       'Allowed phases: planning, booking, final-week, event-day.',
     ].join(' ');
   }
   if (workstream === 'budget') {
+    const minCatering = MIN_CATERING_PER_GUEST[input.eventType] * input.guests;
+    const minContingency = Math.ceil(input.budget * EVENT.minContingencyShare);
     return [
-      `Produce 3 to ${String(EVENT.maxBudgetLines)} budget lines whose integer rupee amounts sum to exactly ${String(input.budget)}.`,
-      `Include ${EVENT.cateringCategory} and ${EVENT.contingencyCategory} (at least 5% of total budget).`,
+      `Produce ${String(TARGET_BUDGET_MIN)} to ${String(TARGET_BUDGET_MAX)} distinct budget categories whose integer rupee amounts sum to EXACTLY ${String(input.budget)}.`,
+      `Required category "${EVENT.cateringCategory}" >= ₹${String(minCatering)} (₹${String(MIN_CATERING_PER_GUEST[input.eventType])}/guest).`,
+      `Required category "${EVENT.contingencyCategory}" >= ₹${String(minContingency)} (5% reserve).`,
     ].join(' ');
   }
   return [
-    `Produce ${String(EVENT.minChecklistItems)} to ${String(EVENT.maxChecklistItems)} concrete action items.`,
-    `Every dueDate must be between ${input.today} and ${input.eventDate} inclusive.`,
+    `Produce ${String(TARGET_CHECKLIST_MIN)} to ${String(TARGET_CHECKLIST_MAX)} concrete, unique action items (at least ${String(EVENT.minChecklistItems)}, at most ${String(EVENT.maxChecklistItems)}).`,
+    `Every dueDate MUST be between ${input.today} and ${input.eventDate} inclusive.`,
   ].join(' ');
 }
 
@@ -125,8 +141,12 @@ export function buildWorkhorsePrompt(
     `Rules: ${workstreamRules(task.workstream, input)}`,
   ];
   if (feedback.length > 0) {
-    const issueLines = feedback.map((i) => `- [${i.severity}] ${i.message}`).join('\n');
-    sections.push(`Devil's Advocate feedback (you MUST fix every issue):\n${issueLines}`);
+    const issueLines = feedback
+      .map((i) => `- [${i.severity.toUpperCase()} ${i.code}] ${i.message}`)
+      .join('\n');
+    sections.push(
+      `Devil's Advocate feedback (you MUST fix every ERROR using the exact numbers in Rules above):\n${issueLines}`,
+    );
   }
   if (previous !== undefined) {
     sections.push(`Previous draft to revise:\n${JSON.stringify(previous)}`);

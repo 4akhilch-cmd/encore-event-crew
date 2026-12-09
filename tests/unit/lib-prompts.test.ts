@@ -65,7 +65,9 @@ describe('lib/prompts', () => {
       title: 'Build timeline',
       instructions: 'Cover booking and event day.',
     };
-    expect(buildWorkhorsePrompt(baseInput, schedTask, [])).toContain('planning, booking');
+    expect(buildWorkhorsePrompt(baseInput, schedTask, [])).toContain('6 to 8');
+    const shortInput: EventInput = { ...baseInput, eventDate: '2026-12-18' };
+    expect(buildWorkhorsePrompt(shortInput, schedTask, [])).toContain('4 to 6');
 
     const checkTask: MastermindTask = {
       id: 'task-checklist',
@@ -95,6 +97,9 @@ describe('lib/prompts', () => {
     };
     const revised = buildWorkhorsePrompt(baseInput, budgetTask, feedback, previous);
     expect(revised).toContain('600000');
+    expect(revised).toContain('₹120000');
+    expect(revised).toContain('₹30000');
+    expect(revised).toContain('[ERROR BUDGET_SUM]');
     expect(revised).toContain('Adds up to ₹6,42,000 — ₹42,000 over.');
     expect(revised).toContain('Previous draft to revise');
     expect(revised).toContain('"amount":642000');

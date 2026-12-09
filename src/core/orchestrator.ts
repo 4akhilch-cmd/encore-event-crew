@@ -68,11 +68,28 @@ function formatRejectMessage(workstream: Workstream, issues: readonly Issue[]): 
   return `Sent back the ${workstream}: ${first}${suffix}`;
 }
 
+/** Formats a human-readable Workhorse draft message with item counts. */
+function formatDraftMessage(artifact: Artifact): string {
+  if (artifact.workstream === 'schedule') {
+    return `Drafted ${String(artifact.items.length)} schedule milestones.`;
+  }
+  if (artifact.workstream === 'budget') {
+    return `Drafted a ${String(artifact.lines.length)}-category budget split.`;
+  }
+  return `Drafted ${String(artifact.items.length)} checklist tasks.`;
+}
+
 /** Formats a human-readable Devil's Advocate approval message. */
-function formatApproveMessage(workstream: Workstream, roundsUsed: number): string {
-  if (roundsUsed === 0) return `Approved the ${workstream} on first review.`;
+function formatApproveMessage(
+  workstream: Workstream,
+  roundsUsed: number,
+  warningCount = 0,
+): string {
+  const warnUnit = warningCount === 1 ? 'watch-out' : 'watch-outs';
+  const warnSuffix = warningCount > 0 ? ` (with ${String(warningCount)} ${warnUnit})` : '';
+  if (roundsUsed === 0) return `Approved the ${workstream} on first review${warnSuffix}.`;
   const unit = roundsUsed === 1 ? 'revision' : 'revisions';
-  return `Approved the ${workstream} after ${String(roundsUsed)} ${unit}.`;
+  return `Approved the ${workstream} after ${String(roundsUsed)} ${unit}${warnSuffix}.`;
 }
 
 /** Calls Mastermind with fallback to deterministic baseline on transport failure. */
@@ -194,7 +211,7 @@ async function reviewRound(
       kind: 'approve',
       workstream: ws,
       round,
-      message: formatApproveMessage(ws, roundsUsed),
+      message: formatApproveMessage(ws, roundsUsed, issues.length),
       ...(issues.length > 0 ? { issues } : {}),
     });
     return { approved: true, draft };
@@ -213,7 +230,7 @@ async function reviewRound(
     kind: 'revise',
     workstream: ws,
     round,
-    message: `Revised the ${ws} (round ${String(round)}).`,
+    message: `Revised the ${ws} to address Devil's Advocate feedback (round ${String(round)}).`,
   });
   return { approved: false, draft: revised };
 }
@@ -231,7 +248,7 @@ async function runWorkstream(
     kind: 'draft',
     workstream: ws,
     round: 0,
-    message: `Drafted the ${ws}.`,
+    message: formatDraftMessage(draft),
   });
 
   let roundsUsed = 0;
@@ -308,6 +325,10 @@ export async function runCrew(
     mastermind.tasks.map((task) => runWorkstream(input, task, ctx)),
   );
 
-  emit({ agent: 'mastermind', kind: 'done', message: 'Event plan ready.' });
+  emit({
+    agent: 'mastermind',
+    kind: 'done',
+    message: `All 3 workstreams are ready for your ${input.eventType}.`,
+  });
   return assemblePlan(input, mastermind, outcomes, events, sources);
 }
