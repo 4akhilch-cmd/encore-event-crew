@@ -7,7 +7,7 @@ This repo is judged on: **Code Quality, Security, Efficiency, Testing, Accessibi
 - **Stack:**
   - TypeScript strict everywhere (`noUncheckedIndexedAccess` on)
   - Vite frontend in `src/`, vanilla ES modules, no UI framework, no CDN
-  - Vercel serverless functions in `api/` (copy `api/ask.ts` for new ones, and add the route to `API_ROUTES` in `vite.config.ts`)
+  - Vercel serverless functions in `api/` (copy `api/mastermind.ts` for new ones, and add the route to `API_ROUTES` in `vite.config.ts`)
   - `@google/genai` for Gemini (via `src/lib/gemini.ts`), `zod` for validation
 - **Rules decide, AI explains:**
   - Numbers, scores, dates, rankings and decisions come only from `src/core/`.

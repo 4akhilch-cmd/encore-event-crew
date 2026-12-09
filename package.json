@@ -1,8 +1,24 @@
 {
-  "name": "promptwars-ss",
+  "name": "encore-event-crew",
   "version": "0.1.0",
   "private": true,
-  "description": "Three AI agents plan your event and check each other's work",
+  "description": "Three AI agents plan your event (schedule, budget split, checklist) and check each other's work. Rules decide, AI explains.",
+  "keywords": [
+    "multi-agent",
+    "event-planning",
+    "gemini",
+    "ai-agents",
+    "typescript",
+    "vite",
+    "vercel",
+    "accessibility"
+  ],
+  "homepage": "https://encore-event-crew.vercel.app",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/4akhilch-cmd/encore-event-crew.git"
+  },
+  "license": "MIT",
   "engines": {
     "node": ">=22"
   },

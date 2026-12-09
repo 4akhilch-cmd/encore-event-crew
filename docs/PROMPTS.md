@@ -2,16 +2,16 @@
 
 Encore uses prompts at two distinct layers:
 
-1. **Build-time engineering briefs** (`briefs/QUEUE-AG-{A,B,C}.md`) coordinating a 3-agent software build team in Google Antigravity against a single shared TypeScript contract (`src/core/types.ts`).
+1. **Build-time engineering briefs** coordinating a 3-agent software build team in Google Antigravity against a single shared TypeScript contract (`src/core/types.ts`).
 2. **Runtime Gemini prompts** (`src/lib/prompts.ts`) powering the three event-planning agents (**Mastermind**, **Workhorse**, **Devil's Advocate**) inside the deployed app.
 
 ---
 
-## 1. Build-time team prompts (summarised from `briefs/QUEUE-*.md`)
+## 1. Build-time team prompts (summarised)
 
 All three build agents shared `docs/SPEC.md`, `AGENTS.md`, `src/core/types.ts` and `src/config.ts`, owned strictly disjoint file sets, enforced ≤ 40 lines per function with ≥ 95 % unit coverage, and committed after each verified task.
 
-### AG-A — Backend: Serverless API, Gemini prompts & crew orchestrator (`briefs/QUEUE-AG-A.md`)
+### AG-A — Backend: Serverless API, Gemini prompts & crew orchestrator
 
 - **Owned files:** `api/**`, `src/lib/**`, `src/core/orchestrator.ts`, `vite.config.ts`, `tests/unit/api-*.test.ts`, `tests/unit/lib-*.test.ts`, `tests/unit/core-orchestrator.test.ts`.
 - **Task summary:**
@@ -20,23 +20,23 @@ All three build agents shared `docs/SPEC.md`, `AGENTS.md`, `src/core/types.ts` a
   3. **Endpoints (`api/mastermind.ts`, `api/workhorse.ts`, `api/critic.ts`):** Wrap handlers with rate limiting, caching, `generateJson`, output sanitisation (`sanitiseModelText`), deterministic ID assignment (`sched-1`, `check-1`), server-date clamping (`±1` day) and automatic fallback to `baselineMastermind` / `baselineArtifact` / `[]`.
   4. **Orchestrator (`src/core/orchestrator.ts` & `src/lib/transport.ts`):** Implement `runCrew(input, transport, onEvent)` running the three workstreams in parallel (`Promise.all`), executing up to `EVENT.maxRevisionRounds` (2) Devil's Advocate check-and-revise cycles, invoking `repairArtifact` if errors remain, and streaming `AgentEvent` updates without ever throwing to the UI.
 
-### AG-B — Frontend: Control-room UI, live Agent Room, results & exports (`briefs/QUEUE-AG-B.md`)
+### AG-B — Frontend: UI, live Agent Room, results & exports
 
-- **Owned files:** `src/ui/**`, `src/main.ts`, `src/styles.css`, `index.html`, `public/**`, `tests/e2e/**`, `tests/demo/**`, `tests/unit/ui-*.test.ts`.
+- **Owned files:** `src/ui/**`, `src/main.ts`, `src/styles/*.css`, `index.html`, `public/**`, `tests/e2e/**`, `tests/demo/**`, `tests/unit/ui-*.test.ts`.
 - **Task summary:**
-  1. **Form & layout:** Build a midnight control-room interface (`#0B1020` background, `#121A33` surfaces, `#C6F432` accent, monogram agent badges) with labelled inputs for event type, date, budget (₹), guests and optional 300-char notes, inline `aria-describedby` validation, **Plan my event** and **Try an example** (150-guest wedding, ₹6,00,000, +75 days).
+  1. **Form & layout:** Build the interface (later restyled to the shared "Sketchbook" design system: cream dot-grid paper, ink borders, one pen-red accent, light and dark themes) with labelled inputs for event type, date, budget (₹), guests and optional 300-char notes, inline `aria-describedby` validation, **Plan my event** and **Try an example** (150-guest wedding, ₹6,00,000, +75 days).
   2. **Agent Room:** Render three live agent status cards and an `aria-live="polite"` chronological event log displaying workstream chips, `SENT BACK` / `APPROVED` / `REPAIRED BY RULES` stamps, rejection issue lists and round counters.
   3. **Results tabs:** Implement accessible keyboard-navigable tabs (`tablist`/`tab`/`tabpanel`) for **Schedule** (phase-grouped timeline), **Budget** (CSS-custom-property bars + `en-IN` rupee table), **Checklist** (`localStorage`-persisted checkboxes) and **Review trail**.
   4. **Exports & a11y tests:** Provide **Copy as text**, **Download calendar (`.ics`)** (RFC 5545 all-day `VEVENT`s) and **Print** stylesheet, verified with Playwright journey and `@axe-core/playwright` WCAG 2.2 AA tests (`textContent` only, zero `innerHTML`).
 
-### AG-C — Rules engine: UTC dates, offline baseline, Devil's Advocate rules, repair & docs (`briefs/QUEUE-AG-C.md`)
+### AG-C — Rules engine: UTC dates, offline baseline, Devil's Advocate rules, repair & docs
 
-- **Owned files:** `src/core/dates.ts`, `src/core/baseline.ts`, `src/core/checks.ts`, `src/core/repair.ts`, `tests/unit/core-{dates,baseline,checks,repair}.test.ts`, `README.md`, `docs/PROMPTS.md`, `docs/ARCHITECTURE.md`, `briefs/LINKEDIN.md`, `docs/DECISIONS.md`.
+- **Owned files:** `src/core/dates.ts`, `src/core/baseline.ts`, `src/core/checks*.ts`, `src/core/check-rules-*.ts`, `src/core/repair*.ts`, `tests/unit/core-{dates,baseline,checks,repair}.test.ts`, `README.md`, `docs/PROMPTS.md`, `docs/ARCHITECTURE.md`, `docs/DECISIONS.md`.
 - **Task summary:**
   1. **UTC dates & baseline (`dates.ts`, `baseline.ts`):** Deliver UTC-safe ISO date helpers (`isIsoDate`, `addDays`, `daysBetween`, `clampDate`, `formatDateLong`) and deterministic event-specific schedules (compressed when `< 14` days out), exact-sum integer-rupee budgets (`BUDGET_SHARES`) and 12-item checklists across all 7 event types.
   2. **Devil's Advocate rules (`checks.ts`):** Implement 18 pure rule functions covering budget sum mismatch, negatives, empty lines, per-guest catering minimums, 5 % contingency floor, duplicate categories, schedule/checklist date bounds, ordering, event-day presence, minimum counts and input feasibility warnings with `en-IN` ₹ formatting.
   3. **Auto-repair (`repair.ts`):** Implement `repairArtifact(input, artifact)` that never throws and produces an artifact passing every error rule.
-  4. **Documentation:** Author judge-facing architecture, prompt reference, README and LinkedIn summary.
+  4. **Documentation:** Author judge-facing architecture, prompt reference, README.
 
 ---
 

@@ -56,7 +56,7 @@ In the UI, `src/ui/agent-arguments.ts` (`extractArgumentThreads`) pairs every `r
 
 ## 3. Complete issue code reference
 
-Encore enforces **18 deterministic rules** organized as declarative `RuleSpec` tables (`BUDGET_RULES`, `SCHEDULE_RULES`, `CHECKLIST_RULES`, `INPUT_RULES` in `src/core/check-rules-budget.ts` and `src/core/check-rules-timeline.ts`) plus **2 AI critic codes** (`api/critic.ts`):
+Encore enforces **18 deterministic rules** organized as declarative `RuleSpec` tables (`BUDGET_RULES`, `SCHEDULE_RULES`, `CHECKLIST_RULES`, `INPUT_RULES` in `src/core/check-rules-budget.ts`, `check-rules-schedule.ts`, `check-rules-checklist.ts` and `check-rules-input.ts`) plus **2 AI critic codes** (`api/critic.ts`):
 
 | Code                        | Source            | Workstream  | Severity  | Trigger condition                                                                    | Deterministic repair (`src/core/repair.ts`)                                        |
 | --------------------------- | ----------------- | ----------- | --------- | ------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------- |
