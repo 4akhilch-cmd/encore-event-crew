@@ -6,17 +6,15 @@
 import { EVENT } from '../src/config';
 import { baselineMastermind } from '../src/core/baseline';
 import type { EventInput, MastermindPlan, MastermindTask } from '../src/core/types';
-import { clampEventInputToday } from '../src/lib/agent-utils';
-import type { TtlLruCache } from '../src/lib/cache';
+import { createAgentEndpoint, type AgentHandlerDeps } from '../src/lib/agent-utils';
 import {
   classifyFallbackReason,
-  createGeminiClient,
   logAiFallback,
+  type FallbackReason,
   type GeminiClient,
 } from '../src/lib/gemini';
-import { createPostHandler, type ApiHandler } from '../src/lib/http';
+import type { ApiHandler } from '../src/lib/http';
 import { buildMastermindPrompt, MASTERMIND_PROMPT } from '../src/lib/prompts';
-import type { SlidingWindowRateLimiter } from '../src/lib/ratelimit';
 import { sanitiseModelText } from '../src/lib/sanitise';
 import {
   MASTERMIND_GEMINI_SCHEMA,
@@ -33,18 +31,10 @@ const REQUIRED_WORKSTREAM_COUNT = 3;
 export const config = { maxDuration: 30 };
 
 /** Injectable dependencies for testing `/api/mastermind`. */
-export interface MastermindHandlerDeps {
-  readonly getClient?: () => GeminiClient | null;
-  readonly cache?: TtlLruCache<MastermindResponse>;
-  readonly rateLimiter?: SlidingWindowRateLimiter;
-  readonly now?: () => Date;
-}
+export type MastermindHandlerDeps = AgentHandlerDeps<MastermindResponse>;
 
 /** Builds the deterministic fallback response. */
-function fallback(
-  input: EventInput,
-  reason: Parameters<typeof logAiFallback>[1],
-): MastermindResponse {
+function fallback(input: EventInput, reason: FallbackReason): MastermindResponse {
   logAiFallback('mastermind', reason);
   return { source: 'fallback', plan: baselineMastermind(input) };
 }
@@ -58,9 +48,7 @@ function sanitisePlan(raw: MastermindModelOutput): MastermindPlan | null {
   for (const item of raw.tasks) {
     const title = sanitiseModelText(item.title, EVENT.maxTextChars);
     const instructions = sanitiseModelText(item.instructions, EVENT.maxTextChars);
-    if (title.length === 0 || instructions.length === 0 || seen.has(item.workstream)) {
-      return null;
-    }
+    if (title.length === 0 || instructions.length === 0 || seen.has(item.workstream)) return null;
     seen.add(item.workstream);
     tasks.push({ id: `task-${item.workstream}`, workstream: item.workstream, title, instructions });
   }
@@ -69,6 +57,7 @@ function sanitisePlan(raw: MastermindModelOutput): MastermindPlan | null {
 
 /** Executes one `/api/mastermind` call with deterministic fallback. */
 async function executeMastermind(
+  _req: MastermindRequest,
   input: EventInput,
   client: GeminiClient | null,
 ): Promise<MastermindResponse> {
@@ -87,17 +76,17 @@ async function executeMastermind(
   }
 }
 
-/** Creates the `/api/mastermind` HTTP handler. */
+/**
+ * Creates the `/api/mastermind` HTTP handler.
+ *
+ * @param deps - Optional dependency overrides for tests.
+ * @returns Configured {@link ApiHandler}.
+ */
 export function createMastermindHandler(deps: MastermindHandlerDeps = {}): ApiHandler {
-  const getClient = deps.getClient ?? (() => createGeminiClient());
-  const now = deps.now ?? (() => new Date());
-  return createPostHandler<MastermindRequest, MastermindResponse>({
-    namespace: 'mastermind',
-    schema: MastermindRequestSchema,
-    ...(deps.cache ? { cache: deps.cache } : {}),
-    ...(deps.rateLimiter ? { rateLimiter: deps.rateLimiter } : {}),
-    handler: (req) => executeMastermind(clampEventInputToday(req.input, now()), getClient()),
-  });
+  return createAgentEndpoint(
+    { namespace: 'mastermind', schema: MastermindRequestSchema, execute: executeMastermind },
+    deps,
+  );
 }
 
 export default createMastermindHandler();

@@ -1,21 +1,19 @@
 /**
  * @module api/critic
- * POST `/api/critic` — Devil's Advocate AI reviewer that adds up to 3
- * warning-only blind-spot issues to a draft workstream artifact.
+ * POST `/api/critic` — Devil's Advocate AI reviewer that returns at most one
+ * blocking `AI_BLOCKER` error plus advisory `AI_REVIEW` warnings (max 3 total).
  */
 import { EVENT } from '../src/config';
 import type { EventInput, Issue } from '../src/core/types';
-import { clampEventInputToday } from '../src/lib/agent-utils';
-import type { TtlLruCache } from '../src/lib/cache';
+import { createAgentEndpoint, type AgentHandlerDeps } from '../src/lib/agent-utils';
 import {
   classifyFallbackReason,
-  createGeminiClient,
   logAiFallback,
+  type FallbackReason,
   type GeminiClient,
 } from '../src/lib/gemini';
-import { createPostHandler, type ApiHandler } from '../src/lib/http';
+import type { ApiHandler } from '../src/lib/http';
 import { buildCriticPrompt, DEVILS_ADVOCATE_PROMPT } from '../src/lib/prompts';
-import type { SlidingWindowRateLimiter } from '../src/lib/ratelimit';
 import { sanitiseModelText } from '../src/lib/sanitise';
 import {
   CRITIC_GEMINI_SCHEMA,
@@ -29,15 +27,10 @@ import {
 export const config = { maxDuration: 30 };
 
 /** Injectable dependencies for testing `/api/critic`. */
-export interface CriticHandlerDeps {
-  readonly getClient?: () => GeminiClient | null;
-  readonly cache?: TtlLruCache<CriticResponse>;
-  readonly rateLimiter?: SlidingWindowRateLimiter;
-  readonly now?: () => Date;
-}
+export type CriticHandlerDeps = AgentHandlerDeps<CriticResponse>;
 
-/** Builds the deterministic fallback response (no AI warnings). */
-function fallback(reason: Parameters<typeof logAiFallback>[1]): CriticResponse {
+/** Builds the deterministic fallback response (no AI issues). */
+function fallback(reason: FallbackReason): CriticResponse {
   logAiFallback('critic', reason);
   return { source: 'fallback', issues: [] };
 }
@@ -85,17 +78,17 @@ async function executeCritic(
   }
 }
 
-/** Creates the `/api/critic` HTTP handler. */
+/**
+ * Creates the `/api/critic` HTTP handler.
+ *
+ * @param deps - Optional dependency overrides for tests.
+ * @returns Configured {@link ApiHandler}.
+ */
 export function createCriticHandler(deps: CriticHandlerDeps = {}): ApiHandler {
-  const getClient = deps.getClient ?? (() => createGeminiClient());
-  const now = deps.now ?? (() => new Date());
-  return createPostHandler<CriticRequest, CriticResponse>({
-    namespace: 'critic',
-    schema: CriticRequestSchema,
-    ...(deps.cache ? { cache: deps.cache } : {}),
-    ...(deps.rateLimiter ? { rateLimiter: deps.rateLimiter } : {}),
-    handler: (req) => executeCritic(req, clampEventInputToday(req.input, now()), getClient()),
-  });
+  return createAgentEndpoint(
+    { namespace: 'critic', schema: CriticRequestSchema, execute: executeCritic },
+    deps,
+  );
 }
 
 export default createCriticHandler();

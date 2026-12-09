@@ -13,17 +13,15 @@ import type {
   ScheduleItem,
   Workstream,
 } from '../src/core/types';
-import { clampEventInputToday } from '../src/lib/agent-utils';
-import type { TtlLruCache } from '../src/lib/cache';
+import { createAgentEndpoint, type AgentHandlerDeps } from '../src/lib/agent-utils';
 import {
   classifyFallbackReason,
-  createGeminiClient,
   logAiFallback,
+  type FallbackReason,
   type GeminiClient,
 } from '../src/lib/gemini';
-import { createPostHandler, type ApiHandler } from '../src/lib/http';
+import type { ApiHandler } from '../src/lib/http';
 import { buildWorkhorsePrompt, WORKHORSE_PROMPT } from '../src/lib/prompts';
-import type { SlidingWindowRateLimiter } from '../src/lib/ratelimit';
 import { sanitiseModelText } from '../src/lib/sanitise';
 import {
   WORKHORSE_BUDGET_GEMINI_SCHEMA,
@@ -41,18 +39,13 @@ import {
 export const config = { maxDuration: 30 };
 
 /** Injectable dependencies for testing `/api/workhorse`. */
-export interface WorkhorseHandlerDeps {
-  readonly getClient?: () => GeminiClient | null;
-  readonly cache?: TtlLruCache<WorkhorseResponse>;
-  readonly rateLimiter?: SlidingWindowRateLimiter;
-  readonly now?: () => Date;
-}
+export type WorkhorseHandlerDeps = AgentHandlerDeps<WorkhorseResponse>;
 
 /** Builds the deterministic fallback response for a workstream. */
 function fallback(
   input: EventInput,
   workstream: Workstream,
-  reason: Parameters<typeof logAiFallback>[1],
+  reason: FallbackReason,
 ): WorkhorseResponse {
   logAiFallback('workhorse', reason);
   return { source: 'fallback', artifact: baselineArtifact(input, workstream) };
@@ -92,8 +85,11 @@ async function runBudget(client: GeminiClient, prompt: string): Promise<Artifact
   for (const line of out.lines) {
     const category = sanitiseModelText(line.category, EVENT.maxTextChars);
     if (category.length === 0) continue;
-    const note = sanitiseModelText(line.note, EVENT.maxTextChars);
-    lines.push({ category, amount: Math.round(line.amount), note });
+    lines.push({
+      category,
+      amount: Math.round(line.amount),
+      note: sanitiseModelText(line.note, EVENT.maxTextChars),
+    });
   }
   return lines.length > 0 ? { workstream: 'budget', lines } : null;
 }
@@ -137,17 +133,17 @@ async function executeWorkhorse(
   }
 }
 
-/** Creates the `/api/workhorse` HTTP handler. */
+/**
+ * Creates the `/api/workhorse` HTTP handler.
+ *
+ * @param deps - Optional dependency overrides for tests.
+ * @returns Configured {@link ApiHandler}.
+ */
 export function createWorkhorseHandler(deps: WorkhorseHandlerDeps = {}): ApiHandler {
-  const getClient = deps.getClient ?? (() => createGeminiClient());
-  const now = deps.now ?? (() => new Date());
-  return createPostHandler<WorkhorseRequest, WorkhorseResponse>({
-    namespace: 'workhorse',
-    schema: WorkhorseRequestSchema,
-    ...(deps.cache ? { cache: deps.cache } : {}),
-    ...(deps.rateLimiter ? { rateLimiter: deps.rateLimiter } : {}),
-    handler: (req) => executeWorkhorse(req, clampEventInputToday(req.input, now()), getClient()),
-  });
+  return createAgentEndpoint(
+    { namespace: 'workhorse', schema: WorkhorseRequestSchema, execute: executeWorkhorse },
+    deps,
+  );
 }
 
 export default createWorkhorseHandler();

@@ -1,34 +1,38 @@
 /**
  * @module lib/http
- * Shared HTTP utilities for Vercel serverless functions and local Vite dev
- * middleware (SPEC sections 5 and 7): method guards, 16 KB body cap (413),
- * JSON & strict Zod validation (400), per-IP rate limiting (429), TTL+LRU
- * caching, security headers, and stack-free 500 handling.
+ * Shared HTTP endpoint factories for Vercel serverless functions and local
+ * Vite dev middleware (SPEC sections 5 and 7): method guards (405), content-type
+ * guard (415), 16 KB body cap (413), JSON & strict Zod validation (400),
+ * per-IP rate limiting (429), TTL+LRU caching, security headers, and stack-free 500.
  */
 import type { z } from 'zod';
 import { API } from '../config';
 import { hashCacheKey, TtlLruCache } from './cache';
+import {
+  API_SECURITY_HEADERS,
+  BodyTooLargeError,
+  hasJsonContentType,
+  readRawBody,
+  sendJson,
+  type ApiHandler,
+  type ApiRequest,
+  type ApiResponse,
+} from './http-io';
 import { extractClientIp, SlidingWindowRateLimiter } from './ratelimit';
 import type { ResponseSource } from './schemas';
 
-/** Minimal HTTP request surface compatible with Node IncomingMessage and VercelRequest. */
-export interface ApiRequest {
-  readonly method?: string;
-  readonly headers: Readonly<Record<string, string | string[] | undefined>>;
-  readonly socket?: { readonly remoteAddress?: string };
-  readonly body?: unknown;
-  [Symbol.asyncIterator]?: () => AsyncIterator<Buffer | Uint8Array | string>;
-}
+export {
+  API_SECURITY_HEADERS,
+  BodyTooLargeError,
+  hasJsonContentType,
+  readRawBody,
+  sendJson,
+  type ApiHandler,
+  type ApiRequest,
+  type ApiResponse,
+};
 
-/** Minimal HTTP response surface compatible with Node ServerResponse and VercelResponse. */
-export interface ApiResponse {
-  statusCode: number;
-  setHeader(name: string, value: string): unknown;
-  end(chunk?: string): unknown;
-}
-
-/** Signature of every Vercel / Vite dev API handler. */
-export type ApiHandler = (req: ApiRequest, res: ApiResponse) => Promise<void>;
+const MS_PER_SECOND = 1000;
 
 /** Every AI-backed endpoint payload must identify its source. */
 export interface SourcedResponse {
@@ -51,70 +55,6 @@ export interface GetHandlerOptions<TRes> {
   readonly rateLimiter?: SlidingWindowRateLimiter;
 }
 
-/** Error thrown when a request body exceeds `API.maxBodyBytes`. */
-export class BodyTooLargeError extends Error {
-  /** Creates a 413 body-too-large error. */
-  constructor() {
-    super('Request body too large');
-    this.name = 'BodyTooLargeError';
-  }
-}
-
-/** Security headers attached to every API response. */
-export const API_SECURITY_HEADERS: Readonly<Record<string, string>> = {
-  'Content-Type': 'application/json; charset=utf-8',
-  'X-Content-Type-Options': 'nosniff',
-  'Cache-Control': 'no-store',
-  'Referrer-Policy': 'strict-origin-when-cross-origin',
-  'X-Frame-Options': 'DENY',
-};
-
-/** Writes a JSON response with security headers and no stack traces. */
-export function sendJson(
-  res: ApiResponse,
-  status: number,
-  body: unknown,
-  extraHeaders?: Readonly<Record<string, string>>,
-): void {
-  res.statusCode = status;
-  for (const [key, value] of Object.entries(API_SECURITY_HEADERS)) {
-    res.setHeader(key, value);
-  }
-  if (extraHeaders) {
-    for (const [key, value] of Object.entries(extraHeaders)) {
-      res.setHeader(key, value);
-    }
-  }
-  res.end(JSON.stringify(body));
-}
-
-/** Reads and byte-caps the request body from either a pre-parsed object or an async stream. */
-export async function readRawBody(
-  req: ApiRequest,
-  maxBytes: number = API.maxBodyBytes,
-): Promise<string> {
-  if (req.body !== undefined && req.body !== null) {
-    const raw =
-      typeof req.body === 'string'
-        ? req.body
-        : Buffer.isBuffer(req.body)
-          ? req.body.toString('utf8')
-          : JSON.stringify(req.body);
-    if (Buffer.byteLength(raw, 'utf8') > maxBytes) throw new BodyTooLargeError();
-    return raw;
-  }
-  if (!req[Symbol.asyncIterator]) return '';
-  const chunks: Buffer[] = [];
-  let total = 0;
-  for await (const chunk of req as AsyncIterable<Buffer | Uint8Array | string>) {
-    const buf = typeof chunk === 'string' ? Buffer.from(chunk, 'utf8') : Buffer.from(chunk);
-    total += buf.byteLength;
-    if (total > maxBytes) throw new BodyTooLargeError();
-    chunks.push(buf);
-  }
-  return Buffer.concat(chunks).toString('utf8');
-}
-
 /** Checks per-IP rate limit and responds 429 if exceeded; returns true when allowed. */
 function enforceRateLimit(
   req: ApiRequest,
@@ -124,14 +64,12 @@ function enforceRateLimit(
   const ip = extractClientIp(req.headers, req.socket?.remoteAddress);
   const verdict = limiter.check(ip);
   if (verdict.allowed) return true;
-  const retryAfter = String(Math.max(1, Math.ceil(verdict.resetMs / 1000)));
+  const retryAfter = String(Math.max(1, Math.ceil(verdict.resetMs / MS_PER_SECOND)));
   sendJson(
     res,
     429,
     { error: 'Too many requests. Please wait a minute and try again.' },
-    {
-      'Retry-After': retryAfter,
-    },
+    { 'Retry-After': retryAfter },
   );
   return false;
 }
@@ -168,7 +106,13 @@ async function parseValidatedBody<TReq>(
   return checked.data;
 }
 
-/** Wraps a typed POST endpoint with method guard, rate limit, validation, caching and safe 500. */
+/**
+ * Wraps a typed POST endpoint with method guard, content-type guard, rate limit,
+ * Zod validation, TTL+LRU caching, and safe 500 handling.
+ *
+ * @param options - Endpoint schema, handler, cache, and rate-limiter options.
+ * @returns Vercel / Vite-compatible {@link ApiHandler}.
+ */
 export function createPostHandler<TReq, TRes extends SourcedResponse>(
   options: PostHandlerOptions<TReq, TRes>,
 ): ApiHandler {
@@ -179,6 +123,10 @@ export function createPostHandler<TReq, TRes extends SourcedResponse>(
   return async (req: ApiRequest, res: ApiResponse): Promise<void> => {
     if (req.method !== 'POST') {
       sendJson(res, 405, { error: 'Method not allowed.' }, { Allow: 'POST' });
+      return;
+    }
+    if (!hasJsonContentType(req.headers)) {
+      sendJson(res, 415, { error: 'Unsupported media type. Use application/json.' });
       return;
     }
     if (!enforceRateLimit(req, res, limiter)) return;
@@ -200,7 +148,12 @@ export function createPostHandler<TReq, TRes extends SourcedResponse>(
   };
 }
 
-/** Wraps a GET endpoint with method guard, rate limit and safe 500 handling. */
+/**
+ * Wraps a GET endpoint with method guard, rate limit, and safe 500 handling.
+ *
+ * @param options - Endpoint handler and optional rate limiter.
+ * @returns Vercel / Vite-compatible {@link ApiHandler}.
+ */
 export function createGetHandler<TRes>(options: GetHandlerOptions<TRes>): ApiHandler {
   const limiter = options.rateLimiter ?? new SlidingWindowRateLimiter();
   return async (req: ApiRequest, res: ApiResponse): Promise<void> => {
@@ -210,8 +163,7 @@ export function createGetHandler<TRes>(options: GetHandlerOptions<TRes>): ApiHan
     }
     if (!enforceRateLimit(req, res, limiter)) return;
     try {
-      const payload = await options.handler();
-      sendJson(res, 200, payload);
+      sendJson(res, 200, await options.handler());
     } catch {
       sendJson(res, 500, { error: 'Internal server error.' });
     }
