@@ -1,30 +1,30 @@
 /**
  * @module ui/results-tabs
  * Keyboard-accessible ARIA tablist and tabpanel builder for the Results view
- * (ArrowLeft / ArrowRight / Home / End navigation).
+ * with 4 labelled groups ("The plan", "Proof", "Risks", "Make it happen"),
+ * sticky mobile segmented group navigation, and lazy panel construction for
+ * tool tabs (caching on first activation while keeping the core 4 eager).
  */
 import type { FinalPlan } from '../core/types';
+import { EAGER_TAB_KEYS, groupTabs, type PopulatedTabGroup } from './ag2/tab-groups';
 import { el } from './dom';
 import { buildChecklistPanel, buildReviewTrailPanel } from './tab-checklist-trail';
 import { buildBudgetPanel, buildSchedulePanel } from './tab-schedule-budget';
 import { TOOL_TABS } from './tools';
 
-interface TabDef {
+interface TabEntry {
   readonly key: string;
   readonly label: string;
+  build(plan: FinalPlan): HTMLElement;
 }
 
-const CORE_TABS: readonly (TabDef & { build(plan: FinalPlan): HTMLElement })[] = [
+const CORE_TABS: readonly TabEntry[] = [
   { key: 'schedule', label: 'Schedule', build: (plan) => buildSchedulePanel(plan.schedule) },
   { key: 'budget', label: 'Budget', build: buildBudgetPanel },
   { key: 'checklist', label: 'Checklist', build: buildChecklistPanel },
   { key: 'trail', label: 'Review trail', build: buildReviewTrailPanel },
 ];
 
-/** Core tabs followed by every registered tool tab. */
-const TABS = [...CORE_TABS, ...TOOL_TABS];
-
-/** Handles ARIA tablist keyboard navigation (ArrowLeft, ArrowRight, Home, End). */
 function handleTabKeydown(
   ev: KeyboardEvent,
   index: number,
@@ -44,45 +44,7 @@ function handleTabKeydown(
   }
 }
 
-/** Builds one ARIA tab button and its corresponding tabpanel container. */
-function buildTabPair(
-  tab: TabDef,
-  index: number,
-  content: HTMLElement,
-  onSelect: (idx: number, focus: boolean) => void,
-  count: number,
-): { readonly btn: HTMLButtonElement; readonly panel: HTMLElement } {
-  const tabId = `tab-${tab.key}`;
-  const panelId = `panel-${tab.key}`;
-  const btn = el('button', {
-    className: 'tab-btn',
-    id: tabId,
-    text: tab.label,
-    attrs: {
-      type: 'button',
-      role: 'tab',
-      'aria-selected': String(index === 0),
-      'aria-controls': panelId,
-      tabindex: index === 0 ? '0' : '-1',
-    },
-  });
-  btn.addEventListener('click', () => {
-    onSelect(index, false);
-  });
-  btn.addEventListener('keydown', (ev) => {
-    handleTabKeydown(ev, index, count, onSelect);
-  });
-  const panel = el('div', {
-    className: 'tabpanel',
-    id: panelId,
-    attrs: { role: 'tabpanel', 'aria-labelledby': tabId },
-  });
-  panel.hidden = index !== 0;
-  panel.append(content);
-  return { btn, panel };
-}
-
-function safeBuildTab(tab: { build(plan: FinalPlan): HTMLElement }, plan: FinalPlan): HTMLElement {
+function safeBuildTab(tab: TabEntry, plan: FinalPlan): HTMLElement {
   try {
     return tab.build(plan);
   } catch (err) {
@@ -91,43 +53,179 @@ function safeBuildTab(tab: { build(plan: FinalPlan): HTMLElement }, plan: FinalP
   }
 }
 
+function buildGroupNav(
+  groups: readonly PopulatedTabGroup<TabEntry>[],
+  groupFirstIndex: ReadonlyMap<string, number>,
+  onJump: (firstIdx: number) => void,
+): { readonly nav: HTMLElement; readonly buttons: Map<string, HTMLButtonElement> } {
+  const nav = el('div', {
+    className: 'tab-group-nav',
+    attrs: { role: 'group', 'aria-label': 'Jump to tab group' },
+  });
+  const buttons = new Map<string, HTMLButtonElement>();
+  groups.forEach((group, gIdx) => {
+    const btn = el('button', {
+      className: 'tab-group-pill',
+      text: group.label,
+      attrs: { type: 'button', 'aria-pressed': String(gIdx === 0) },
+    });
+    btn.addEventListener('click', () => {
+      const idx = groupFirstIndex.get(group.id);
+      if (idx !== undefined) onJump(idx);
+    });
+    buttons.set(group.id, btn);
+    nav.append(btn);
+  });
+  return { nav, buttons };
+}
+
+function buildTabButton(
+  tab: TabEntry,
+  index: number,
+  total: number,
+  onSelect: (idx: number, focus: boolean) => void,
+): HTMLButtonElement {
+  const btn = el('button', {
+    className: 'tab-btn',
+    id: `tab-${tab.key}`,
+    text: tab.label,
+    attrs: {
+      type: 'button',
+      role: 'tab',
+      'aria-selected': String(index === 0),
+      'aria-controls': `panel-${tab.key}`,
+      tabindex: index === 0 ? '0' : '-1',
+    },
+  });
+  btn.addEventListener('click', () => {
+    onSelect(index, false);
+  });
+  btn.addEventListener('keydown', (ev) => {
+    handleTabKeydown(ev, index, total, onSelect);
+  });
+  return btn;
+}
+
+function buildTabSlot(
+  tab: TabEntry,
+  index: number,
+  plan: FinalPlan,
+  total: number,
+  onSelect: (idx: number, focus: boolean) => void,
+): {
+  readonly btn: HTMLButtonElement;
+  readonly panel: HTMLElement;
+  readonly ensureBuilt: () => void;
+} {
+  const btn = buildTabButton(tab, index, total, onSelect);
+  const panel = el('div', {
+    className: 'tabpanel',
+    id: `panel-${tab.key}`,
+    attrs: { role: 'tabpanel', 'aria-labelledby': `tab-${tab.key}` },
+  });
+  panel.hidden = index !== 0;
+  let built = false;
+  const ensureBuilt = (): void => {
+    if (built) return;
+    built = true;
+    panel.append(safeBuildTab(tab, plan));
+  };
+  if (index === 0 || EAGER_TAB_KEYS.has(tab.key)) ensureBuilt();
+  return { btn, panel, ensureBuilt };
+}
+
+interface TabRegistryState {
+  readonly tabButtons: HTMLButtonElement[];
+  readonly panelNodes: HTMLElement[];
+  readonly ensureFns: (() => void)[];
+  readonly tabGroupByIndex: string[];
+  readonly groupFirstIndex: Map<string, number>;
+}
+
+function populateGroups(
+  groups: readonly PopulatedTabGroup<TabEntry>[],
+  plan: FinalPlan,
+  tablist: HTMLElement,
+  panelsWrap: HTMLElement,
+  activate: (idx: number, focus: boolean) => void,
+): TabRegistryState {
+  const totalCount = groups.reduce((sum, g) => sum + g.tabs.length, 0);
+  const state: TabRegistryState = {
+    tabButtons: [],
+    panelNodes: [],
+    ensureFns: [],
+    tabGroupByIndex: [],
+    groupFirstIndex: new Map(),
+  };
+  let idx = 0;
+  for (const group of groups) {
+    state.groupFirstIndex.set(group.id, idx);
+    tablist.append(
+      el('span', {
+        className: 'tab-group-sep',
+        text: group.label,
+        attrs: { role: 'presentation', 'aria-hidden': 'true' },
+      }),
+    );
+    for (const tab of group.tabs) {
+      const slot = buildTabSlot(tab, idx, plan, totalCount, activate);
+      state.tabButtons.push(slot.btn);
+      state.panelNodes.push(slot.panel);
+      state.ensureFns.push(slot.ensureBuilt);
+      state.tabGroupByIndex.push(group.id);
+      tablist.append(slot.btn);
+      panelsWrap.append(slot.panel);
+      idx += 1;
+    }
+  }
+  return state;
+}
+
 /**
- * Builds the Schedule / Budget / Checklist / Review-trail tabs plus every registered tool tab.
+ * Builds the grouped, lazy-mounted Results tablist, sticky group jumper, and tabpanels.
  *
- * @param plan - Completed {@link FinalPlan} to render across the four panels.
- * @returns The `tablist` element and `panelsWrap` container.
+ * @param plan - Completed {@link FinalPlan} to render across the panels.
+ * @returns The `groupNav`, `tablist`, and `panelsWrap` containers.
  */
 export function buildTabSet(plan: FinalPlan): {
+  readonly groupNav: HTMLElement;
   readonly tablist: HTMLElement;
   readonly panelsWrap: HTMLElement;
 } {
+  const groups = groupTabs<TabEntry>([...CORE_TABS, ...TOOL_TABS]);
   const tablist = el('div', {
     className: 'tablist',
     attrs: { role: 'tablist', 'aria-label': 'Event plan sections' },
   });
   const panelsWrap = el('div', { className: 'tabpanels' });
-  const tabButtons: HTMLButtonElement[] = [];
-  const panelNodes: HTMLElement[] = [];
+  let groupButtons = new Map<string, HTMLButtonElement>();
+  let state: TabRegistryState | null = null;
+
   const activate = (nextIndex: number, moveFocus: boolean): void => {
-    tabButtons.forEach((btn, i) => {
+    if (!state) return;
+    state.ensureFns[nextIndex]?.();
+    state.tabButtons.forEach((btn, i) => {
       const active = i === nextIndex;
       btn.setAttribute('aria-selected', String(active));
       btn.tabIndex = active ? 0 : -1;
-      const panel = panelNodes[i];
+      const panel = state?.panelNodes[i];
       if (panel) panel.hidden = !active;
     });
-    const activeBtn = tabButtons[nextIndex];
+    const activeGroup = state.tabGroupByIndex[nextIndex];
+    groupButtons.forEach((pill, gId) => {
+      pill.setAttribute('aria-pressed', String(gId === activeGroup));
+    });
+    const activeBtn = state.tabButtons[nextIndex];
     if (activeBtn) {
       activeBtn.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'nearest' });
       if (moveFocus) activeBtn.focus();
     }
   };
-  TABS.forEach((tab, index) => {
-    const { btn, panel } = buildTabPair(tab, index, safeBuildTab(tab, plan), activate, TABS.length);
-    tabButtons.push(btn);
-    panelNodes.push(panel);
-    tablist.append(btn);
-    panelsWrap.append(panel);
+
+  state = populateGroups(groups, plan, tablist, panelsWrap, activate);
+  const navResult = buildGroupNav(groups, state.groupFirstIndex, (idx) => {
+    activate(idx, false);
   });
-  return { tablist, panelsWrap };
+  groupButtons = navResult.buttons;
+  return { groupNav: navResult.nav, tablist, panelsWrap };
 }

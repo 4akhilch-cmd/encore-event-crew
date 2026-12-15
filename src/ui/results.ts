@@ -119,9 +119,9 @@ export function createResultsView(): ResultsViewHandle {
       });
       topRow.append(heading);
       if (exportBar) topRow.append(exportBar);
-      const { tablist, panelsWrap } = buildTabSet(plan);
+      const { groupNav, tablist, panelsWrap } = buildTabSet(plan);
       const tabsWrap = el('div', { className: 'tablist-wrap' });
-      tabsWrap.append(tablist);
+      tabsWrap.append(groupNav, tablist);
       const cockpit = buildCockpitSection(plan);
       section.append(topRow, buildSummaryStrip(plan), cockpit, tabsWrap, panelsWrap);
       section.classList.remove('is-hidden');
