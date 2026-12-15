@@ -7,20 +7,22 @@ import type { FinalPlan } from '../core/types';
 import { el } from './dom';
 import { buildChecklistPanel, buildReviewTrailPanel } from './tab-checklist-trail';
 import { buildBudgetPanel, buildSchedulePanel } from './tab-schedule-budget';
-
-type TabKey = 'schedule' | 'budget' | 'checklist' | 'trail';
+import { TOOL_TABS } from './tools';
 
 interface TabDef {
-  readonly key: TabKey;
+  readonly key: string;
   readonly label: string;
 }
 
-const TABS: readonly TabDef[] = [
-  { key: 'schedule', label: 'Schedule' },
-  { key: 'budget', label: 'Budget' },
-  { key: 'checklist', label: 'Checklist' },
-  { key: 'trail', label: 'Review trail' },
+const CORE_TABS: readonly (TabDef & { build(plan: FinalPlan): HTMLElement })[] = [
+  { key: 'schedule', label: 'Schedule', build: (plan) => buildSchedulePanel(plan.schedule) },
+  { key: 'budget', label: 'Budget', build: buildBudgetPanel },
+  { key: 'checklist', label: 'Checklist', build: buildChecklistPanel },
+  { key: 'trail', label: 'Review trail', build: buildReviewTrailPanel },
 ];
+
+/** Core tabs followed by every registered tool tab. */
+const TABS = [...CORE_TABS, ...TOOL_TABS];
 
 /** Handles ARIA tablist keyboard navigation (ArrowLeft, ArrowRight, Home, End). */
 function handleTabKeydown(
@@ -81,7 +83,7 @@ function buildTabPair(
 }
 
 /**
- * Builds the four-tab Schedule / Budget / Checklist / Review-trail DOM nodes.
+ * Builds the Schedule / Budget / Checklist / Review-trail tabs plus every registered tool tab.
  *
  * @param plan - Completed {@link FinalPlan} to render across the four panels.
  * @returns The `tablist` element and `panelsWrap` container.
@@ -97,12 +99,6 @@ export function buildTabSet(plan: FinalPlan): {
   const panelsWrap = el('div', { className: 'tabpanels' });
   const tabButtons: HTMLButtonElement[] = [];
   const panelNodes: HTMLElement[] = [];
-  const contents: Readonly<Record<TabKey, HTMLElement>> = {
-    schedule: buildSchedulePanel(plan.schedule),
-    budget: buildBudgetPanel(plan),
-    checklist: buildChecklistPanel(plan),
-    trail: buildReviewTrailPanel(plan),
-  };
   const activate = (nextIndex: number, moveFocus: boolean): void => {
     tabButtons.forEach((btn, i) => {
       const active = i === nextIndex;
@@ -114,7 +110,7 @@ export function buildTabSet(plan: FinalPlan): {
     if (moveFocus) tabButtons[nextIndex]?.focus();
   };
   TABS.forEach((tab, index) => {
-    const { btn, panel } = buildTabPair(tab, index, contents[tab.key], activate, TABS.length);
+    const { btn, panel } = buildTabPair(tab, index, tab.build(plan), activate, TABS.length);
     tabButtons.push(btn);
     panelNodes.push(panel);
     tablist.append(btn);

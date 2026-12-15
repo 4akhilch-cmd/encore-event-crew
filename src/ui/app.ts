@@ -14,6 +14,7 @@ import { buildHero } from './hero';
 import { todayIso } from './format';
 import { createResultsView } from './results';
 import { decodePlanHash } from './share';
+import { renderHashView } from './tools';
 
 function buildFooter(): HTMLElement {
   const footer = el('footer', { className: 'site-footer' });
@@ -32,6 +33,7 @@ function buildFooter(): HTMLElement {
  * @param root Container element (`#app`).
  */
 export function mountApp(root: HTMLElement): void {
+  if (renderHashView(window.location.hash, root)) return;
   const agentRoom = createAgentRoom();
   const resultsView = createResultsView();
   const transport = createHttpTransport();
