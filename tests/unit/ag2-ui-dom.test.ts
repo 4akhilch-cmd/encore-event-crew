@@ -6,6 +6,7 @@ import { createPaperTrail } from '../../src/ui/ag2/paper-trail';
 import { buildPosterPanel, POSTER_TOOL_TAB } from '../../src/ui/ag2/poster';
 import { drawEventPoster } from '../../src/ui/ag2/poster-draw';
 import { POSTER_THEMES } from '../../src/ui/ag2/poster-layout';
+import { createWaitingBar, progressForStage, WAITING_NOTES } from '../../src/ui/ag2/waiting-bar';
 import { type FakeElement, installDomMock } from './ag2-dom-mock';
 
 const SAMPLE_PLAN: FinalPlan = {
@@ -153,5 +154,24 @@ describe('ui/ag2 DOM modules', () => {
     } finally {
       Object.defineProperty(globalThis, 'URL', { value: prevUrl, configurable: true });
     }
+  });
+
+  it('runs waiting bar stage progress, skip link, and timer cleanup', () => {
+    expect(progressForStage(0, false)).toBe(15);
+    expect(progressForStage(3, false)).toBe(85);
+    expect(progressForStage(4, false)).toBe(95);
+    expect(progressForStage(4, true)).toBe(100);
+    expect(WAITING_NOTES.length).toBeGreaterThanOrEqual(4);
+    const onSkip = vi.fn();
+    const bar = createWaitingBar(onSkip);
+    const root = bar.element as unknown as FakeElement;
+    bar.start();
+    expect(root.classList.contains('is-hidden')).toBe(false);
+    bar.setStage(2);
+    const skip = root.findAll((el) => el.tagName === 'A')[0];
+    skip?.click();
+    expect(onSkip).toHaveBeenCalledTimes(1);
+    bar.finish();
+    expect(root.classList.contains('is-hidden')).toBe(true);
   });
 });

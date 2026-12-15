@@ -1,92 +1,44 @@
-# Architecture — Encore
+# Encore Architecture
 
-Encore is a multi-agent event planner built around one governing rule: **deterministic rules decide correctness; AI agents decompose, draft, critique and revise within those boundaries.**
+Encore is a zero-framework TypeScript + Vite web app backed by Vercel serverless functions. Every number, date, probability, and rule verdict is computed deterministically in `src/core/`; Gemini only drafts and explains.
 
----
-
-## 1. End-to-end request flow
+## Data flow
 
 ```mermaid
-sequenceDiagram
-  participant UI as Browser UI (src/ui)
-  participant Orch as Orchestrator (src/core/orchestrator.ts)
-  participant API as Vercel Functions (api/*)
-  participant Gem as Gemini (gemini-flash-lite-latest)
-  participant Core as Rules Engine (src/core/{checks,repair,baseline}.ts)
-
-  UI->>Orch: runCrew(input, transport, onEvent)
-  Orch->>API: POST /api/mastermind { input }
-  API->>Gem: generateJson(MASTERMIND_PROMPT, schema)
-  Gem-->>API: { summary, tasks[3] } (or error)
-  API-->>Orch: { source, plan } (falls back to baselineMastermind)
-  Orch-->>UI: onEvent('plan')
-
-  par For each workstream (schedule, budget, checklist)
-    Orch->>API: POST /api/workhorse { input, task, feedback: [] }
-    API->>Gem: generateJson(WORKHORSE_PROMPT, schema)
-    API-->>Orch: { source, artifact } (falls back to baselineArtifact)
-    Orch-->>UI: onEvent('draft')
-
-    loop Round 1..2 (EVENT.maxRevisionRounds)
-      Orch->>Core: checkArtifact(input, draft)
-      opt No deterministic rule errors
-        Orch->>API: POST /api/critic { input, artifact }
-        API-->>Orch: AI_BLOCKER (≤ 1) + AI_REVIEW warnings (≤ 3 total)
-      end
-      alt No 'error' issues
-        Orch-->>UI: onEvent('approve')
-      else Has 'error' issues (rule error or AI_BLOCKER before final round)
-        Orch-->>UI: onEvent('reject', issues)
-        Orch->>API: POST /api/workhorse { input, task, feedback, previous }
-        Orch-->>UI: onEvent('revise')
-      end
-    end
-
-    opt Still has 'error' issues after round 2
-      Orch->>Core: repairArtifact(input, draft)
-      Orch-->>UI: onEvent('repair')
-    end
-  end
-
-  Orch-->>UI: FinalPlan (schedule, budget, checklist, rounds, repaired, events, source)
+flowchart LR
+  Form["Event Form & Tell the Crew (src/ui/form*.ts)"] --> Orch["Orchestrator (src/core/orchestrator.ts)"]
+  Orch --> Transport["HTTP / Demo Transport (src/lib/transport.ts)"]
+  Transport --> API["Vercel Functions (api/*.ts)"]
+  API --> Gemini["Gemini Flash Lite (src/lib/gemini*.ts)"]
+  Orch --> Rules["Deterministic Rules & Repair (src/core/checks*.ts, repair*.ts)"]
+  Orch --> Room["Live Agent Room & Voices (src/ui/agent-room.ts, ag2/voices.ts)"]
+  Orch --> Results["Results Cockpit & Grouped Tabs (src/ui/results*.ts)"]
+  Results --> Registry["Tools Registry (src/ui/tools/index.ts)"]
 ```
 
----
+## Tools registry (`src/ui/tools/`)
 
-## 2. The parallel send-back loop
+New Results tabs and full-page hash views plug in without modifying shared app files:
 
-`runCrew(input, transport, onEvent)` in `src/core/orchestrator.ts` coordinates the crew:
+- **`src/ui/tools/types.ts`**: defines `ToolTab { key, label, build(plan) }` and `AppView { hashPrefix, render(payload, root) }`.
+- **`src/ui/tools/ag1.ts`**: registers Judge view, Solo vs Trio, Budget risk, Edit budget, Date check, Permissions, and `#demo` view.
+- **`src/ui/tools/ag3.ts`**: registers Weather odds, Plan B, Event day, WhatsApp kit, Vendors, Guests, and `#live=` / `#guest=` views.
+- **`src/ui/tools/claude.ts`**: registers the 1080×1350 Canvas Poster tab (`src/ui/ag2/poster.ts`).
+- **`src/ui/results-tabs.ts`**: groups all core + tool tabs into 4 labelled sections (`The plan`, `Proof`, `Risks`, `Make it happen`) with lazy panel construction on first activation and an error boundary per tab.
 
-1. **Mastermind phase:** Requests a 3-task breakdown (`schedule`, `budget`, `checklist`). If the model omits any workstream, the missing task is filled from `baselineMastermind(input)` so all three workstreams always run.
-2. **Parallel execution (`Promise.all`):** Because schedule milestones, rupee allocations and action checklists only depend on `EventInput` and their Mastermind brief, all three workstreams execute concurrently — cutting wall-clock latency to roughly a single workstream's duration.
-3. **Review & send-back (max 2 rounds):**
-   - On each round, `checkArtifact(input, draft)` runs synchronously in memory first. If deterministic rule errors already exist, `/api/critic` is **short-circuited** (saving a Gemini call and 1–3 s of latency) and the draft is sent straight back to Workhorse.
-   - When deterministic rules pass, `/api/critic` evaluates domain blind spots and may return at most one `AI_BLOCKER` (`severity: 'error'`) plus advisory `AI_REVIEW` warnings (max `EVENT.maxAiIssues = 3` total). On the final round (`round === EVENT.maxRevisionRounds`), `allowBlocker` is `false` so any `AI_BLOCKER` is downgraded to a warning and never triggers deterministic `repairArtifact`.
-   - `hasErrors(issues)` inspects `severity === 'error'` (covering deterministic rule errors as well as an active `AI_BLOCKER`). If `false`, Devil's Advocate emits `approve` and the loop exits immediately.
-   - If `true`, Devil's Advocate emits `reject` with the specific offending rules or `AI_BLOCKER` reason (for example, `"Budget adds up to ₹6,42,000 — ₹42,000 over your ₹6,00,000."`), and Workhorse is invoked with both the `issues` list and `previous: draft` to revise.
-4. **Deterministic post-loop guarantee:** If a draft still triggers any `error` rule after `EVENT.maxRevisionRounds` (2), `repairArtifact(input, draft)` deterministically fixes it and emits `repair` (`REPAIRED BY RULES` in the UI).
+## Core modules (`src/core/`)
 
----
+- **Engine:** `types.ts`, `orchestrator.ts`, `baseline.ts`, `checks.ts`, `check-rules-*.ts`, `repair.ts`, `dates.ts`.
+- **Analytics & compliance (`src/core/ag1/`):** `health.ts` (0–100 score & `CODE`/`AI` ledger), `monte-carlo.ts` (seeded 1,000-run budget risk), `rebalance.ts` (locked largest-remainder rebalancing), `date-check.ts` (Indian holidays/monsoon), `permissions.ts`, `parse-brief.ts`, `what-if.ts`, `demo-fixture.ts`.
+- **Data & event-day (`src/core/ag3/`):** `climate.ts` (10-year Open-Meteo statistics), `drills.ts`, `run-sheet.ts`, `qr.ts` (zero-dependency ISO 18004 QR encoder), `whatsapp.ts`, `vendors.ts`, `guests.ts`.
 
-## 3. Multi-layer fallback strategy
+## Serverless API routes (`api/`)
 
-Encore is designed so a user run **never crashes or dead-ends**, whether Gemini times out, quota is exhausted, malformed JSON is returned, or `GEMINI_API_KEY` is unset:
+All external network calls run server-side so browser CSP stays `connect-src 'self'`:
 
-| Failure mode                                                                           | Where handled                                            | Fallback behaviour                                                                                                                                                         |
-| -------------------------------------------------------------------------------------- | -------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Missing `GEMINI_API_KEY`, model timeout (`10 s`), HTTP `429`/`503`, or schema mismatch | `api/mastermind.ts`, `api/workhorse.ts`, `api/critic.ts` | Server logs reason via `classifyFallbackReason` and returns `{ source: 'fallback', ... }` using `baselineMastermind`, `baselineArtifact`, or `[]` for critic.              |
-| Network drop or non-2xx HTTP status between browser and `/api/*`                       | `src/core/orchestrator.ts`                               | Transport wrapper catches the error, emits an `AgentEvent` (`kind: 'fallback'`), substitutes `baselineMastermind` / `baselineArtifact` / `[]`, and continues the crew run. |
-| Model still produces invalid sums or out-of-range dates after 2 revisions              | `src/core/repair.ts`                                     | `repairArtifact` fixes numbers, floors, dates, ordering, event-day milestone and minimum item counts without throwing.                                                     |
-
-`FinalPlan.source` tracks provenance honestly: `'ai'` when every call succeeded via Gemini, `'fallback'` when purely deterministic, and `'mixed'` when some steps used Gemini and others fell back.
-
----
-
-## 4. Why rules decide (and AI explains)
-
-LLMs excel at domain texture — knowing that an Indian wedding needs a mehendi slot or a tech conference needs a speaker CFP and Wi-Fi load check — yet frequently drift on arithmetic constraints and date boundaries:
-
-- **Exact rupee sums:** Budget splits generated token-by-token routinely miss the target sum by thousands of rupees. `checkBudgetSumMismatch` catches discrepancies > ₹1, and `repairArtifact` allocates integer rupees across floors (`MIN_CATERING_PER_GUEST * guests` and `≥ 5 %` contingency) so the last line absorbs rounding to the exact rupee.
-- **One-way critic authority:** Allowing an LLM critic to _waive_ broken math or dates creates false negatives when both generator and critic hallucinate. In Encore, `src/core/checks.ts` holds non-negotiable veto power on numbers, counts and dates, while `/api/critic` can additionally flag `AI_REVIEW` warnings or block a draft with an `AI_BLOCKER` send-back — never override a failed rule.
-- **UTC-only date arithmetic:** Browser and serverless timezones differ (`IST` vs `UTC`). `src/core/dates.ts` parses and formats `YYYY-MM-DD` strings strictly at UTC midnight (`T00:00:00.000Z`), eliminating off-by-one day shifts.
-- **Security boundary:** Wrapping untrusted user notes in `<user_input>` tags, validating every boundary with `zod`, enforcing a strict CSP and rendering exclusively via `textContent` ensures neither prompt injection nor model output can execute script or corrupt financial totals.
+- `/api/mastermind`, `/api/workhorse`, `/api/critic`: crew agent endpoints with Zod schemas, rate limiting, and deterministic fallbacks.
+- `/api/solo`: single-AI comparison for Solo vs Trio.
+- `/api/crew-chat`: natural-language brief extraction and what-if explanation.
+- `/api/climate`: Open-Meteo 10-year historical weather proxy (cached).
+- `/api/vendors`: OpenStreetMap Nominatim venue/vendor search (1 req/s throttled, 24h cached).
+- `/api/health`: liveness check.

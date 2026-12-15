@@ -1,182 +1,110 @@
-# Encore: three AI agents plan your event, and one of them is paid to doubt the other two
+# Encore — Plan the event. Let the agents argue about it.
 
-![tests](https://img.shields.io/badge/tests-347%20passing-111111)
-![coverage](https://img.shields.io/badge/coverage-99.7%25-111111)
-![TypeScript](https://img.shields.io/badge/TypeScript-strict-1e3ab8)
-![a11y](https://img.shields.io/badge/WCAG%202.2%20AA-0%20axe%20violations-111111)
-![license](https://img.shields.io/badge/license-MIT-111111)
+![Encore Sketchbook Hero](docs/screens/hero.webp)
 
-**Live app:** https://encore-event-crew.vercel.app (no login, no setup)
+**Three AI agents build your schedule, exact-sum rupee budget, and checklist — and a red-pen Devil's Advocate rejects bad drafts before you ever see them.**
 
-![Encore home page: the three agents, the red-pen annotation and the event form](docs/hero.png)
-
-![Encore: the Agent room, where Devil's Advocate sends a draft back and Workhorse fixes it](docs/screenshot.png)
-
-Most AI planners use one model that confidently hands you a budget that does not add up. **Encore runs a crew of three agents**: a **Mastermind** splits your event into work, a **Workhorse** drafts it, and a **Devil's Advocate** checks every rupee and every date and **sends the work back** until it is right. You watch the argument happen live.
-
-**Rules decide, AI explains.** Totals, dates and minimums are enforced by tested TypeScript rules; Gemini writes the plan and the reasoning. The AI can make a review stricter, but it can never approve a plan that breaks a rule.
-
-Built for **PromptWars × Syntax Squad** (Hack2skill), challenge **"Event manager AI"**, with **Google Antigravity** and **Gemini**.
-
-### Try it in 10 seconds
-
-1. Open the [live app](https://encore-event-crew.vercel.app).
-2. Click **Try an example** (a 150-guest wedding, ₹6,00,000, 75 days out), then **Plan my event**.
-3. Watch the **Agent room**: drafts get stamped **SENT BACK** with a reason, revised, then **APPROVED**.
-4. Explore the **Schedule**, **Budget**, **Checklist** and **Review trail** tabs; download the plan as a calendar file or share it as a link.
+- **Live app:** https://encore-event-crew.vercel.app
+- **Try the 12-second demo (no API key needed):** https://encore-event-crew.vercel.app/#demo
 
 ---
 
-## Contents
+## Why it's different
 
-- [The problem](#the-problem)
-- [How the crew works](#how-the-crew-works)
-- [How Encore answers the brief](#how-encore-answers-the-brief)
-- [Features](#features)
-- [Rules decide, AI explains](#rules-decide-ai-explains)
-- [Quality evidence](#quality-evidence)
-- [Security](#security)
-- [Accessibility](#accessibility)
-- [Run it locally](#run-it-locally)
-- [Project structure](#project-structure)
-- [Documentation](#documentation)
+1. **Three agents actually argue in public** — Mastermind assigns, Workhorse drafts in parallel, and Devil's Advocate circles mistakes in red pen (`SENT BACK`) until every rupee and date passes deterministic rules.
+   ![Agent room mid-argument](docs/screens/agent-room.webp)
+2. **Plan cockpit first, 17+ tools organized cleanly** — After every run, a Sketchbook KPI dashboard shows Plan Health, Monte Carlo budget odds, rain risk, holiday clashes, permits due, countdown, plates, vendor quotes, and a conic-gradient budget donut.
+   ![Plan cockpit](docs/screens/cockpit.webp)
+3. **Judge view & Solo vs Trio knockout** — Inspect the 0–100 health score formula, `CODE` vs `AI` objection badges, and run the exact same brief through a single AI to see what the crew caught.
+   ![Judge view](docs/screens/judge.webp)
+4. **1,000-run Monte Carlo budget risk** — Seeded mulberry32 simulation estimates `P(within budget)` and P90 bad-day cost with category overrun tips.
+   ![Budget risk simulator](docs/screens/budget-risk.webp)
+5. **Lock & rebalance to the exact rupee** — Lock fixed categories, drag sliders, and watch unlocked lines rebalance to the exact rupee with instant rule checks and 20-step Undo/Redo.
+   ![Edit budget](docs/screens/edit-budget.webp)
+6. **Ready to ship: WhatsApp kits, Event-day live mode, Guest QR pass & 1080×1350 Poster** — Export `.ics` calendars, Hinglish/English WhatsApp invites, scannable offline Guest QR passes, and Sketchbook event posters right from `<canvas>`.
+   ![Poster generator](docs/screens/poster.webp)
 
 ---
 
-## The problem
+## All Results tabs (grouped like the UI)
 
-> Build an event manager AI: the user enters the **event type, date, budget and number of guests**. A **Mastermind** agent breaks down and assigns the task, a **Workhorse** agent completes each step, and a **Devil's Advocate** agent checks for mistakes and sends work back. Output: a **schedule, budget split and checklist**.
+| Group              | Tabs                                                               | What they do                                                                                                                                                                |
+| ------------------ | ------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **The plan**       | Schedule · Budget · Checklist                                      | Phase-divided timeline, exact-sum rupee ledger with highlighter bars, persistent due-date checklist                                                                         |
+| **Proof**          | Judge view · Solo vs Trio · Review trail                           | 0–100 health score & `CODE`/`AI` ledger, single-AI knockout comparison, full send-back history                                                                              |
+| **Risks**          | Weather odds · Plan B · Budget risk · Date check · Permissions     | 10-year Open-Meteo rainfall, emergency drills, 1,000-run Monte Carlo, Indian holiday/monsoon clashes, local permit lead times                                               |
+| **Make it happen** | Edit budget · Vendors · Guests · WhatsApp kit · Event day · Poster | Lock & rebalance, OpenStreetMap vendor finder + quote tracker, RSVP & +5% plate buffer, Hinglish/English kits, `#live=` run-sheet + `#guest=` QR pass, 1080×1350 PNG poster |
 
-Event plans fail in quiet ways: a budget table that overshoots by ₹42,000, a milestone placed after the event, catering at ₹80 a head, no contingency at all. A single chat answer hides these mistakes. Encore makes catching them the product.
+---
 
-## How the crew works
+## How the crew argues
 
 ```mermaid
-flowchart TD
-  U["You: event type, date, ₹ budget, guests, notes"] --> M["Mastermind<br/>/api/mastermind"]
-  M -->|"3 briefs: schedule, budget, checklist"| P{{"3 workstreams in parallel"}}
-  P --> W["Workhorse drafts<br/>/api/workhorse"]
-  W --> R["Devil's Advocate: 18 deterministic rules<br/>src/core/checks.ts"]
-  R -->|"rule error"| SB["SENT BACK with reasons"]
-  R -->|"rules pass"| AI["AI critic<br/>/api/critic"]
-  AI -->|"AI_BLOCKER"| SB
-  AI -->|"no blocker"| OK["APPROVED"]
-  SB -->|"round ≤ 2"| W
-  SB -->|"still failing after round 2"| FX["Deterministic repair<br/>src/core/repair.ts"]
-  OK --> OUT["Final plan + review trail"]
-  FX --> OUT
+sequenceDiagram
+  participant U as You
+  participant M as Mastermind (Blue ink)
+  participant W as Workhorse (Pencil)
+  participant D as Devil's Advocate (Red pen)
+  participant R as Rules Engine (src/core)
+
+  U->>M: Event type, date, budget (₹), guests, city, venue
+  M->>W: Assign 3 parallel briefs (Schedule, Budget, Checklist)
+  W->>D: Submit Draft 1
+  D->>R: Run deterministic rupee, date & contingency rules
+  R-->>D: Flag ₹42,000 cap overrun [CODE]
+  D-->>W: SENT BACK with red-pen issues
+  W->>D: Submit Draft 2 (trimmed to exact cap)
+  D->>R: Re-verify all rules
+  R-->>D: 0 errors
+  D-->>U: ✓ APPROVED + Plan Cockpit
 ```
 
-| Agent                | Job                                                                                                    | Where                                                       |
-| -------------------- | ------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------- |
-| **Mastermind**       | Turns the four inputs into three concrete briefs with lead time and ₹ per guest worked out in code.    | `api/mastermind.ts`, `src/lib/prompts.ts`                   |
-| **Workhorse**        | Drafts the schedule, budget split and checklist in parallel, and revises whatever is sent back.        | `api/workhorse.ts`, `src/core/orchestrator.ts`              |
-| **Devil's Advocate** | Runs 18 rules, then an AI critic that can raise one blocking issue. Sends work back, at most 2 rounds. | `src/core/checks.ts`, `api/critic.ts`, `src/core/repair.ts` |
+---
 
-The loop is bounded (two revision rounds), parallel (`Promise.all` over the three workstreams), and never leaves you empty-handed: if Gemini is unavailable, a deterministic planner (`src/core/baseline.ts`) produces a complete plan offline and the UI says so.
+## Honest by design
 
-## How Encore answers the brief
+- **Rules decide, AI explains:** Every rupee sum, per-guest rate, contingency floor (>= 5%), date order, Monte Carlo probability, and health score is computed in pure TypeScript under `src/core/`.
+- **`CODE` vs `AI` badges:** In the Judge view, every Devil's Advocate objection is tagged `CODE` (deterministic rule) or `AI` (model critique).
+- **Solo vs Trio proof:** Run the same brief through a single AI prompt and score both outputs with the identical rule engine.
+- **Zero-key offline fallback:** Every feature works cleanly without a Gemini API key or when offline.
 
-| Phrase in the brief                                  | Where it lives                                                                                                                                      |
-| ---------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Event type, date, budget and number of guests        | `src/ui/form.ts`, `src/ui/form-validate.ts`, `src/lib/schemas.ts` (`EventInputSchema`), limits in `src/config.ts`                                   |
-| **Mastermind** breaks down and assigns the task      | `api/mastermind.ts`, `src/lib/prompts.ts` (`buildMastermindPrompt`), offline: `src/core/baseline.ts` (`baselineMastermind`)                         |
-| **Workhorse** completes each step                    | `api/workhorse.ts`, `src/core/orchestrator.ts` (`runCrew`, parallel workstreams)                                                                    |
-| **Devil's Advocate** checks for mistakes, sends back | `src/core/checks.ts`, `src/core/check-rules-*.ts` (18 rules), `api/critic.ts` (`AI_BLOCKER`), `src/core/repair.ts`, `src/ui/agent-arguments.ts`     |
-| **Schedule**                                         | `src/core/baseline.ts`, `src/core/check-rules-schedule.ts`, `src/ui/tab-schedule-budget.ts` (`buildSchedulePanel`), `src/ui/export.ts` (`buildIcs`) |
-| **Budget split**                                     | `src/core/check-rules-budget.ts`, `src/core/repair-budget.ts`, `src/ui/tab-schedule-budget.ts` (`buildBudgetPanel`), `src/ui/insights.ts`           |
-| **Checklist**                                        | `src/core/check-rules-checklist.ts`, `src/ui/tab-checklist-trail.ts` (`buildChecklistPanel`), `src/ui/insights.ts` (`classifyChecklistDue`)         |
+---
 
-## Features
+## Real data
 
-| Feature                      | What you get                                                                                                                                 |
-| ---------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Live Agent room**          | Three agent cards with live status, a running log, and a **Live send-backs & fixes** view pairing each rejection with its fix.               |
-| **Red-pen review**           | `SENT BACK`, `APPROVED` and `REPAIRED BY RULES` stamps, with the exact reason ("Budget adds up to ₹6,42,000 — ₹42,000 over your ₹6,00,000"). |
-| **Phase-grouped schedule**   | Planning, booking, final week and event day; automatically compressed for events less than 14 days away.                                     |
-| **Exact-rupee budget**       | Category bars plus a table that always sums to your budget, with catering floors per guest and a ≥ 5% contingency.                           |
-| **Checklist with countdown** | Tick-off tasks saved in your browser, with Overdue / Due today / Due in N days badges and a progress meter.                                  |
-| **Review trail**             | Every rejection, revision round and rule repair, in order.                                                                                   |
-| **Share and export**         | Copy a `#plan=` share link, copy as text, download an `.ics` calendar, or print a clean one-page plan.                                       |
-| **Light and dark themes**    | Follows your system setting; a toggle remembers your choice.                                                                                 |
-| **Works offline**            | No API key or network? A deterministic planner still returns a complete, rule-checked plan, clearly labelled.                                |
+- **Weather odds:** 10 years of historical daily rainfall and temperature around your exact date (±3 days) from the [Open-Meteo Archive API](https://open-meteo.com/) (fetched server-side via `/api/climate`).
+- **Nearby vendors:** Real local caterers, banquet halls, decorators, photographers, and DJs from [OpenStreetMap Nominatim](https://nominatim.openstreetmap.org/) (throttled and cached server-side via `/api/vendors`).
 
-## Rules decide, AI explains
+---
 
-- **Deterministic truth (`src/core/`)**: UTC-only date maths (`dates.ts`), 18 declarative rules across budget, schedule, checklist and input (`check-rules-*.ts`), and a repair step (`repair.ts`, `repair-budget.ts`) that guarantees an error-free plan: integer rupees that sum exactly, catering and contingency floors when affordable, dates clamped between today and the event.
-- **AI judgement (`api/`, `src/lib/`)**: Gemini (`gemini-flash-lite-latest`) tailors the briefs, milestone names, budget notes and practical blind-spot critiques to your event and notes.
-- **The contract between them**: the AI critic can only add warnings or one `AI_BLOCKER`. It cannot waive a rule error. Design details: [docs/AGENTS-DESIGN.md](docs/AGENTS-DESIGN.md).
+## Tech stack & running locally
 
-## Quality evidence
+- **Stack:** Vite 8, strict TypeScript (`noUncheckedIndexedAccess`), vanilla DOM (`el()` / `textContent` only — no React), Vercel serverless functions (`api/`), `@google/genai` (`gemini-flash-lite-latest`), `zod`.
+- **Run locally:**
+  ```bash
+  npm install
+  npm run dev
+  ```
+- **Quality gates:**
+  - `npm run typecheck` (`tsc --noEmit`): 0 errors
+  - `npm run lint` (`eslint` + `prettier`): 0 errors
+  - `npx jscpd src/styles src/ui --min-lines 5`: 0 clones (0.00%)
+  - `npm run test:coverage` (Vitest v8): >= 95% statements/branches/functions/lines on `src/core` & `src/lib`; 97%+ statements on `src/ui/ag2`
+  - `npm run e2e` (Playwright + `@axe-core/playwright`): 10/10 passing across desktop and 360px mobile with 0 WCAG 2.2 AA violations
 
-Every number here comes from `npm run check` on this repository.
+---
 
-| Check                                    | Result                                                                                                                                                |
-| ---------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Unit and property tests                  | **347 passing** across 17 Vitest suites, including a matrix over all 7 event types, lead times and budgets                                            |
-| Coverage (`api/`, `src/core`, `src/lib`) | **99.7% statements, 96.9% branches, 100% functions, 100% lines** (gate: ≥ 95%)                                                                        |
-| End-to-end and accessibility             | Playwright journey + `@axe-core/playwright`: **0 violations** on the empty form, running Agent room, results, share link, 360 px mobile and 200% zoom |
-| Static checks                            | TypeScript `strict` + `noUncheckedIndexedAccess`, ESLint `strictTypeChecked` with a 40-line function cap, Prettier                                    |
-| CI                                       | GitHub Actions runs lint, typecheck, tests with coverage, build and the Playwright + axe suite on every push (`.github/workflows/ci.yml`)             |
+## Accessibility, Security & Credits
 
-**Efficiency.** The three workstreams run in parallel; the AI critic is skipped when the rules already reject a draft; responses are cached in a bounded LRU (`src/lib/cache.ts`); every Gemini call has a 10 s timeout and a deterministic fallback. Live runs against the deployed app (`scripts/live-run.ts`) finish in about 5–10 s, with one send-back round per workstream and an exact rupee total.
+- **Accessibility (WCAG 2.2 AA):** >= 4.5:1 contrast verified in both Sketchbook Light and Notebook-at-Night Dark themes, full keyboard ARIA tablist, `aria-live="polite"` status updates, 44px touch targets, 360px mobile zero-overflow, and full `prefers-reduced-motion` support.
+- **Security (strict CSP):** `default-src 'self'; script-src 'self'; style-src 'self'; object-src 'none'; frame-ancestors 'none'`. Zero `innerHTML`, zero inline styles, zero third-party CDNs, self-hosted OFL fonts (`Inter Tight`, `IBM Plex Mono`, `Kalam`).
+- **Credits:** Historical weather data by [Open-Meteo.com](https://open-meteo.com/) (CC BY 4.0). Map & vendor place data © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors.
 
-## Security
+---
 
-- **Secrets stay on the server**: `GEMINI_API_KEY` is read only in `api/` functions and never reaches the browser.
-- **Strict validation**: every request and every model response is checked with `zod` strict schemas, with size caps (413) and JSON-only bodies (415).
-- **Prompt-injection isolation**: user notes are sanitised and wrapped in `<user_input>` tags that the system prompt treats as data.
-- **Safe rendering**: the UI uses `textContent` only; no `innerHTML`, no inline scripts or styles, enforced by a strict Content Security Policy (`vercel.json`).
-- **Abuse limits**: per-IP rate limiting (429), bounded cache, request timeouts.
+## Team
 
-Threat model and reporting: [SECURITY.md](SECURITY.md).
+- **Akhil** ([@4akhilch-cmd](https://github.com/4akhilch-cmd))
+- **TEAMMATE_NAME** ([@TEAMMATE_GITHUB](https://github.com/TEAMMATE_GITHUB))
 
-## Accessibility
-
-WCAG 2.2 AA, checked automatically in both themes: landmarks and a skip link, labelled fields with inline errors, keyboard tabs (arrow keys), `aria-live` agent updates, `aria-busy` while the crew works, focus moved to the results when they are ready, visible pen-red focus rings, contrast of at least 4.5:1, `prefers-reduced-motion` respected, usable at 360 px and 200% zoom. Details: [docs/ACCESSIBILITY.md](docs/ACCESSIBILITY.md).
-
-## Run it locally
-
-Requires Node.js 22 or later.
-
-```bash
-npm ci
-cp .env.example .env.local   # add GEMINI_API_KEY, or leave it empty to run fully offline
-npm run dev                  # http://localhost:5173
-npm run check                # lint + typecheck + tests with coverage + build + e2e
-```
-
-Deploys to Vercel as-is: static Vite build plus the serverless functions in `api/`.
-
-## Project structure
-
-```text
-api/                 Serverless endpoints: mastermind, workhorse, critic, health
-src/
-  config.ts          Every tunable constant (budget shares, minimums, limits)
-  core/              Pure, tested logic: types, dates, rules, repair, baseline planner, orchestrator
-  lib/               Gemini client, prompts, schemas, HTTP guards, cache, rate limit, transport
-  ui/                Vanilla TypeScript DOM modules: hero, form, Agent room, results tabs, export, theme
-  styles/            Design tokens, layout, components and the Sketchbook layer
-tests/
-  unit/              17 Vitest suites (core, properties, lib, security, API, UI helpers)
-  e2e/               Playwright journey and axe accessibility checks
-docs/                Architecture, agent design, prompts, decisions, testing, accessibility
-scripts/             Live end-to-end runner against a deployed URL
-```
-
-## Documentation
-
-| Document                                  | What is in it                                             |
-| ----------------------------------------- | --------------------------------------------------------- |
-| [ARCHITECTURE.md](docs/ARCHITECTURE.md)   | Request flow, the parallel loop, fallbacks and caching    |
-| [AGENTS-DESIGN.md](docs/AGENTS-DESIGN.md) | Agent roles, send-back protocol, all rule and issue codes |
-| [PROMPTS.md](docs/PROMPTS.md)             | Runtime Gemini prompts and how the app itself was built   |
-| [DECISIONS.md](docs/DECISIONS.md)         | Engineering trade-offs and edge cases                     |
-| [TESTING.md](docs/TESTING.md)             | Test strategy and how to run each layer                   |
-| [ACCESSIBILITY.md](docs/ACCESSIBILITY.md) | What we do for accessibility and how it is verified       |
-| [SPEC.md](docs/SPEC.md)                   | Product specification and limits                          |
-
-## Acknowledgements
-
-Thanks to **Syntax Squad** and **Hack2skill** for hosting PromptWars. Built with **Google Antigravity** and **Gemini**. Licensed under [MIT](LICENSE).
+_Built with Google Antigravity._
