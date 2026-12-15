@@ -1,8 +1,9 @@
 /**
  * @module ui/ag3/tab-weather
- * F5 — "Weather odds" Results tab: fetches 10 years of real Open-Meteo daily
- * weather around the event date (±3 days) and renders rain odds, a 10-year
- * strip chart, accessible table alternative, temperature chips, and Plan B stamp.
+ * F5 / R1 — "Weather odds" Results tab: 10-year Open-Meteo history or 16-day
+ * live forecast, sunset & golden-hour photos, Indian CPCB AQI badge & advice,
+ * guest comfort line, rain strip chart (or 10-year temperature band chart when
+ * rain odds are 0%), accessible table, and Plan B stamp.
  */
 import {
   recordLatestClimateSummary,
@@ -31,7 +32,10 @@ function buildSkeleton(): HTMLElement {
     attrs: { role: 'status', 'aria-live': 'polite' },
   });
   box.append(
-    el('p', { className: 'ag3-muted', text: 'Checking 10 years of real rainfall & temperature…' }),
+    el('p', {
+      className: 'ag3-muted',
+      text: 'Checking 10 years of real rainfall, heat & air quality…',
+    }),
     el('div', { className: 'ag3-skeleton-bar', attrs: { 'aria-hidden': 'true' } }),
     el('div', {
       className: 'ag3-skeleton-bar ag3-skeleton-short',
@@ -45,7 +49,7 @@ function buildErrorState(message: string, onRetry: () => void): HTMLElement {
   const box = el('div', { className: 'ag3-card ag3-error-card', attrs: { role: 'alert' } });
   const offline =
     typeof navigator !== 'undefined' && !navigator.onLine
-      ? ' You appear to be offline — reconnect to load 10-year weather history.'
+      ? ' You appear to be offline — reconnect to load weather data.'
       : '';
   box.append(el('p', { text: `${message}${offline}` }));
   const retry = el('button', {
@@ -66,6 +70,7 @@ function buildTempChips(summary: ClimateSummary): HTMLElement {
   const items: readonly [string, string][] = [
     ['Typical high', `${String(summary.typicalHighC)}°C`],
     ['Typical low', `${String(summary.typicalLowC)}°C`],
+    ['Feels like', `${String(summary.typicalFeelsLikeC)}°C`],
     ['Hottest day', `${String(summary.hottestC)}°C`],
     ['Heavy rain (20+ mm)', `${String(summary.heavyRainChancePct)}%`],
     ['Risk level', summary.riskLevel.toUpperCase()],
@@ -81,11 +86,83 @@ function buildTempChips(summary: ClimateSummary): HTMLElement {
   return list;
 }
 
+function buildInsightsBanner(summary: ClimateSummary): HTMLElement {
+  const wrap = el('div', { className: 'ag3-weather-callouts' });
+  if (summary.sun) {
+    wrap.append(
+      el('p', {
+        className: 'ag3-callout mono',
+        text: `Sunset ${summary.sun.sunsetLabel} · Golden-hour photos ${summary.sun.goldenWindowLabel} (Sunrise ${summary.sun.sunriseLabel})`,
+      }),
+    );
+  }
+  wrap.append(
+    el('p', { className: 'ag3-callout', text: `Guest comfort: ${summary.comfortAdvice}` }),
+  );
+  if (summary.aqi) {
+    const aqiBox = el('div', {
+      className: summary.aqi.indianAqi > 200 ? 'ag3-callout ag3-callout-alert' : 'ag3-callout',
+    });
+    aqiBox.append(
+      el('span', {
+        className: 'ag3-badge mono',
+        text: `Indian AQI ${String(summary.aqi.indianAqi)} · ${summary.aqi.band} (PM2.5 ${String(summary.aqi.avgPm25)} µg/m³)`,
+      }),
+      el('p', { className: 'ag3-msg-text', text: summary.aqi.advice }),
+    );
+    wrap.append(aqiBox);
+  }
+  return wrap;
+}
+
+function buildTempBandChart(summary: ClimateSummary): HTMLElement {
+  const strip = el('div', {
+    className: 'ag3-strip-chart ag3-temp-band-chart',
+    attrs: { role: 'img', 'aria-label': '10-year temperature min-max band by year' },
+  });
+  const allTemps = summary.years.flatMap((y) => [y.minTempC, y.maxTempC]);
+  const lo = Math.min(...allTemps, 0);
+  const span = Math.max(1, Math.max(...allTemps, 40) - lo);
+  for (const yr of summary.years) {
+    const col = el('div', { className: 'ag3-strip-col' });
+    const hPct = Math.max(
+      MIN_BAR_PCT,
+      Math.round(((yr.maxTempC - yr.minTempC) / span) * PERCENT_SCALE),
+    );
+    const bPct = Math.max(0, Math.round(((yr.minTempC - lo) / span) * (PERCENT_SCALE - hPct)));
+    const track = el('div', { className: 'ag3-band-track' });
+    const bar = el('div', { className: 'ag3-band-bar' });
+    setCssVar(bar, '--bar-h', `${String(hPct)}%`);
+    setCssVar(bar, '--bar-bottom', `${String(bPct)}%`);
+    track.append(bar);
+    col.append(
+      el('span', {
+        className: 'ag3-strip-count mono',
+        text: `${String(Math.round(yr.maxTempC))}°`,
+      }),
+      track,
+      el('span', { className: 'ag3-strip-year mono', text: String(yr.year).slice(-2) }),
+    );
+    strip.append(col);
+  }
+  return strip;
+}
+
 function buildStripChart(summary: ClimateSummary): HTMLElement {
   const section = el('section', { className: 'ag3-chart-wrap' });
+  const isDryBand = summary.rainChancePct === 0 && summary.years.length > 0;
   section.append(
-    el('h4', { className: 'ag3-subhead', text: 'Rainy days per year (±3 day window)' }),
+    el('h4', {
+      className: 'ag3-subhead',
+      text: isDryBand
+        ? '10-year temperature band (min–max °C, 0% rain)'
+        : 'Rainy days per year (±3 day window)',
+    }),
   );
+  if (isDryBand) {
+    section.append(buildTempBandChart(summary), buildAccessibleTable(summary));
+    return section;
+  }
   const strip = el('div', {
     className: 'ag3-strip-chart',
     attrs: { role: 'img', 'aria-label': '10-year rainy day count by year' },
@@ -118,7 +195,7 @@ function buildAccessibleTable(summary: ClimateSummary): HTMLElement {
   const table = el('table', { className: 'ag3-table' });
   const thead = el('thead');
   const hr = el('tr');
-  for (const col of ['Year', 'Rainy days', 'Max rain (mm)', 'Peak temp (°C)']) {
+  for (const col of ['Year', 'Rainy days', 'Max rain (mm)', 'Low / High (°C)']) {
     hr.append(el('th', { text: col, attrs: { scope: 'col' } }));
   }
   thead.append(hr);
@@ -129,7 +206,7 @@ function buildAccessibleTable(summary: ClimateSummary): HTMLElement {
       el('td', { className: 'mono', text: String(yr.year) }),
       el('td', { className: 'mono', text: `${String(yr.rainyDays)} / ${String(yr.totalDays)}` }),
       el('td', { className: 'mono', text: String(yr.maxRainMm) }),
-      el('td', { className: 'mono', text: String(yr.maxTempC) }),
+      el('td', { className: 'mono', text: `${String(yr.minTempC)}° / ${String(yr.maxTempC)}°` }),
     );
     tbody.append(tr);
   }
@@ -145,25 +222,33 @@ function renderSummary(host: HTMLElement, summary: ClimateSummary, plan: FinalPl
     ? `${summary.place.name}, ${summary.place.admin1}`
     : summary.place.name;
   const head = el('div', { className: 'ag3-weather-head' });
+  const modeTag = summary.isForecast ? 'Live forecast' : '10-year history';
+  const subText = summary.isForecast
+    ? `Live Open-Meteo forecast for ${placeLabel} (${String(summary.totalDays)} days around event).`
+    : `Based on ${String(summary.totalDays)} real days from ${String(summary.yearStart)}–${String(summary.yearEnd)} (${placeLabel}).`;
   head.append(
+    el('span', { className: 'ag3-badge mono', text: modeTag }),
     el('h3', {
       className: 'ag3-headline',
       text: `${String(summary.rainChancePct)}% chance of rain in ${summary.place.name} around ${formatShortDayMonth(plan.input.eventDate)}`,
     }),
-    el('p', {
-      className: 'ag3-muted',
-      text: `Based on ${String(summary.totalDays)} real days from ${String(summary.yearStart)}–${String(summary.yearEnd)} (${placeLabel}).`,
-    }),
+    el('p', { className: 'ag3-muted', text: subText }),
   );
   if (summary.needsPlanB) {
     head.append(el('span', { className: 'ag3-stamp', text: summary.planBLabel }));
   }
   const credit = el('p', { className: 'ag3-credit' });
   credit.append(
-    document.createTextNode('Weather data: '),
+    document.createTextNode('Weather & air quality data: '),
     buildExternalLink('Open-Meteo.com (CC BY 4.0)', 'https://open-meteo.com/', 'ag3-link'),
   );
-  card.append(head, buildTempChips(summary), buildStripChart(summary), credit);
+  card.append(
+    head,
+    buildInsightsBanner(summary),
+    buildTempChips(summary),
+    buildStripChart(summary),
+    credit,
+  );
   host.append(card);
 }
 
@@ -174,7 +259,12 @@ async function fetchClimate(city: string, date: string): Promise<ClimateResponse
   if (!res.ok || !body.place || !Array.isArray(body.days)) {
     throw new Error(body.error ?? 'Could not load historical weather.');
   }
-  return { place: body.place, days: body.days };
+  return {
+    place: body.place,
+    days: body.days,
+    ...(body.isForecast !== undefined ? { isForecast: body.isForecast } : {}),
+    ...(body.airQuality ? { airQuality: body.airQuality } : {}),
+  };
 }
 
 function loadWeatherInto(options: {
@@ -189,8 +279,12 @@ function loadWeatherInto(options: {
   void fetchClimate(options.city, options.plan.input.eventDate)
     .then((response) => {
       if (!options.isCurrent()) return;
-      const summary = summarizeClimate(response, options.plan.input.venue);
-      recordLatestClimateSummary(summary);
+      const summary = summarizeClimate(
+        response,
+        options.plan.input.venue,
+        options.plan.input.eventDate,
+      );
+      recordLatestClimateSummary(summary, options.plan);
       renderSummary(options.body, summary, options.plan);
     })
     .catch((error: unknown) => {

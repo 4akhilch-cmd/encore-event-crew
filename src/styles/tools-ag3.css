@@ -639,3 +639,41 @@
     grid-template-columns: 1fr auto;
   }
 }
+
+/* ── R1 Weather odds 2.0 callouts & 10-year temperature band chart ─────────── */
+.ag3-weather-callouts {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.ag3-callout {
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  background: var(--surface-raised);
+  border: 2px solid var(--card-border-color);
+  display: grid;
+  gap: var(--space-1);
+}
+
+.ag3-callout-alert {
+  border-color: var(--pen);
+  background: var(--pen-tint);
+}
+
+.ag3-band-track {
+  position: relative;
+  width: 100%;
+  max-width: 24px;
+  flex: 1;
+  background: var(--surface);
+  border: 1px solid var(--rule-line);
+}
+
+.ag3-band-bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: var(--bar-bottom, 0%);
+  height: var(--bar-h, 12%);
+  background: var(--blue-ink);
+}

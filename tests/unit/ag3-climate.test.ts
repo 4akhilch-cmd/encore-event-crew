@@ -316,15 +316,15 @@ describe('api/climate', () => {
     const body = first.json() as ClimateResponse;
     expect(body.place.name).toBe('Hyderabad');
     expect(body.days).toEqual([{ date: '2025-07-14', rainMm: 12.5, maxC: 31, minC: 23 }]);
-    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(fetchMock).toHaveBeenCalledTimes(3);
 
     const cached = makeFakeResponse();
     await handler(
-      { method: 'GET', headers: {}, url: '/api/climate?city=hyderabad&date=2027-07-14' } as never,
+      { method: 'GET', headers: {}, url: '/api/climate?city=hyderabad&date=2026-07-14' } as never,
       cached.res,
     );
     expect(cached.res.statusCode).toBe(200);
-    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(fetchMock).toHaveBeenCalledTimes(3);
 
     const earlyYear = makeFakeResponse();
     await handler(
@@ -375,7 +375,7 @@ describe('api/climate', () => {
       ok.res,
     );
     expect(ok.res.statusCode).toBe(200);
-    expect(calls).toBe(3);
+    expect(calls).toBe(4);
 
     const notFoundHandler = createClimateHandler({
       fetchFn: () =>
