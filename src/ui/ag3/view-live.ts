@@ -52,28 +52,35 @@ function formatLiveClock(minOfDay: number): string {
   return `${parts[0] ?? base}:${String(secs).padStart(2, '0')} ${parts[1] ?? ''}`.trim();
 }
 
-function buildNowNextCards(snap: LiveSnapshot): HTMLElement {
-  const grid = el('div', { className: 'ag3-live-cards' });
+function buildNowCard(snap: LiveSnapshot): HTMLElement {
   const nowCard = el('section', { className: 'ag3-live-now' });
   nowCard.append(el('span', { className: 'ag3-live-badge', text: 'NOW' }));
-  if (snap.activeItem) {
-    nowCard.append(
-      el('h2', { className: 'ag3-live-title', text: snap.activeItem.title }),
-      el('p', {
-        className: 'ag3-live-meta',
-        text: `Owner: ${snap.activeItem.owner.toUpperCase()} · ${String(snap.minutesLeft)} min left`,
-      }),
-      el('p', { className: 'ag3-live-cue', text: snap.activeItem.cue }),
-    );
-    const track = el('div', { className: 'ag3-live-progress', attrs: { 'aria-hidden': 'true' } });
-    const fill = el('div', { className: 'ag3-live-progress-fill' });
-    setCssVar(fill, '--progress-pct', `${String(snap.progressPct)}%`);
-    track.append(fill);
-    nowCard.append(track);
-  } else {
+  if (!snap.activeItem) {
     nowCard.append(el('h2', { className: 'ag3-live-title', text: 'All cues complete!' }));
+    return nowCard;
   }
+  const ring = el('div', { className: 'ag3-progress-ring', attrs: { 'aria-hidden': 'true' } });
+  setCssVar(ring, '--progress-pct', `${String(snap.progressPct)}%`);
+  ring.append(
+    el('span', { className: 'ag3-progress-ring-val mono', text: `${String(snap.progressPct)}%` }),
+  );
+  const nowRow = el('div', { className: 'ag3-live-now-row' });
+  const nowInfo = el('div');
+  nowInfo.append(
+    el('h2', { className: 'ag3-live-title', text: snap.activeItem.title }),
+    el('p', {
+      className: 'ag3-live-meta',
+      text: `Owner: ${snap.activeItem.owner.toUpperCase()} · ${String(snap.minutesLeft)} min left`,
+    }),
+    el('p', { className: 'ag3-live-cue', text: snap.activeItem.cue }),
+  );
+  nowRow.append(ring, nowInfo);
+  nowCard.append(nowRow);
+  return nowCard;
+}
 
+function buildNowNextCards(snap: LiveSnapshot): HTMLElement {
+  const grid = el('div', { className: 'ag3-live-cards' });
   const nextCard = el('section', { className: 'ag3-live-next' });
   nextCard.append(el('span', { className: 'ag3-live-badge', text: 'NEXT' }));
   if (snap.nextItem) {
@@ -90,7 +97,7 @@ function buildNowNextCards(snap: LiveSnapshot): HTMLElement {
       el('p', { className: 'ag3-live-meta', text: 'No further items on run sheet.' }),
     );
   }
-  grid.append(nowCard, nextCard);
+  grid.append(buildNowCard(snap), nextCard);
   return grid;
 }
 
@@ -146,11 +153,113 @@ function buildSimControls(ctrl: LiveController, onChange: () => void): HTMLEleme
   return wrap;
 }
 
+function speakNextCue(snap: LiveSnapshot): void {
+  const synth = globalThis.speechSynthesis as SpeechSynthesis | undefined;
+  if (!synth || typeof SpeechSynthesisUtterance === 'undefined') return;
+  const line = snap.nextItem
+    ? `Next up at ${formatClockMin(snap.nextItem.startMin)}: ${snap.nextItem.title}, owner ${snap.nextItem.owner}.`
+    : 'All scheduled cues are complete.';
+  synth.cancel();
+  synth.speak(new SpeechSynthesisUtterance(line));
+}
+
+function toggleFullscreen(): void {
+  const doc = document as Document & {
+    readonly fullscreenElement?: Element | null;
+    exitFullscreen?: () => Promise<void>;
+  };
+  const rootEl = document.documentElement as HTMLElement & {
+    requestFullscreen?: () => Promise<void>;
+  };
+  if (doc.fullscreenElement && typeof doc.exitFullscreen === 'function') {
+    void doc.exitFullscreen().catch(() => undefined);
+  } else if (typeof rootEl.requestFullscreen === 'function') {
+    void rootEl.requestFullscreen().catch(() => undefined);
+  }
+}
+
+function requestScreenWakeLock(statusEl: HTMLElement): void {
+  const nav = globalThis.navigator as {
+    readonly wakeLock?: { request?: (type: 'screen') => Promise<unknown> };
+  };
+  const req = nav.wakeLock?.request;
+  if (typeof req !== 'function') return;
+  void req
+    .call(nav.wakeLock, 'screen')
+    .then(() => {
+      statusEl.textContent = 'Screen awake';
+    })
+    .catch(() => undefined);
+}
+
+function buildTickerForm(onShow: (msg: string) => void, onClear: () => void): HTMLFormElement {
+  const form = el('form', { className: 'ag3-city-bar' });
+  const input = el('input', {
+    className: 'ag3-input',
+    id: 'ag3-live-ticker-input',
+    attrs: { type: 'text', placeholder: 'Type announcement for big screen…', maxlength: '120' },
+  });
+  const clearBtn = el('button', {
+    className: 'btn btn-secondary btn-compact',
+    text: 'Clear',
+    attrs: { type: 'button' },
+  });
+  form.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const msg = input.value.trim();
+    if (msg) onShow(msg);
+  });
+  clearBtn.addEventListener('click', () => {
+    input.value = '';
+    onClear();
+  });
+  form.append(
+    el('label', {
+      className: 'ag3-label',
+      text: 'Ticker',
+      attrs: { for: 'ag3-live-ticker-input' },
+    }),
+    input,
+    el('button', {
+      className: 'btn btn-secondary btn-compact',
+      text: 'Show ticker',
+      attrs: { type: 'submit' },
+    }),
+    clearBtn,
+  );
+  return form;
+}
+
+function buildTickerBar(): HTMLElement {
+  const wrap = el('div', { className: 'ag3-ticker-wrap' });
+  const banner = el('div', {
+    className: 'ag3-ticker-banner',
+    attrs: { role: 'status', 'aria-live': 'polite', hidden: 'true' },
+  });
+  const bannerText = el('span', { className: 'ag3-ticker-text' });
+  banner.append(bannerText);
+  wrap.append(
+    banner,
+    buildTickerForm(
+      (msg) => {
+        bannerText.textContent = msg;
+        banner.removeAttribute('hidden');
+      },
+      () => {
+        bannerText.textContent = '';
+        banner.setAttribute('hidden', 'true');
+      },
+    ),
+  );
+  return wrap;
+}
+
 function buildLiveActions(options: {
   readonly onDone: () => void;
   readonly onLate: () => void;
   readonly onEarly: () => void;
   readonly onUndo: () => void;
+  readonly onCallNext: () => void;
 }): HTMLElement {
   const bar = el('div', { className: 'ag3-btn-row ag3-live-actions' });
   const specs: readonly [string, string, () => void][] = [
@@ -158,6 +267,8 @@ function buildLiveActions(options: {
     ["We're running late +10 min (L)", 'btn btn-secondary', options.onLate],
     ['-5 min', 'btn btn-secondary', options.onEarly],
     ['Undo', 'btn btn-secondary', options.onUndo],
+    ['Call next (voice)', 'btn btn-secondary', options.onCallNext],
+    ['Fullscreen', 'btn btn-secondary', toggleFullscreen],
   ];
   for (const [text, className, handler] of specs) {
     const btn = el('button', { className, text, attrs: { type: 'button' } });
@@ -250,22 +361,48 @@ function createLiveMutators(
 function buildLiveHeader(title: string): {
   readonly header: HTMLElement;
   readonly clockEl: HTMLElement;
+  readonly wakeBadge: HTMLElement;
 } {
   const header = el('header', { className: 'ag3-live-header' });
   const clockEl = el('div', { className: 'ag3-live-clock mono', attrs: { 'aria-live': 'off' } });
+  const wakeBadge = el('span', { className: 'ag3-badge mono' });
   const exitLink = el('a', {
     className: 'btn btn-secondary btn-compact',
     text: '← Exit live mode',
     attrs: { href: '#' },
   });
-  header.append(el('h1', { className: 'ag3-live-heading', text: title }), clockEl, exitLink);
-  return { header, clockEl };
+  header.append(
+    el('h1', { className: 'ag3-live-heading', text: title }),
+    clockEl,
+    wakeBadge,
+    exitLink,
+  );
+  return { header, clockEl, wakeBadge };
+}
+
+function buildBoundActions(
+  mut: ReturnType<typeof createLiveMutators>,
+  ctrl: LiveController,
+  activeTime: () => number,
+): HTMLElement {
+  return buildLiveActions({
+    onDone: mut.markDone,
+    onLate: () => {
+      mut.shiftBy(LATE_SHIFT_MIN);
+    },
+    onEarly: () => {
+      mut.shiftBy(EARLY_SHIFT_MIN);
+    },
+    onUndo: mut.undo,
+    onCallNext: () => {
+      speakNextCue(computeLiveSnapshot(ctrl.items, ctrl.doneIds, activeTime()));
+    },
+  });
 }
 
 function mountLiveView(payload: LivePayload, root: HTMLElement): void {
   const { storageKey, ctrl } = createLiveState(payload);
-  const page = el('main', { className: 'ag3-live-page' });
-  const { header, clockEl } = buildLiveHeader(payload.title);
+  const { header, clockEl, wakeBadge } = buildLiveHeader(payload.title);
   const dynamicHost = el('div', {
     className: 'ag3-live-dynamic',
     attrs: { 'aria-live': 'polite' },
@@ -279,26 +416,25 @@ function mountLiveView(payload: LivePayload, root: HTMLElement): void {
     dynamicHost.append(buildNowNextCards(snap), buildRunSheetList(ctrl.items, snap));
   };
   const mut = createLiveMutators(storageKey, ctrl, activeTime, renderDynamic);
-  const onLate = (): void => {
-    mut.shiftBy(LATE_SHIFT_MIN);
-  };
+  const page = el('main', { className: 'ag3-live-page' });
   page.append(
     header,
-    buildLiveActions({
-      onDone: mut.markDone,
-      onLate,
-      onEarly: () => {
-        mut.shiftBy(EARLY_SHIFT_MIN);
-      },
-      onUndo: mut.undo,
-    }),
+    buildTickerBar(),
+    buildBoundActions(mut, ctrl, activeTime),
     buildSimControls(ctrl, renderDynamic),
     dynamicHost,
   );
   clear(root);
   root.append(page);
   renderDynamic();
-  wireLiveRuntime({ onTick: renderDynamic, onDone: mut.markDone, onLate });
+  requestScreenWakeLock(wakeBadge);
+  wireLiveRuntime({
+    onTick: renderDynamic,
+    onDone: mut.markDone,
+    onLate: () => {
+      mut.shiftBy(LATE_SHIFT_MIN);
+    },
+  });
 }
 
 /** Renders `#live=<payload>` into `root`; returns false on invalid payload. */

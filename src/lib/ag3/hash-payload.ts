@@ -21,6 +21,19 @@ const EVENT_TYPES: readonly [EventType, ...EventType[]] = [
 ];
 
 const VENUE_TYPES: readonly [VenueType, ...VenueType[]] = ['indoor', 'outdoor'];
+const CREW_ROLES = ['host', 'caterer', 'dj', 'volunteer'] as const;
+
+/** Validates and normalizes an Indian 10-digit mobile number to `91XXXXXXXXXX`. */
+export function normalizeIndianMobile(raw: string): string | null {
+  const digits = raw.replace(/[\s\-()+]/g, '');
+  const trimmed =
+    digits.length === 12 && digits.startsWith('91')
+      ? digits.slice(2)
+      : digits.length === 11 && digits.startsWith('0')
+        ? digits.slice(1)
+        : digits;
+  return /^[6-9]\d{9}$/.test(trimmed) ? `91${trimmed}` : null;
+}
 
 /** Zod schema for `#live=<payload>` event-day mode data. */
 export const LivePayloadSchema = z.object({
@@ -36,6 +49,14 @@ export const LivePayloadSchema = z.object({
 /** Validated payload for `#live=<payload>`. */
 export type LivePayload = z.infer<typeof LivePayloadSchema>;
 
+/** Zod schema for `#crew=<payload>` role-filtered volunteer view. */
+export const CrewPayloadSchema = LivePayloadSchema.extend({
+  role: z.enum(CREW_ROLES),
+});
+
+/** Validated payload for `#crew=<payload>`. */
+export type CrewPayload = z.infer<typeof CrewPayloadSchema>;
+
 /** Compact Zod schema for `#guest=<payload>` guest QR pass data. */
 export const GuestPayloadSchema = z.object({
   t: z.string().min(1).max(60),
@@ -45,6 +66,10 @@ export const GuestPayloadSchema = z.object({
   c: z.string().min(1).max(40),
   v: z.enum(VENUE_TYPES).optional(),
   n: z.string().max(60).optional(),
+  p: z
+    .string()
+    .regex(/^91[6-9]\d{9}$/)
+    .optional(),
   h: z.array(z.tuple([z.string().min(1).max(12), z.string().min(1).max(36)])).max(5),
 });
 

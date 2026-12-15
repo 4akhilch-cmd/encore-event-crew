@@ -122,6 +122,16 @@ function buildGuestActions(guest: GuestPayload): HTMLElement {
       'btn btn-secondary',
     ),
   );
+  if (guest.p) {
+    const rsvpText = `Hi! Confirming my RSVP for ${guest.t} on ${guest.d}.`;
+    actions.append(
+      buildExternalLink(
+        'RSVP on WhatsApp',
+        `https://wa.me/${encodeURIComponent(guest.p)}?text=${encodeURIComponent(rsvpText)}`,
+        'btn btn-primary',
+      ),
+    );
+  }
   return actions;
 }
 

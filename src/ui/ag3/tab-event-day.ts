@@ -1,17 +1,25 @@
 /**
  * @module ui/ag3/tab-event-day
- * F9 & F10 — "Event day" Results tab: renders the minute-by-minute run sheet,
- * "Open event-day mode" launch button (`#live=...`), and Guest QR pass section.
+ * F9 / F10 / R2 — "Event day" Results tab: minute-by-minute run sheet,
+ * "Open event-day mode" (`#live=`), role-filtered crew links (`#crew=`),
+ * and Guest QR pass with optional Indian mobile WhatsApp RSVP number (`#guest=`).
  */
 import {
   deriveEventTitle,
   formatClockMin,
   generateRunSheet,
   type RunSheetItem,
+  type RunSheetOwner,
 } from '../../core/ag3/run-sheet';
 import type { FinalPlan } from '../../core/types';
-import { encodeHashPayload, type GuestPayload, type LivePayload } from '../../lib/ag3/hash-payload';
-import { el } from '../dom';
+import {
+  encodeHashPayload,
+  normalizeIndianMobile,
+  type CrewPayload,
+  type GuestPayload,
+  type LivePayload,
+} from '../../lib/ag3/hash-payload';
+import { clear, el } from '../dom';
 import { formatIsoDate, hashEventInput } from '../format';
 import type { ToolTab } from '../tools/types';
 import { buildExternalLink, copyTextWithStatus, resolvePlanCity } from './shared';
@@ -20,15 +28,10 @@ import { buildQrSvg } from './view-guest';
 const GUEST_HIGHLIGHT_COUNT = 4;
 const MAX_GUEST_NOTES = 48;
 const MAX_HIGHLIGHT_TITLE = 28;
+const CREW_ROLES: readonly RunSheetOwner[] = ['host', 'caterer', 'dj', 'volunteer'];
 
-/**
- * Builds the `#live=<payload>` hash URL for a given plan.
- *
- * @param plan - Finished event plan.
- * @returns Hash string starting with `#live=`.
- */
-export function buildLiveHash(plan: FinalPlan): string {
-  const payload: LivePayload = {
+function baseLivePayload(plan: FinalPlan): LivePayload {
+  return {
     id: hashEventInput(plan.input),
     title: deriveEventTitle(plan.input),
     eventType: plan.input.eventType,
@@ -37,7 +40,28 @@ export function buildLiveHash(plan: FinalPlan): string {
     city: resolvePlanCity(plan),
     ...(plan.input.startTime ? { startTime: plan.input.startTime } : {}),
   };
-  return `#live=${encodeHashPayload(payload)}`;
+}
+
+/**
+ * Builds the `#live=<payload>` hash URL for a given plan.
+ *
+ * @param plan - Finished event plan.
+ * @returns Hash string starting with `#live=`.
+ */
+export function buildLiveHash(plan: FinalPlan): string {
+  return `#live=${encodeHashPayload(baseLivePayload(plan))}`;
+}
+
+/**
+ * Builds a role-filtered `#crew=<payload>` hash URL for volunteers/vendors.
+ *
+ * @param plan - Finished event plan.
+ * @param role - Owner role (`host`, `caterer`, `dj`, or `volunteer`).
+ * @returns Hash string starting with `#crew=`.
+ */
+export function buildCrewHash(plan: FinalPlan, role: RunSheetOwner): string {
+  const payload: CrewPayload = { ...baseLivePayload(plan), role };
+  return `#crew=${encodeHashPayload(payload)}`;
 }
 
 /**
@@ -45,9 +69,14 @@ export function buildLiveHash(plan: FinalPlan): string {
  *
  * @param plan - Finished event plan.
  * @param sheet - Generated event-day run sheet.
+ * @param hostPhone - Optional normalized Indian mobile (`91XXXXXXXXXX`).
  * @returns Hash string starting with `#guest=`.
  */
-export function buildGuestHash(plan: FinalPlan, sheet: readonly RunSheetItem[]): string {
+export function buildGuestHash(
+  plan: FinalPlan,
+  sheet: readonly RunSheetItem[],
+  hostPhone?: string,
+): string {
   const h: [string, string][] = sheet
     .slice(1, 1 + GUEST_HIGHLIGHT_COUNT)
     .map((item) => [formatClockMin(item.startMin), item.title.slice(0, MAX_HIGHLIGHT_TITLE)]);
@@ -59,6 +88,7 @@ export function buildGuestHash(plan: FinalPlan, sheet: readonly RunSheetItem[]):
     c: resolvePlanCity(plan).slice(0, 36),
     ...(plan.input.venue ? { v: plan.input.venue } : {}),
     ...(plan.input.notes ? { n: plan.input.notes.slice(0, MAX_GUEST_NOTES) } : {}),
+    ...(hostPhone ? { p: hostPhone } : {}),
     h,
   };
   return `#guest=${encodeHashPayload(payload)}`;
@@ -95,14 +125,18 @@ function buildGuestQrActions(hash: string, fullUrl: string): HTMLElement {
   return actions;
 }
 
-function buildGuestQrCard(plan: FinalPlan, sheet: readonly RunSheetItem[]): HTMLElement {
-  const card = el('section', { className: 'ag3-card ag3-qr-card' });
-  const hash = buildGuestHash(plan, sheet);
+function renderQrBody(
+  host: HTMLElement,
+  plan: FinalPlan,
+  sheet: readonly RunSheetItem[],
+  hostPhone?: string,
+): void {
+  clear(host);
+  const hash = buildGuestHash(plan, sheet, hostPhone);
   const origin =
     typeof window !== 'undefined' ? `${window.location.origin}${window.location.pathname}` : '';
   const fullUrl = `${origin}${hash}`;
   const title = deriveEventTitle(plan.input);
-
   const tableCard = el('div', { className: 'ag3-print-card' });
   tableCard.append(
     buildQrSvg(fullUrl, `QR code for ${title} guest pass`),
@@ -112,14 +146,80 @@ function buildGuestQrCard(plan: FinalPlan, sheet: readonly RunSheetItem[]): HTML
       text: `${formatIsoDate(plan.input.eventDate)} · ${resolvePlanCity(plan)}`,
     }),
   );
+  host.append(tableCard, buildGuestQrActions(hash, fullUrl));
+}
+
+function buildHostPhoneRow(onValidPhone: (phone: string | undefined) => void): HTMLElement {
+  const phoneRow = el('div', { className: 'ag3-city-bar' });
+  const phoneIn = el('input', {
+    className: 'ag3-input mono',
+    id: 'ag3-host-phone',
+    attrs: { type: 'tel', placeholder: '9876543210 (optional)', maxlength: '16' },
+  });
+  const phoneHint = el('span', { className: 'ag3-muted' });
+  phoneIn.addEventListener('input', () => {
+    const raw = phoneIn.value.trim();
+    if (!raw) {
+      phoneHint.textContent = '';
+      onValidPhone(undefined);
+      return;
+    }
+    const valid = normalizeIndianMobile(raw);
+    phoneHint.textContent = valid
+      ? 'WhatsApp RSVP button added to guest pass.'
+      : 'Enter a valid 10-digit Indian mobile.';
+    onValidPhone(valid ?? undefined);
+  });
+  phoneRow.append(
+    el('label', {
+      className: 'ag3-label',
+      text: 'Host WhatsApp (optional RSVP)',
+      attrs: { for: 'ag3-host-phone' },
+    }),
+    phoneIn,
+    phoneHint,
+  );
+  return phoneRow;
+}
+
+function buildGuestQrCard(plan: FinalPlan, sheet: readonly RunSheetItem[]): HTMLElement {
+  const card = el('section', { className: 'ag3-card ag3-qr-card' });
+  const qrHost = el('div', { className: 'ag3-panel', attrs: { 'aria-live': 'polite' } });
+  const phoneRow = buildHostPhoneRow((phone) => {
+    renderQrBody(qrHost, plan, sheet, phone);
+  });
   card.append(
     el('h3', { className: 'ag3-headline', text: 'Guest QR pass' }),
     el('p', {
       className: 'ag3-muted',
-      text: 'Scan at the welcome desk or print as a table card — read-only schedule, directions, and calendar download.',
+      text: 'Scan at the welcome desk or print as a table card — read-only schedule, directions, calendar, and optional WhatsApp RSVP.',
     }),
-    tableCard,
-    buildGuestQrActions(hash, fullUrl),
+    phoneRow,
+    qrHost,
+  );
+  renderQrBody(qrHost, plan, sheet);
+  return card;
+}
+
+function buildCrewLinksCard(plan: FinalPlan): HTMLElement {
+  const card = el('section', { className: 'ag3-card' });
+  const row = el('div', { className: 'ag3-btn-row' });
+  for (const role of CREW_ROLES) {
+    row.append(
+      buildExternalLink(
+        `${role.toUpperCase()} cues`,
+        buildCrewHash(plan, role),
+        'btn btn-secondary btn-compact',
+      ),
+    );
+  }
+  card.append(
+    el('h3', { className: 'ag3-subhead', text: 'Crew & volunteer phone links' }),
+    el('p', {
+      className: 'ag3-muted',
+      text: 'Share a role-filtered checklist so each team only sees their own cues.',
+    }),
+    row,
   );
   return card;
 }
@@ -144,7 +244,6 @@ export function buildEventDayPanel(plan: FinalPlan): HTMLElement {
     }),
     actions,
   );
-
   const list = el('ol', { className: 'ag3-runsheet-list' });
   for (const item of sheet) {
     const li = el('li', { className: 'ag3-runsheet-item' });
@@ -160,11 +259,11 @@ export function buildEventDayPanel(plan: FinalPlan): HTMLElement {
     list.append(li);
   }
   liveCard.append(list);
-  wrap.append(liveCard, buildGuestQrCard(plan, sheet));
+  wrap.append(liveCard, buildCrewLinksCard(plan), buildGuestQrCard(plan, sheet));
   return wrap;
 }
 
-/** Tool tab descriptor for F9/F10 ("Event day"). */
+/** Tool tab descriptor for F9/F10/R2 ("Event day"). */
 export const EVENT_DAY_TOOL_TAB: ToolTab = {
   key: 'event-day',
   label: 'Event day',

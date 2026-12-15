@@ -13,8 +13,16 @@ import {
   encodeHashPayload,
   LivePayloadSchema,
   MAX_HASH_PAYLOAD_LEN,
+  normalizeIndianMobile,
 } from '../../src/lib/ag3/hash-payload';
-import { buildEventDayPanel, buildLiveHash } from '../../src/ui/ag3/tab-event-day';
+import {
+  buildCrewHash,
+  buildEventDayPanel,
+  buildGuestHash,
+  buildLiveHash,
+} from '../../src/ui/ag3/tab-event-day';
+import { CREW_APP_VIEW } from '../../src/ui/ag3/view-crew';
+import { GUEST_APP_VIEW } from '../../src/ui/ag3/view-guest';
 import { LIVE_APP_VIEW } from '../../src/ui/ag3/view-live';
 import { FakeElement, installFakeDom, makeFixturePlan } from './ag3-test-helpers';
 
@@ -122,6 +130,34 @@ describe('ui/ag3/tab-event-day & view-live', () => {
       lateBtn?.click();
       const undoBtn = root.queryAll((n) => n.tagName === 'BUTTON' && n.textContent === 'Undo')[0];
       undoBtn?.click();
+
+      expect(normalizeIndianMobile('9876543210')).toBe('919876543210');
+      expect(normalizeIndianMobile('+91 98765-43210')).toBe('919876543210');
+      expect(normalizeIndianMobile('09876543210')).toBe('919876543210');
+      expect(normalizeIndianMobile('12345')).toBeNull();
+
+      const crewHash = buildCrewHash(plan, 'dj');
+      const crewRoot = new FakeElement('div');
+      expect(CREW_APP_VIEW.render('bad', crewRoot as unknown as HTMLElement)).toBe(false);
+      expect(
+        CREW_APP_VIEW.render(crewHash.slice('#crew='.length), crewRoot as unknown as HTMLElement),
+      ).toBe(true);
+      expect(crewRoot.textContent).toContain('CREW · DJ');
+      const doneBtn = crewRoot.queryAll(
+        (n) => n.tagName === 'BUTTON' && n.textContent === 'Done',
+      )[0];
+      doneBtn?.click();
+      expect(crewRoot.textContent).toContain('Undo');
+
+      const guestHashWithPhone = buildGuestHash(plan, generateRunSheet(plan.input), '919876543210');
+      const guestRoot = new FakeElement('div');
+      expect(
+        GUEST_APP_VIEW.render(
+          guestHashWithPhone.slice('#guest='.length),
+          guestRoot as unknown as HTMLElement,
+        ),
+      ).toBe(true);
+      expect(guestRoot.textContent).toContain('RSVP on WhatsApp');
     } finally {
       vi.useRealTimers();
       cleanup();

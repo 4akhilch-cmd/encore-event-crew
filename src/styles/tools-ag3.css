@@ -677,3 +677,76 @@
   height: var(--bar-h, 12%);
   background: var(--blue-ink);
 }
+
+/* ── R2 Live progress ring, announcement ticker & crew view ────────────────── */
+.ag3-live-now-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.ag3-progress-ring {
+  width: 84px;
+  height: 84px;
+  border-radius: 50%;
+  background: conic-gradient(var(--on-pen) var(--progress-pct, 0%), rgb(255 255 255 / 22%) 0);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.ag3-progress-ring-val {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: var(--pen);
+  color: var(--on-pen);
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+  font-size: 0.95rem;
+}
+
+.ag3-ticker-wrap {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.ag3-ticker-banner {
+  overflow: hidden;
+  border: 2px solid var(--on-ink);
+  background: var(--pen);
+  color: var(--on-pen);
+  padding: var(--space-2) var(--space-3);
+  font-weight: 800;
+  font-size: 1.15rem;
+}
+
+.ag3-ticker-text {
+  display: inline-block;
+  white-space: nowrap;
+  animation: ag3-scroll 14s linear infinite;
+}
+
+@keyframes ag3-scroll {
+  from {
+    transform: translateX(100%);
+  }
+
+  to {
+    transform: translateX(-100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ag3-ticker-text {
+    animation: none;
+    white-space: normal;
+  }
+}
+
+.ag3-crew-done {
+  opacity: 0.6;
+  text-decoration: line-through;
+}
