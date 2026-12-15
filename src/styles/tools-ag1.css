@@ -228,3 +228,161 @@
   color: var(--blue-ink);
   font-weight: 600;
 }
+
+/* ── F3: Judge view (red-pen marked exam paper) ──────────────────────────── */
+.ag1-judge-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.ag1-judge-hero {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-4);
+  border: 2px solid var(--border-strong);
+  background: var(--paper-sunken);
+  box-shadow: var(--shadow-card-sm);
+}
+
+.ag1-judge-intro {
+  flex: 1 1 260px;
+}
+
+.ag1-judge-title {
+  margin: 0 0 var(--space-1);
+  font-size: 1.25rem;
+}
+
+.ag1-judge-sub {
+  margin: 0 0 var(--space-2);
+  color: var(--text-secondary);
+  font-size: 0.92rem;
+}
+
+.ag1-judge-formula {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.ag1-score-stamp {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-inline-size: 132px;
+  padding: var(--space-3) var(--space-4);
+  border: 3px solid var(--pen);
+  background: var(--pen-tint);
+  color: var(--pen-text);
+  transform: rotate(-3deg);
+  box-shadow: 4px 4px 0 var(--pen);
+}
+
+.ag1-score-kicker {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+}
+
+.ag1-score-num {
+  font-size: 2.6rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.ag1-score-denom {
+  font-size: 0.85rem;
+}
+
+.ag1-judge-h4 {
+  margin: 0 0 var(--space-3);
+  font-family: var(--font-hand);
+  font-size: 1.2rem;
+}
+
+.ag1-ledger-table {
+  inline-size: 100%;
+  border-collapse: collapse;
+  font-size: 0.88rem;
+}
+
+.ag1-ledger-table th,
+.ag1-ledger-table td {
+  padding: var(--space-2);
+  border-block-end: 1px solid var(--border);
+  text-align: start;
+  vertical-align: top;
+}
+
+.ag1-origin-badge {
+  display: inline-block;
+  padding: 2px var(--space-2);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  border: 2px solid var(--border-strong);
+}
+
+.ag1-badge-code {
+  background: var(--highlighter-soft);
+  color: var(--ink);
+}
+
+.ag1-badge-ai {
+  background: var(--pen-tint);
+  border-color: var(--pen);
+  color: var(--pen-text);
+}
+
+.ag1-pen-strike {
+  color: var(--pen-text);
+  text-decoration: line-through;
+  text-decoration-thickness: 2px;
+}
+
+.ag1-blue-ink {
+  color: var(--blue-ink);
+  font-weight: 600;
+}
+
+.ag1-audit-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: var(--space-3);
+}
+
+.ag1-audit-card {
+  padding: var(--space-3);
+  border: 2px solid var(--border-strong);
+  background: var(--paper);
+  box-shadow: var(--shadow-card-sm);
+}
+
+.ag1-audit-card-title {
+  margin: 0 0 var(--space-1);
+  font-size: 1rem;
+}
+
+.ag1-audit-meta {
+  margin: 0 0 var(--space-2);
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+.ag1-audit-draft {
+  margin: 0 0 var(--space-2);
+  font-size: 0.86rem;
+  color: var(--text-secondary);
+}
+
+.ag1-audit-changes {
+  margin: 0;
+  padding-inline-start: var(--space-4);
+  font-size: 0.85rem;
+}

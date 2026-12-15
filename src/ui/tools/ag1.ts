@@ -2,10 +2,11 @@
  * @module ui/tools/ag1
  * Feature registry owned by AG1. Only AG1 edits this file.
  */
+import { JUDGE_TAB } from '../ag1/tab-judge';
 import type { AppView, ToolTab } from './types';
 
 /** Results tabs added by AG1, in display order. */
-export const AG1_TOOLS: readonly ToolTab[] = [];
+export const AG1_TOOLS: readonly ToolTab[] = [JUDGE_TAB];
 
 /** Full-page views added by AG1. */
 export const AG1_VIEWS: readonly AppView[] = [];
