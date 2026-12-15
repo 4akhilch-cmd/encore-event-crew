@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
+import { EXAMPLE_EXTRAS } from '../../src/config';
 import { encodeQr } from '../../src/core/ag3/qr';
 import { computeFormatBitsM, computeRsEcc, computeVersionBits } from '../../src/core/ag3/qr-tables';
 import { generateRunSheet } from '../../src/core/ag3/run-sheet';
+import { UI } from '../../src/ui/constants';
 import { buildEventDayPanel, buildGuestHash } from '../../src/ui/ag3/tab-event-day';
 import { buildQrSvg, GUEST_APP_VIEW } from '../../src/ui/ag3/view-guest';
 import { FakeElement, installFakeDom, makeFixturePlan } from './ag3-test-helpers';
@@ -58,6 +60,31 @@ describe('ui/ag3/view-guest & Event day QR card', () => {
       expect(root.textContent).toContain('GUEST PASS');
       expect(root.textContent).toContain("Riya & Arjun's Wedding");
       expect(root.textContent).toContain('Get directions');
+    } finally {
+      cleanup();
+    }
+  });
+
+  it('renders Guest QR for the real example plan with production origin without RangeError', () => {
+    const cleanup = installFakeDom();
+    try {
+      const examplePlan = makeFixturePlan({
+        eventType: 'wedding',
+        budget: UI.exampleBudget,
+        guests: UI.exampleGuests,
+        city: EXAMPLE_EXTRAS.city,
+        venue: EXAMPLE_EXTRAS.venue,
+        startTime: EXAMPLE_EXTRAS.startTime,
+        notes: UI.exampleNotes,
+      });
+      const hash = buildGuestHash(examplePlan, generateRunSheet(examplePlan.input));
+      const prodUrl = `https://encore-event-crew.vercel.app/${hash}`;
+      const qr = encodeQr(prodUrl);
+      expect(qr.version).toBeLessThanOrEqual(18);
+      const svg = buildQrSvg(prodUrl, 'Example plan QR') as unknown as FakeElement;
+      expect(svg.tagName).toBe('SVG');
+      const tab = buildEventDayPanel(examplePlan) as unknown as FakeElement;
+      expect(tab.textContent).toContain('Guest QR pass');
     } finally {
       cleanup();
     }
