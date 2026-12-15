@@ -9,7 +9,7 @@ import type { FinalPlan } from '../../core/types';
 import { el } from '../dom';
 import { formatRupees } from '../format';
 import type { ToolTab } from '../tools/types';
-import { buildExternalLink, buildWhatsAppUrl, copyTextWithStatus } from './shared';
+import { buildMessageActions } from './shared';
 
 function buildAffectedList(title: string, items: readonly string[]): HTMLElement | null {
   if (items.length === 0) return null;
@@ -21,27 +21,15 @@ function buildAffectedList(title: string, items: readonly string[]): HTMLElement
 
 function buildDrillMessageBox(message: string): HTMLElement {
   const msgBox = el('div', { className: 'ag3-msg-box' });
-  msgBox.append(el('p', { className: 'ag3-msg-text', text: message }));
-  const actions = el('div', { className: 'ag3-btn-row' });
-  const status = el('span', {
-    className: 'ag3-muted',
-    attrs: { role: 'status', 'aria-live': 'polite' },
-  });
-  const copyBtn = el('button', {
-    className: 'btn btn-secondary btn-compact',
-    text: 'Copy message',
-    attrs: { type: 'button' },
-  });
-  copyBtn.addEventListener('click', () => {
-    copyTextWithStatus(message, status, 'Message copied.');
-  });
-  const waLink = buildExternalLink(
-    'Send on WhatsApp',
-    buildWhatsAppUrl(message),
-    'btn btn-primary btn-compact',
+  msgBox.append(
+    el('p', { className: 'ag3-msg-text', text: message }),
+    buildMessageActions({
+      text: message,
+      copyLabel: 'Copy message',
+      whatsappLabel: 'Send on WhatsApp',
+      copiedMessage: 'Message copied.',
+    }),
   );
-  actions.append(copyBtn, waLink, status);
-  msgBox.append(actions);
   return msgBox;
 }
 

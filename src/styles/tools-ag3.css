@@ -285,7 +285,9 @@
 }
 
 /* ── F9 Event-day tab & Live full-screen mode ──────────────────────────────── */
-.ag3-runsheet-list {
+.ag3-runsheet-list,
+.ag3-live-list,
+.ag3-guest-list {
   list-style: none;
   margin: 0;
   padding: 0;
@@ -293,14 +295,18 @@
   gap: var(--space-2);
 }
 
-.ag3-runsheet-item {
+.ag3-runsheet-item,
+.ag3-guest-row {
   display: grid;
-  grid-template-columns: auto 1fr auto;
-  gap: var(--space-1) var(--space-3);
-  align-items: baseline;
   padding: var(--space-2) var(--space-3);
   background: var(--surface-raised);
   border: 2px solid var(--card-border-color);
+}
+
+.ag3-runsheet-item {
+  grid-template-columns: auto 1fr auto;
+  gap: var(--space-1) var(--space-3);
+  align-items: baseline;
 }
 
 .ag3-runsheet-item .ag3-muted {
@@ -412,14 +418,6 @@
   height: 100%;
   width: var(--progress-pct, 0%);
   background: var(--on-pen);
-}
-
-.ag3-live-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  gap: var(--space-2);
 }
 
 .ag3-live-row {
@@ -626,22 +624,10 @@
   align-items: center;
 }
 
-.ag3-guest-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  gap: var(--space-2);
-}
-
 .ag3-guest-row {
-  display: grid;
   grid-template-columns: 1fr auto auto auto;
   gap: var(--space-2);
   align-items: center;
-  padding: var(--space-2) var(--space-3);
-  background: var(--surface-raised);
-  border: 2px solid var(--card-border-color);
 }
 
 .ag3-undo-bar {

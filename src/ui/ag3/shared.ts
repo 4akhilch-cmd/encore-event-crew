@@ -122,6 +122,40 @@ export function writeLocalJson(key: string, value: unknown): void {
 }
 
 /**
+ * Builds a Copy + WhatsApp action row with an accessible polite status span.
+ *
+ * @param options - Message text, button labels, and confirmation text.
+ * @returns Action row container element.
+ */
+export function buildMessageActions(options: {
+  readonly text: string;
+  readonly copyLabel: string;
+  readonly whatsappLabel: string;
+  readonly copiedMessage: string;
+}): HTMLElement {
+  const actions = el('div', { className: 'ag3-btn-row' });
+  const status = el('span', {
+    className: 'ag3-muted',
+    attrs: { role: 'status', 'aria-live': 'polite' },
+  });
+  const copyBtn = el('button', {
+    className: 'btn btn-secondary btn-compact',
+    text: options.copyLabel,
+    attrs: { type: 'button' },
+  });
+  copyBtn.addEventListener('click', () => {
+    copyTextWithStatus(options.text, status, options.copiedMessage);
+  });
+  const waLink = buildExternalLink(
+    options.whatsappLabel,
+    buildWhatsAppUrl(options.text),
+    'btn btn-primary btn-compact',
+  );
+  actions.append(copyBtn, waLink, status);
+  return actions;
+}
+
+/**
  * Creates a labelled city bar with input and action button for tabs that fetch
  * city-scoped data when `plan.input.city` may be empty or editable.
  *

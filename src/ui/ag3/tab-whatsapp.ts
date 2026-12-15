@@ -7,7 +7,7 @@ import { buildWhatsAppKit, type WhatsAppLang, type WhatsAppMessage } from '../..
 import type { FinalPlan } from '../../core/types';
 import { clear, el } from '../dom';
 import type { ToolTab } from '../tools/types';
-import { buildExternalLink, buildWhatsAppUrl, copyTextWithStatus } from './shared';
+import { buildMessageActions } from './shared';
 
 function buildMessageCard(msg: WhatsAppMessage): HTMLElement {
   const card = el('article', { className: 'ag3-card ag3-wa-card' });
@@ -18,26 +18,16 @@ function buildMessageCard(msg: WhatsAppMessage): HTMLElement {
   );
   const bubble = el('div', { className: 'ag3-wa-bubble' });
   bubble.append(el('p', { className: 'ag3-msg-text', text: msg.text }));
-  const actions = el('div', { className: 'ag3-btn-row' });
-  const status = el('span', {
-    className: 'ag3-muted',
-    attrs: { role: 'status', 'aria-live': 'polite' },
-  });
-  const copyBtn = el('button', {
-    className: 'btn btn-secondary btn-compact',
-    text: 'Copy',
-    attrs: { type: 'button' },
-  });
-  copyBtn.addEventListener('click', () => {
-    copyTextWithStatus(msg.text, status, 'Copied.');
-  });
-  const waLink = buildExternalLink(
-    'Open in WhatsApp',
-    buildWhatsAppUrl(msg.text),
-    'btn btn-primary btn-compact',
+  card.append(
+    head,
+    bubble,
+    buildMessageActions({
+      text: msg.text,
+      copyLabel: 'Copy',
+      whatsappLabel: 'Open in WhatsApp',
+      copiedMessage: 'Copied.',
+    }),
   );
-  actions.append(copyBtn, waLink, status);
-  card.append(head, bubble, actions);
   return card;
 }
 

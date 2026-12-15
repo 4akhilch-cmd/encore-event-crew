@@ -1,15 +1,20 @@
 /**
  * @module lib/ag3/fetch-helpers
  * Shared server-side helpers for AG3 GET API routes: query extraction,
- * AbortController-timed JSON fetches, TTL Map caching, and per-IP rate limiting.
+ * AbortController-timed JSON fetches, TTL Map caching, per-IP rate limiting,
+ * and a reusable cached GET endpoint factory.
  */
 import type { z } from 'zod';
-import { sendJson, type ApiRequest, type ApiResponse } from '../http';
-import { extractClientIp, type SlidingWindowRateLimiter } from '../ratelimit';
+import { sendJson, type ApiHandler, type ApiRequest, type ApiResponse } from '../http';
+import { extractClientIp, SlidingWindowRateLimiter } from '../ratelimit';
 
 const MS_PER_SECOND = 1000;
 const DEFAULT_MAX_CACHE_ENTRIES = 500;
 
+/** Shared upstream fetch timeout (8 seconds). */
+export const AG3_FETCH_TIMEOUT_MS = 8000;
+/** Shared city query max length. */
+export const AG3_MAX_CITY_LENGTH = 80;
 /** Descriptive User-Agent sent to Open-Meteo and Nominatim upstream APIs. */
 export const AG3_USER_AGENT =
   'Encore-Event-Planner/1.0 (+https://encore-event-crew.vercel.app; contact@encore-event-crew.vercel.app)';
@@ -22,6 +27,23 @@ export interface GetApiRequest extends ApiRequest {
 
 /** Injectable fetch signature for server-side upstream requests. */
 export type FetchFn = (input: string, init?: RequestInit) => Promise<Response>;
+
+/** Shared injectable dependencies for cached GET API endpoints. */
+export interface CachedGetDeps<TRes> {
+  readonly fetchFn?: FetchFn;
+  readonly cache?: TtlMapCache<TRes>;
+  readonly rateLimiter?: SlidingWindowRateLimiter;
+}
+
+/** Specification for {@link createCachedGetEndpoint}. */
+export interface CachedGetSpec<TQuery, TRes> {
+  readonly cacheTtlMs: number;
+  readonly invalidQueryMessage: string;
+  readonly fallbackErrorMessage: string;
+  readonly parseQuery: (req: GetApiRequest) => TQuery | null;
+  readonly cacheKey: (query: TQuery) => string;
+  readonly load: (query: TQuery, fetchFn: FetchFn) => Promise<TRes>;
+}
 
 /** Error thrown when an upstream HTTP service fails or returns invalid data. */
 export class UpstreamError extends Error {
@@ -85,8 +107,7 @@ export function readQueryParam(req: GetApiRequest, key: string): string {
   if (!req.url) return '';
   const queryStart = req.url.indexOf('?');
   if (queryStart < 0) return '';
-  const params = new URLSearchParams(req.url.slice(queryStart + 1));
-  return params.get(key) ?? '';
+  return new URLSearchParams(req.url.slice(queryStart + 1)).get(key) ?? '';
 }
 
 /**
@@ -106,17 +127,19 @@ export function guardGetRequest(
     sendJson(res, 405, { error: 'Method not allowed.' }, { Allow: 'GET' });
     return false;
   }
-  const ip = extractClientIp(req.headers, req.socket?.remoteAddress);
-  const verdict = limiter.check(ip);
-  if (verdict.allowed) return true;
-  const retryAfter = String(Math.max(1, Math.ceil(verdict.resetMs / MS_PER_SECOND)));
-  sendJson(
-    res,
-    429,
-    { error: 'Too many requests. Please wait a minute and try again.' },
-    { 'Retry-After': retryAfter },
-  );
-  return false;
+  const clientIp = extractClientIp(req.headers, req.socket?.remoteAddress);
+  const status = limiter.check(clientIp);
+  if (!status.allowed) {
+    const waitSec = String(Math.max(1, Math.ceil(status.resetMs / MS_PER_SECOND)));
+    sendJson(
+      res,
+      429,
+      { error: 'Rate limit reached. Try again shortly.' },
+      { 'Retry-After': waitSec },
+    );
+    return false;
+  }
+  return true;
 }
 
 /**
@@ -154,4 +177,44 @@ export async function fetchValidatedJson<T>(options: {
   } finally {
     globalThis.clearTimeout(timer);
   }
+}
+
+/**
+ * Builds a GET API handler with method/rate-limit guard, query validation,
+ * in-memory TTL caching, and typed 502 error responses.
+ *
+ * @param spec - Endpoint configuration and upstream loader.
+ * @param deps - Optional dependency overrides for tests.
+ * @returns Configured {@link ApiHandler}.
+ */
+export function createCachedGetEndpoint<TQuery, TRes>(
+  spec: CachedGetSpec<TQuery, TRes>,
+  deps: CachedGetDeps<TRes> = {},
+): ApiHandler {
+  const fetchFn: FetchFn = deps.fetchFn ?? ((url, init) => fetch(url, init));
+  const cache = deps.cache ?? new TtlMapCache<TRes>(spec.cacheTtlMs);
+  const limiter = deps.rateLimiter ?? new SlidingWindowRateLimiter();
+
+  return async (req: GetApiRequest, res: ApiResponse): Promise<void> => {
+    if (!guardGetRequest(req, res, limiter)) return;
+    const query = spec.parseQuery(req);
+    if (!query) {
+      sendJson(res, 400, { error: spec.invalidQueryMessage });
+      return;
+    }
+    const key = spec.cacheKey(query);
+    const cached = cache.get(key);
+    if (cached) {
+      sendJson(res, 200, cached);
+      return;
+    }
+    try {
+      const payload = await spec.load(query, fetchFn);
+      cache.set(key, payload);
+      sendJson(res, 200, payload);
+    } catch (error: unknown) {
+      const message = error instanceof UpstreamError ? error.message : spec.fallbackErrorMessage;
+      sendJson(res, 502, { error: message });
+    }
+  };
 }

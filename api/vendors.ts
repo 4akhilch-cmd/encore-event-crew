@@ -7,28 +7,25 @@
 import { z } from 'zod';
 import { VENDOR_CATEGORIES, type VendorPlace, type VendorsResponse } from '../src/core/ag3/vendors';
 import {
+  AG3_FETCH_TIMEOUT_MS,
+  AG3_MAX_CITY_LENGTH,
+  createCachedGetEndpoint,
   fetchValidatedJson,
-  guardGetRequest,
   readQueryParam,
-  TtlMapCache,
-  UpstreamError,
+  type CachedGetDeps,
   type FetchFn,
-  type GetApiRequest,
 } from '../src/lib/ag3/fetch-helpers';
-import { sendJson, type ApiHandler, type ApiResponse } from '../src/lib/http';
-import { SlidingWindowRateLimiter } from '../src/lib/ratelimit';
+import type { ApiHandler } from '../src/lib/http';
 
 /** Vercel serverless function configuration. */
 export const config = { maxDuration: 30 };
 
-const FETCH_TIMEOUT_MS = 8000;
-const CACHE_TTL_MS = 24 * 60 * 60 * 1000;
+const VENDORS_CACHE_TTL_MS = 24 * 60 * 60 * 1000;
 const NOMINATIM_MIN_GAP_MS = 1000;
-const MAX_CITY_LENGTH = 80;
 const MAX_RETURNED_VENDORS = 5;
 
 const QuerySchema = z.object({
-  city: z.string().trim().min(1).max(MAX_CITY_LENGTH),
+  city: z.string().trim().min(1).max(AG3_MAX_CITY_LENGTH),
   category: z.enum(VENDOR_CATEGORIES),
 });
 
@@ -52,10 +49,7 @@ const NominatimItemSchema = z.object({
 const NominatimResponseSchema = z.array(NominatimItemSchema);
 
 /** Injectable dependencies for testing `/api/vendors`. */
-export interface VendorsHandlerDeps {
-  readonly fetchFn?: FetchFn;
-  readonly cache?: TtlMapCache<VendorsResponse>;
-  readonly rateLimiter?: SlidingWindowRateLimiter;
+export interface VendorsHandlerDeps extends CachedGetDeps<VendorsResponse> {
   readonly now?: () => number;
   readonly sleep?: (ms: number) => Promise<void>;
 }
@@ -113,7 +107,7 @@ async function queryNominatim(
   const raw = await fetchValidatedJson({
     url,
     schema: NominatimResponseSchema,
-    timeoutMs: FETCH_TIMEOUT_MS,
+    timeoutMs: AG3_FETCH_TIMEOUT_MS,
     fetchFn,
     errorMessage: 'OpenStreetMap directory is busy. Please retry in a moment.',
   });
@@ -127,45 +121,34 @@ async function queryNominatim(
  * @returns Configured {@link ApiHandler}.
  */
 export function createVendorsHandler(deps: VendorsHandlerDeps = {}): ApiHandler {
-  const fetchFn: FetchFn = deps.fetchFn ?? ((url, init) => fetch(url, init));
-  const cache = deps.cache ?? new TtlMapCache<VendorsResponse>(CACHE_TTL_MS);
-  const limiter = deps.rateLimiter ?? new SlidingWindowRateLimiter();
   const now = deps.now ?? (() => Date.now());
   const sleep = deps.sleep ?? defaultSleep;
   let lastUpstreamAt = 0;
 
-  return async (req: GetApiRequest, res: ApiResponse): Promise<void> => {
-    if (!guardGetRequest(req, res, limiter)) return;
-    const parsed = QuerySchema.safeParse({
-      city: readQueryParam(req, 'city'),
-      category: readQueryParam(req, 'category'),
-    });
-    if (!parsed.success) {
-      sendJson(res, 400, { error: 'Provide a valid city and vendor category.' });
-      return;
-    }
-    const { city, category } = parsed.data;
-    const cacheKey = `${city.toLowerCase()}|${category}`;
-    const cached = cache.get(cacheKey);
-    if (cached) {
-      sendJson(res, 200, cached);
-      return;
-    }
-    try {
-      const gap = now() - lastUpstreamAt;
-      if (lastUpstreamAt > 0 && gap < NOMINATIM_MIN_GAP_MS) {
-        await sleep(NOMINATIM_MIN_GAP_MS - gap);
-      }
-      lastUpstreamAt = now();
-      const payload = await queryNominatim(city, category, fetchFn);
-      cache.set(cacheKey, payload);
-      sendJson(res, 200, payload);
-    } catch (error: unknown) {
-      const message =
-        error instanceof UpstreamError ? error.message : 'Vendor lookup failed. Please retry.';
-      sendJson(res, 502, { error: message });
-    }
-  };
+  return createCachedGetEndpoint(
+    {
+      cacheTtlMs: VENDORS_CACHE_TTL_MS,
+      invalidQueryMessage: 'Provide a valid city and vendor category.',
+      fallbackErrorMessage: 'Vendor lookup failed. Please retry.',
+      parseQuery: (req) => {
+        const res = QuerySchema.safeParse({
+          city: readQueryParam(req, 'city'),
+          category: readQueryParam(req, 'category'),
+        });
+        return res.success ? res.data : null;
+      },
+      cacheKey: (q) => `${q.city.toLowerCase()}|${q.category}`,
+      load: async (q, fetchFn) => {
+        const gap = now() - lastUpstreamAt;
+        if (lastUpstreamAt > 0 && gap < NOMINATIM_MIN_GAP_MS) {
+          await sleep(NOMINATIM_MIN_GAP_MS - gap);
+        }
+        lastUpstreamAt = now();
+        return queryNominatim(q.city, q.category, fetchFn);
+      },
+    },
+    deps,
+  );
 }
 
 export default createVendorsHandler();

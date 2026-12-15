@@ -8,30 +8,28 @@ import { z } from 'zod';
 import type { ClimateDay, ClimatePlace, ClimateResponse } from '../src/core/ag3/climate';
 import { addDays, isIsoDate } from '../src/core/dates';
 import {
+  AG3_FETCH_TIMEOUT_MS,
+  AG3_MAX_CITY_LENGTH,
+  createCachedGetEndpoint,
   fetchValidatedJson,
-  guardGetRequest,
   readQueryParam,
-  TtlMapCache,
   UpstreamError,
+  type CachedGetDeps,
   type FetchFn,
-  type GetApiRequest,
 } from '../src/lib/ag3/fetch-helpers';
-import { sendJson, type ApiHandler, type ApiResponse } from '../src/lib/http';
-import { SlidingWindowRateLimiter } from '../src/lib/ratelimit';
+import type { ApiHandler } from '../src/lib/http';
 
 /** Vercel serverless function configuration. */
 export const config = { maxDuration: 30 };
 
-const FETCH_TIMEOUT_MS = 8000;
-const CACHE_TTL_MS = 6 * 60 * 60 * 1000;
+const CLIMATE_CACHE_TTL_MS = 6 * 60 * 60 * 1000;
 const HISTORY_YEARS = 10;
 const WINDOW_HALF_DAYS = 3;
 const ARCHIVE_LAG_DAYS = 5;
-const MAX_CITY_LENGTH = 80;
 const ISO_DATE_LENGTH = 10;
 
 const QuerySchema = z.object({
-  city: z.string().trim().min(1).max(MAX_CITY_LENGTH),
+  city: z.string().trim().min(1).max(AG3_MAX_CITY_LENGTH),
   date: z.string().refine(isIsoDate, 'Invalid ISO date'),
 });
 
@@ -58,10 +56,7 @@ const ArchiveSchema = z.object({
 });
 
 /** Injectable dependencies for testing `/api/climate`. */
-export interface ClimateHandlerDeps {
-  readonly fetchFn?: FetchFn;
-  readonly cache?: TtlMapCache<ClimateResponse>;
-  readonly rateLimiter?: SlidingWindowRateLimiter;
+export interface ClimateHandlerDeps extends CachedGetDeps<ClimateResponse> {
   readonly now?: () => Date;
 }
 
@@ -101,7 +96,7 @@ async function geocodeCity(city: string, fetchFn: FetchFn): Promise<ClimatePlace
   const first = await fetchValidatedJson({
     url: `${base}&countryCode=IN`,
     schema: GeocodeSchema,
-    timeoutMs: FETCH_TIMEOUT_MS,
+    timeoutMs: AG3_FETCH_TIMEOUT_MS,
     fetchFn,
     errorMessage: 'Could not reach the location service. Please try again shortly.',
   });
@@ -110,7 +105,7 @@ async function geocodeCity(city: string, fetchFn: FetchFn): Promise<ClimatePlace
     const fallback = await fetchValidatedJson({
       url: base,
       schema: GeocodeSchema,
-      timeoutMs: FETCH_TIMEOUT_MS,
+      timeoutMs: AG3_FETCH_TIMEOUT_MS,
       fetchFn,
       errorMessage: 'Could not reach the location service. Please try again shortly.',
     });
@@ -159,7 +154,7 @@ async function fetchHistory(
   const archive = await fetchValidatedJson({
     url,
     schema: ArchiveSchema,
-    timeoutMs: FETCH_TIMEOUT_MS,
+    timeoutMs: AG3_FETCH_TIMEOUT_MS,
     fetchFn,
     errorMessage: 'Historical weather service is temporarily unavailable. Please retry.',
   });
@@ -173,42 +168,28 @@ async function fetchHistory(
  * @returns Configured {@link ApiHandler}.
  */
 export function createClimateHandler(deps: ClimateHandlerDeps = {}): ApiHandler {
-  const fetchFn: FetchFn = deps.fetchFn ?? ((url, init) => fetch(url, init));
-  const cache = deps.cache ?? new TtlMapCache<ClimateResponse>(CACHE_TTL_MS);
-  const limiter = deps.rateLimiter ?? new SlidingWindowRateLimiter();
   const now = deps.now ?? (() => new Date());
-
-  return async (req: GetApiRequest, res: ApiResponse): Promise<void> => {
-    if (!guardGetRequest(req, res, limiter)) return;
-    const parsed = QuerySchema.safeParse({
-      city: readQueryParam(req, 'city'),
-      date: readQueryParam(req, 'date'),
-    });
-    if (!parsed.success) {
-      sendJson(res, 400, { error: 'Provide a valid city and date (YYYY-MM-DD).' });
-      return;
-    }
-    const { city, date } = parsed.data;
-    const cacheKey = `${city.toLowerCase()}|${date.slice(5, ISO_DATE_LENGTH)}`;
-    const cached = cache.get(cacheKey);
-    if (cached) {
-      sendJson(res, 200, cached);
-      return;
-    }
-    try {
-      const place = await geocodeCity(city, fetchFn);
-      const days = await fetchHistory(place, date, now(), fetchFn);
-      const payload: ClimateResponse = { place, days };
-      cache.set(cacheKey, payload);
-      sendJson(res, 200, payload);
-    } catch (error: unknown) {
-      const message =
-        error instanceof UpstreamError
-          ? error.message
-          : 'Weather service failed. Please try again.';
-      sendJson(res, 502, { error: message });
-    }
-  };
+  return createCachedGetEndpoint(
+    {
+      cacheTtlMs: CLIMATE_CACHE_TTL_MS,
+      invalidQueryMessage: 'Provide a valid city and date (YYYY-MM-DD).',
+      fallbackErrorMessage: 'Weather service failed. Please try again.',
+      parseQuery: (req) => {
+        const res = QuerySchema.safeParse({
+          city: readQueryParam(req, 'city'),
+          date: readQueryParam(req, 'date'),
+        });
+        return res.success ? res.data : null;
+      },
+      cacheKey: (q) => `${q.city.toLowerCase()}|${q.date.slice(5, ISO_DATE_LENGTH)}`,
+      load: async (q, fetchFn) => {
+        const place = await geocodeCity(q.city, fetchFn);
+        const days = await fetchHistory(place, q.date, now(), fetchFn);
+        return { place, days };
+      },
+    },
+    deps,
+  );
 }
 
 export default createClimateHandler();
