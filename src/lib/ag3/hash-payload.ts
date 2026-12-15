@@ -36,18 +36,16 @@ export const LivePayloadSchema = z.object({
 /** Validated payload for `#live=<payload>`. */
 export type LivePayload = z.infer<typeof LivePayloadSchema>;
 
-/** Zod schema for `#guest=<payload>` guest QR pass data. */
+/** Compact Zod schema for `#guest=<payload>` guest QR pass data. */
 export const GuestPayloadSchema = z.object({
-  title: z.string().min(1).max(80),
-  eventType: z.enum(EVENT_TYPES),
-  eventDate: z.string().refine(isIsoDate, 'Invalid date'),
-  startTime: z.string().max(10),
-  city: z.string().min(1).max(60),
-  venue: z.enum(VENUE_TYPES).optional(),
-  notes: z.string().max(160).optional(),
-  highlights: z
-    .array(z.object({ time: z.string().min(1).max(16), title: z.string().min(1).max(60) }))
-    .max(6),
+  t: z.string().min(1).max(60),
+  e: z.enum(EVENT_TYPES),
+  d: z.string().refine(isIsoDate, 'Invalid date'),
+  s: z.string().max(8),
+  c: z.string().min(1).max(40),
+  v: z.enum(VENUE_TYPES).optional(),
+  n: z.string().max(60).optional(),
+  h: z.array(z.tuple([z.string().min(1).max(12), z.string().min(1).max(36)])).max(5),
 });
 
 /** Validated payload for `#guest=<payload>`. */

@@ -5,6 +5,7 @@
 import { DRILLS_TOOL_TAB } from '../ag3/tab-drills';
 import { EVENT_DAY_TOOL_TAB } from '../ag3/tab-event-day';
 import { WEATHER_TOOL_TAB } from '../ag3/tab-weather';
+import { GUEST_APP_VIEW } from '../ag3/view-guest';
 import { LIVE_APP_VIEW } from '../ag3/view-live';
 import type { AppView, ToolTab } from './types';
 
@@ -16,4 +17,4 @@ export const AG3_TOOLS: readonly ToolTab[] = [
 ];
 
 /** Full-page views added by AG3. */
-export const AG3_VIEWS: readonly AppView[] = [LIVE_APP_VIEW];
+export const AG3_VIEWS: readonly AppView[] = [LIVE_APP_VIEW, GUEST_APP_VIEW];

@@ -1,0 +1,168 @@
+/**
+ * @module ui/ag3/view-guest
+ * F10 — Phone-first, read-only Guest QR Pass (`#guest=<payload>`) plus safe
+ * inline SVG QR renderer (`createElementNS`, no `innerHTML`, always black on white).
+ */
+import { encodeQr } from '../../core/ag3/qr';
+import { formatClockMin, parseStartTimeMin } from '../../core/ag3/run-sheet';
+import { formatDateLong, isIsoDate } from '../../core/dates';
+import type { FinalPlan } from '../../core/types';
+import {
+  decodeHashPayload,
+  GuestPayloadSchema,
+  type GuestPayload,
+} from '../../lib/ag3/hash-payload';
+import { clear, el } from '../dom';
+import { buildIcs } from '../export';
+import type { AppView } from '../tools/types';
+import { buildExternalLink } from './shared';
+
+const SVG_NS = 'http://www.w3.org/2000/svg';
+const QUIET_ZONE = 4;
+const REVOKE_MS = 1500;
+
+/**
+ * Renders a QR code for `text` as a dark-mode-safe inline `<svg>` built purely
+ * with `createElementNS` (black modules on a white background + quiet zone).
+ *
+ * @param text - URL or string to encode.
+ * @param ariaLabel - Accessible label for the QR graphic.
+ * @returns Inline SVG element.
+ */
+export function buildQrSvg(text: string, ariaLabel: string): SVGSVGElement {
+  const qr = encodeQr(text);
+  const full = qr.size + QUIET_ZONE * 2;
+  const svg = document.createElementNS(SVG_NS, 'svg');
+  svg.setAttribute('viewBox', `0 0 ${String(full)} ${String(full)}`);
+  svg.setAttribute('role', 'img');
+  svg.setAttribute('aria-label', ariaLabel);
+  svg.setAttribute('class', 'ag3-qr-svg');
+
+  const bg = document.createElementNS(SVG_NS, 'rect');
+  bg.setAttribute('width', String(full));
+  bg.setAttribute('height', String(full));
+  bg.setAttribute('fill', '#ffffff');
+  svg.append(bg);
+
+  const parts: string[] = [];
+  for (let r = 0; r < qr.size; r += 1) {
+    for (let c = 0; c < qr.size; c += 1) {
+      if (qr.modules[r]?.[c]) {
+        parts.push(`M${String(c + QUIET_ZONE)},${String(r + QUIET_ZONE)}h1v1h-1z`);
+      }
+    }
+  }
+  const path = document.createElementNS(SVG_NS, 'path');
+  path.setAttribute('d', parts.join(''));
+  path.setAttribute('fill', '#000000');
+  svg.append(path);
+  return svg;
+}
+
+function downloadGuestIcs(guest: GuestPayload): void {
+  const syntheticPlan: FinalPlan = {
+    input: {
+      eventType: guest.e,
+      eventDate: guest.d,
+      budget: 1000,
+      guests: 10,
+      city: guest.c,
+      ...(guest.v ? { venue: guest.v } : {}),
+      startTime: guest.s,
+      today: guest.d,
+    },
+    mastermind: { summary: guest.t, tasks: [] },
+    schedule: [{ id: 'guest-main', date: guest.d, title: guest.t, phase: 'event-day' }],
+    budget: [],
+    checklist: [],
+    rounds: { schedule: 0, budget: 0, checklist: 0 },
+    repaired: [],
+    events: [],
+    source: 'fallback',
+  };
+  const ics = buildIcs(syntheticPlan);
+  const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = el('a', {
+    attrs: { href: url, download: `encore-guest-${guest.d}.ics` },
+  });
+  document.body.append(a);
+  a.click();
+  a.remove();
+  globalThis.setTimeout(() => {
+    URL.revokeObjectURL(url);
+  }, REVOKE_MS);
+}
+
+function buildGuestHighlights(highlights: GuestPayload['h']): HTMLElement {
+  const list = el('ul', { className: 'ag3-guest-highlights' });
+  for (const [time, title] of highlights) {
+    const li = el('li');
+    li.append(el('span', { className: 'mono', text: time }), el('span', { text: ` ${title}` }));
+    list.append(li);
+  }
+  return list;
+}
+
+function buildGuestActions(guest: GuestPayload): HTMLElement {
+  const actions = el('div', { className: 'ag3-btn-row' });
+  const calBtn = el('button', {
+    className: 'btn btn-primary',
+    text: 'Add to calendar (.ics)',
+    attrs: { type: 'button' },
+  });
+  calBtn.addEventListener('click', () => {
+    downloadGuestIcs(guest);
+  });
+  actions.append(
+    calBtn,
+    buildExternalLink(
+      'Get directions',
+      `https://www.openstreetmap.org/search?query=${encodeURIComponent(guest.c)}`,
+      'btn btn-secondary',
+    ),
+  );
+  return actions;
+}
+
+function mountGuestView(guest: GuestPayload, root: HTMLElement): void {
+  const page = el('main', { className: 'ag3-guest-page' });
+  const card = el('article', { className: 'ag3-card ag3-guest-card' });
+  const dateLabel = isIsoDate(guest.d) ? formatDateLong(guest.d) : guest.d;
+  const timeLabel = formatClockMin(parseStartTimeMin(guest.s));
+  const venueLabel = guest.v ? `${guest.v} · ${guest.c}` : guest.c;
+
+  card.append(
+    el('span', { className: 'ag3-stamp', text: 'GUEST PASS' }),
+    el('h1', { className: 'ag3-headline', text: guest.t }),
+    el('p', { className: 'mono ag3-guest-when', text: `${dateLabel} · ${timeLabel}` }),
+    el('p', { className: 'ag3-guest-where', text: venueLabel }),
+  );
+  if (guest.h.length > 0) {
+    card.append(
+      el('h2', { className: 'ag3-subhead', text: 'Schedule highlights' }),
+      buildGuestHighlights(guest.h),
+    );
+  }
+  if (guest.n) {
+    card.append(el('p', { className: 'ag3-guest-notes', text: `Note / dress code: ${guest.n}` }));
+  }
+  card.append(buildGuestActions(guest));
+  page.append(card);
+  clear(root);
+  root.append(page);
+}
+
+/** Renders `#guest=<payload>` into `root`; returns false on invalid payload. */
+function renderGuestView(payload: string, root: HTMLElement): boolean {
+  const decoded = decodeHashPayload(payload, GuestPayloadSchema);
+  if (!decoded) return false;
+  mountGuestView(decoded, root);
+  return true;
+}
+
+/** Full-page AppView for `#guest=<payload>` guest QR pass. */
+export const GUEST_APP_VIEW: AppView = {
+  hashPrefix: 'guest',
+  render: renderGuestView,
+};

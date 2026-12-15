@@ -450,3 +450,69 @@
     grid-template-columns: 1fr auto;
   }
 }
+
+/* ── F10 Guest QR pass & print table card ──────────────────────────────────── */
+.ag3-print-card {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  background: var(--surface-raised);
+  border: 2px solid var(--card-border-color);
+  max-width: 280px;
+}
+
+.ag3-qr-svg {
+  width: 196px;
+  height: 196px;
+  display: block;
+  border: 2px solid var(--card-border-color);
+  background: #ffffff;
+}
+
+.ag3-print-title {
+  text-align: center;
+  font-size: 1.05rem;
+}
+
+.ag3-guest-page {
+  min-height: 100vh;
+  padding: var(--space-4);
+  display: grid;
+  place-items: start center;
+}
+
+.ag3-guest-card {
+  width: 100%;
+  max-width: 460px;
+}
+
+.ag3-guest-when,
+.ag3-guest-where,
+.ag3-guest-notes {
+  margin: 0;
+}
+
+.ag3-guest-highlights {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-2);
+}
+
+.ag3-guest-highlights li {
+  padding: var(--space-2);
+  background: var(--surface-raised);
+  border: 1px solid var(--card-border-color);
+}
+
+@media print {
+  .ag3-print-card {
+    break-inside: avoid;
+    border: 3px solid #000000;
+    background: #ffffff;
+    color: #000000;
+    margin: 0 auto;
+  }
+}
