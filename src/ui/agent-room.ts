@@ -2,10 +2,12 @@
  * @module ui/agent-room
  * Live Agent room panel: paper-trail progress bar, three agent status cards,
  * `aria-busy` state while running, linked argument view, speech-bubble log with
- * typing indicator, smart auto-scroll, and concise screen-reader announcements.
+ * typing indicator, optional voice synthesis toggle, smart auto-scroll, and
+ * concise screen-reader announcements.
  */
 import type { AgentEvent, AgentName } from '../core/types';
 import { createPaperTrail, type PaperTrailHandle } from './ag2/paper-trail';
+import { createCrewVoices, type CrewVoicesHandle } from './ag2/voices';
 import { createArgumentView } from './agent-arguments';
 import {
   buildAgentCard,
@@ -48,6 +50,25 @@ interface RoomShell {
   readonly announcer: HTMLElement;
 }
 
+function buildVoiceToggle(voices: CrewVoicesHandle): HTMLButtonElement {
+  const enabled = voices.isEnabled();
+  const btn = el('button', {
+    className: 'btn btn-secondary btn-compact voice-toggle',
+    text: '🔊 Hear the crew',
+    attrs: { type: 'button', 'aria-pressed': String(enabled) },
+  });
+  if (!voices.isSupported()) {
+    btn.disabled = true;
+    btn.setAttribute('title', 'Speech synthesis unavailable in this browser');
+  }
+  btn.addEventListener('click', () => {
+    const next = !voices.isEnabled();
+    voices.setEnabled(next);
+    btn.setAttribute('aria-pressed', String(next));
+  });
+  return btn;
+}
+
 function buildTypingIndicator(): HTMLElement {
   const wrap = el('div', {
     className: 'typing-indicator is-hidden',
@@ -62,7 +83,11 @@ function buildTypingIndicator(): HTMLElement {
   return wrap;
 }
 
-function buildRoomShell(paperTrail: PaperTrailHandle, argumentContainer: HTMLElement): RoomShell {
+function buildRoomShell(
+  paperTrail: PaperTrailHandle,
+  argumentContainer: HTMLElement,
+  voices: CrewVoicesHandle,
+): RoomShell {
   const section = el('section', {
     className: 'panel agent-room is-hidden',
     attrs: { 'aria-labelledby': 'agent-room-heading', 'aria-busy': 'false' },
@@ -73,8 +98,10 @@ function buildRoomShell(paperTrail: PaperTrailHandle, argumentContainer: HTMLEle
     id: 'agent-room-heading',
     text: 'Agent room',
   });
+  const headerActions = el('div', { className: 'room-header-actions' });
   const progress = el('p', { className: 'progress-line' });
-  header.append(heading, progress);
+  headerActions.append(progress, buildVoiceToggle(voices));
+  header.append(heading, headerActions);
   const cardsRow = el('div', { className: 'agent-cards' });
   const cards: Record<AgentName, AgentCardDom> = {
     mastermind: buildAgentCard('mastermind'),
@@ -130,14 +157,15 @@ function finishRoom(shell: RoomShell, state: RoomState): void {
 
 /**
  * Creates the live Agent room section with paper trail, agent cards,
- * argument view, and speech-bubble log.
+ * argument view, voice synthesis toggle, and speech-bubble log.
  *
  * @returns Handle with `section`, `reset()`, `pushEvent()`, and `finish()`.
  */
 export function createAgentRoom(): AgentRoomHandle {
+  const voices = createCrewVoices();
   const paperTrail = createPaperTrail();
   const argumentView = createArgumentView();
-  const shell = buildRoomShell(paperTrail, argumentView.container);
+  const shell = buildRoomShell(paperTrail, argumentView.container, voices);
   const state: RoomState = {
     workstreams: { schedule: '…', budget: '…', checklist: '…' },
     rejections: 0,
@@ -145,6 +173,7 @@ export function createAgentRoom(): AgentRoomHandle {
   return {
     section: shell.section,
     reset() {
+      voices.stop();
       paperTrail.reset();
       argumentView.reset();
       resetRoom(shell, state);
@@ -156,7 +185,11 @@ export function createAgentRoom(): AgentRoomHandle {
       shell.progress.textContent = formatProgressLine(state.workstreams);
       updateAgentCards(shell.cards, state, event);
       argumentView.pushEvent(event);
-      shell.logList.append(buildLogEntry(event));
+      const entry = buildLogEntry(event);
+      shell.logList.append(entry);
+      voices.enqueue(event.agent, event.message, (active) => {
+        entry.classList.toggle('is-speaking', active);
+      });
       if (ANNOUNCED_KINDS.has(event.kind)) shell.announcer.textContent = event.message;
       if (shouldFollow) shell.logScroll.scrollTop = shell.logScroll.scrollHeight;
     },

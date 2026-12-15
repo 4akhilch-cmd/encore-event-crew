@@ -21,6 +21,13 @@
   gap: var(--space-3);
 }
 
+.voice-toggle[aria-pressed='true'] {
+  background: var(--blue-tint);
+  border-color: var(--blue-ink);
+  color: var(--blue-ink);
+  box-shadow: 3px 3px 0 var(--blue-ink);
+}
+
 .progress-line {
   margin: 0;
   font-family: var(--font-mono);
