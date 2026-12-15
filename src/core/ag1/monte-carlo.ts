@@ -51,7 +51,8 @@ const PERCENT_SCALE = 100;
 
 interface CategoryProfile {
   readonly spread: number;
-  readonly fixed: boolean;
+  /** A reserve (contingency) is not spent by itself: it absorbs other lines' overruns. */
+  readonly reserve: boolean;
   readonly guestCorrelated: boolean;
   readonly tip: string;
 }
@@ -76,7 +77,7 @@ const CATEGORY_PROFILES: readonly (readonly [readonly string[], CategoryProfile]
     ['venue'],
     {
       spread: 0.1,
-      fixed: false,
+      reserve: false,
       guestCorrelated: false,
       tip: 'Confirm overtime hourly fees and generator charges in writing.',
     },
@@ -85,7 +86,7 @@ const CATEGORY_PROFILES: readonly (readonly [readonly string[], CategoryProfile]
     ['decor', 'flower'],
     {
       spread: 0.25,
-      fixed: false,
+      reserve: false,
       guestCorrelated: false,
       tip: 'Fix seasonal flower substitutions so last-minute stem prices cannot spike.',
     },
@@ -94,7 +95,7 @@ const CATEGORY_PROFILES: readonly (readonly [readonly string[], CategoryProfile]
     ['entertainment', 'music', 'dj', 'av'],
     {
       spread: 0.15,
-      fixed: false,
+      reserve: false,
       guestCorrelated: false,
       tip: 'Bundle sound, lighting, and backup power into a single fixed quote.',
     },
@@ -103,7 +104,7 @@ const CATEGORY_PROFILES: readonly (readonly [readonly string[], CategoryProfile]
     ['transport', 'logistics'],
     {
       spread: 0.2,
-      fixed: false,
+      reserve: false,
       guestCorrelated: false,
       tip: 'Pre-book shuttles and set a hard pickup window to avoid waiting fees.',
     },
@@ -112,7 +113,7 @@ const CATEGORY_PROFILES: readonly (readonly [readonly string[], CategoryProfile]
 
 const DEFAULT_PROFILE: CategoryProfile = {
   spread: 0.3,
-  fixed: false,
+  reserve: false,
   guestCorrelated: false,
   tip: 'Cap miscellaneous spends with a written approval limit per vendor.',
 };
@@ -122,7 +123,7 @@ function profileForCategory(category: string): CategoryProfile {
   if (key === normaliseKey(EVENT.contingencyCategory)) {
     return {
       spread: 0,
-      fixed: true,
+      reserve: true,
       guestCorrelated: false,
       tip: 'Keep contingency ring-fenced for surprises.',
     };
@@ -130,7 +131,7 @@ function profileForCategory(category: string): CategoryProfile {
   if (key === normaliseKey(EVENT.cateringCategory)) {
     return {
       spread: 0.18,
-      fixed: false,
+      reserve: false,
       guestCorrelated: true,
       tip: 'Lock per-plate rates and a 72-hour final RSVP cutoff to cap food overruns.',
     };
@@ -179,7 +180,8 @@ function sampleLineCost(
   guestFactor: number,
   rng: () => number,
 ): number {
-  if (prof.fixed || line.amount <= 0) return line.amount;
+  if (prof.reserve) return 0;
+  if (line.amount <= 0) return line.amount;
   const mult = sampleTriangular(
     rng(),
     1 - prof.spread * UNDER_SKEW_LOW,
@@ -231,7 +233,7 @@ function computeTopRisksFromEntries(
   });
   const totalVar = variances.reduce((acc, v) => acc + v.variance, 0);
   return variances
-    .filter((v) => !v.entry.profile.fixed && v.entry.line.amount > 0)
+    .filter((v) => !v.entry.profile.reserve && v.entry.line.amount > 0)
     .sort((a, b) => b.variance - a.variance)
     .slice(0, TOP_RISK_COUNT)
     .map((v) => ({

@@ -4,8 +4,9 @@
  * tabbed Results view, export controls, and shareable `#plan=` URL hydration.
  */
 import { runCrew } from '../core/orchestrator';
-import type { EventInput } from '../core/types';
+import type { AgentTransport, EventInput, FinalPlan } from '../core/types';
 import { createHttpTransport } from '../lib/transport';
+import { registerDemoRunner, startDemo } from './ag1/demo';
 import { createAgentRoom } from './agent-room';
 import { el } from './dom';
 import { createExportBar } from './export';
@@ -15,6 +16,9 @@ import { todayIso } from './format';
 import { createResultsView } from './results';
 import { decodePlanHash } from './share';
 import { isAppViewHash, renderHashView } from './tools';
+
+/** `#demo` (or `#demo=...`) opens the app and plays the 12-second demo. */
+const DEMO_HASH = /^#demo(=.*)?$/;
 
 function buildFooter(): HTMLElement {
   const footer = el('footer', { className: 'site-footer' });
@@ -35,37 +39,58 @@ function buildFooter(): HTMLElement {
 export function mountApp(root: HTMLElement): void {
   // A view link pasted into an open tab only changes the hash, so reload to route it.
   window.addEventListener('hashchange', () => {
-    if (isAppViewHash(window.location.hash)) window.location.reload();
+    const { hash } = window.location;
+    if (isAppViewHash(hash) || DEMO_HASH.test(hash)) window.location.reload();
   });
   if (renderHashView(window.location.hash, root)) return;
   const agentRoom = createAgentRoom();
   const resultsView = createResultsView();
   const transport = createHttpTransport();
 
-  const handleSubmit = (input: EventInput): void => {
+  const runInRoom = async (input: EventInput, via: AgentTransport): Promise<FinalPlan> => {
     formHandle.setBusy(true);
     resultsView.hide();
     agentRoom.reset();
-    void runCrew(input, transport, (ev) => {
-      agentRoom.pushEvent(ev);
-    })
-      .then((plan) => {
-        agentRoom.finish();
-        resultsView.show(plan, createExportBar(plan));
-      })
-      .finally(() => {
-        formHandle.setBusy(false);
+    try {
+      const plan = await runCrew(input, via, (ev) => {
+        agentRoom.pushEvent(ev);
       });
+      agentRoom.finish();
+      resultsView.show(plan, createExportBar(plan));
+      return plan;
+    } finally {
+      formHandle.setBusy(false);
+    }
   };
+  const handleSubmit = (input: EventInput): void => {
+    void runInRoom(input, transport);
+  };
+  // The key-free demo plays through the same agent room and results view.
+  registerDemoRunner((input, via) => {
+    formHandle.setValues(input);
+    return runInRoom(input, via);
+  });
 
   const formHandle = createEventForm(handleSubmit);
   const main = el('main', { id: 'main', attrs: { tabindex: '-1' } });
   main.append(formHandle.section, agentRoom.section, resultsView.section);
   root.append(buildHero(), main, buildFooter());
 
+  startFromHash(formHandle, handleSubmit);
+}
+
+/** Plays the demo for `#demo`, or hydrates and runs a shared `#plan=` link. */
+function startFromHash(
+  form: { setValues(input: EventInput): void },
+  submit: (input: EventInput) => void,
+): void {
+  if (DEMO_HASH.test(window.location.hash)) {
+    void startDemo();
+    return;
+  }
   const shared = decodePlanHash(window.location.hash, todayIso());
   if (shared) {
-    formHandle.setValues(shared);
-    handleSubmit(shared);
+    form.setValues(shared);
+    submit(shared);
   }
 }

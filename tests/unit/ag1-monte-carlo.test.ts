@@ -101,4 +101,16 @@ describe('ui/ag1/tab-budget-risk', () => {
     btn.click();
     expect(panel.textContent).not.toBe(before);
   });
+  it('treats contingency as a reserve that absorbs overruns instead of spending it', () => {
+    const withReserve: readonly BudgetLine[] = [
+      { category: 'Venue', amount: 150_000, note: 'Hall' },
+      { category: 'Catering', amount: 225_000, note: '150 guests' },
+      { category: 'Decor', amount: 105_000, note: 'Stage' },
+      { category: 'Entertainment', amount: 72_000, note: 'DJ' },
+      { category: 'Contingency', amount: 48_000, note: 'Reserve' },
+    ];
+    const result = runBudgetMonteCarlo(withReserve, 600_000, 7);
+    expect(result.probWithinBudget).toBeGreaterThan(0.3);
+    expect(result.probWithinBudget).toBeLessThan(1);
+  });
 });
