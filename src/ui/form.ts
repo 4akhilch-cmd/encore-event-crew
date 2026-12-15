@@ -4,7 +4,10 @@
  * live notes counter, one-click example preset, and share-link hydration.
  */
 import { EVENT, EXAMPLE_EXTRAS } from '../config';
+import type { ParsedBriefFields, ParsedBriefKey } from '../core/ag1/parse-brief';
 import type { EventInput } from '../core/types';
+import { registerReplanHandler, setActivePlan } from './ag1/plan-store';
+import { createTellCrewBox } from './ag1/tell-crew';
 import { UI } from './constants';
 import { el } from './dom';
 import { buildFormElements, type FormFields } from './form-fields';
@@ -96,6 +99,62 @@ function applyErrors(fields: FormFields, errors: FormErrors): void {
   firstInvalid?.focus();
 }
 
+function highlightOrigin(control: HTMLElement, origin: 'parser' | 'ai' | undefined): void {
+  control.classList.remove('ag1-filled-parser', 'ag1-filled-ai');
+  if (origin === 'parser') control.classList.add('ag1-filled-parser');
+  if (origin === 'ai') control.classList.add('ag1-filled-ai');
+}
+
+function applyParsedBrief(
+  fields: FormFields,
+  parsed: ParsedBriefFields,
+  origins: Partial<Record<ParsedBriefKey, 'parser' | 'ai'>>,
+): void {
+  if (parsed.eventType) fields.eventType.value = parsed.eventType;
+  if (parsed.eventDate) fields.eventDate.value = parsed.eventDate;
+  if (parsed.budget !== undefined) fields.budget.value = String(parsed.budget);
+  if (parsed.guests !== undefined) fields.guests.value = String(parsed.guests);
+  if (parsed.city) fields.city.value = parsed.city;
+  if (parsed.venue) setSelectedVenue(fields.venueRadios, parsed.venue);
+  if (parsed.startTime) fields.startTime.value = parsed.startTime;
+  highlightOrigin(fields.eventType, origins.eventType);
+  highlightOrigin(fields.eventDate, origins.eventDate);
+  highlightOrigin(fields.budget, origins.budget);
+  highlightOrigin(fields.guests, origins.guests);
+  highlightOrigin(fields.city, origins.city);
+  highlightOrigin(fields.startTime, origins.startTime);
+  applyErrors(fields, {});
+}
+
+function wireFormListeners(
+  form: HTMLFormElement,
+  fields: FormFields,
+  onSubmit: (input: EventInput) => void,
+): void {
+  registerReplanHandler((nextInput) => {
+    populateFormValues(fields, nextInput);
+    applyErrors(fields, {});
+    setActivePlan(null);
+    onSubmit(nextInput);
+  });
+  fields.notes.addEventListener('input', () => {
+    fields.counter.textContent = `${String(fields.notes.value.length)} / ${String(EVENT.maxNotesChars)}`;
+  });
+  fields.exampleBtn.addEventListener('click', () => {
+    populateFormValues(fields, buildExampleInput(todayIso()));
+    applyErrors(fields, {});
+  });
+  form.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const { input, errors } = validateEventForm(readRawForm(fields), todayIso());
+    applyErrors(fields, errors);
+    if (input) {
+      setActivePlan(null);
+      onSubmit(input);
+    }
+  });
+}
+
 /**
  * Creates the event-input form section and wires submit & example handlers.
  * @param onSubmit Callback invoked with a validated `EventInput`.
@@ -108,22 +167,13 @@ export function createEventForm(onSubmit: (input: EventInput) => void): EventFor
   });
   const heading = el('h2', { className: 'sr-only', id: 'form-heading', text: 'Event details' });
   const { form, fields } = buildFormElements();
-
-  fields.notes.addEventListener('input', () => {
-    fields.counter.textContent = `${String(fields.notes.value.length)} / ${String(EVENT.maxNotesChars)}`;
+  const crewBox = createTellCrewBox({
+    applyParsedFields: (parsed, origins) => {
+      applyParsedBrief(fields, parsed, origins);
+    },
   });
-  fields.exampleBtn.addEventListener('click', () => {
-    populateFormValues(fields, buildExampleInput(todayIso()));
-    applyErrors(fields, {});
-  });
-  form.addEventListener('submit', (event) => {
-    event.preventDefault();
-    const { input, errors } = validateEventForm(readRawForm(fields), todayIso());
-    applyErrors(fields, errors);
-    if (input) onSubmit(input);
-  });
-
-  section.append(heading, form);
+  wireFormListeners(form, fields, onSubmit);
+  section.append(heading, crewBox, form);
   return {
     section,
     setBusy(busy: boolean) {
