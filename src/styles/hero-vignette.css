@@ -234,6 +234,15 @@ html[data-theme='dark'] .hero-argue::after {
   border: 2px solid transparent;
 }
 
+.vignette-total-row {
+  margin-top: 4px;
+  padding-top: 6px;
+  border-top: 1.5px dashed var(--rule-line);
+  font-weight: 800;
+  color: var(--ink);
+  background: var(--highlighter-soft);
+}
+
 .vignette-val-swap {
   position: relative;
   display: inline-grid;

@@ -1,11 +1,35 @@
 /**
  * @module ui/ag2/hero-vignette
  * Live animated "argument vignette" in the hero: Mastermind, Workhorse, and
- * Devil's Advocate pass a mini plan card, circle a budget error in red, thump
- * "SENT BACK", rewrite the line, and slam "APPROVED". Pure CSS keyframes,
- * pausable via button (aria-pressed) and on hover/focus.
+ * Devil's Advocate pass a mini plan card whose draft total genuinely exceeds
+ * the ₹6,00,000 cap (₹6,42,000), gets circled in red + stamped SENT BACK,
+ * rewritten to ₹6,00,000 (incl. 6% reserve), and stamped APPROVED.
  */
 import { el } from '../dom';
+import { formatRupees } from '../format';
+
+/** One budget line displayed in the hero argument vignette. */
+export interface VignetteLine {
+  readonly label: string;
+  readonly draftAmount: number;
+  readonly finalAmount: number;
+  readonly argued?: boolean;
+}
+
+/** Single source of truth for the hero vignette numbers (verified by unit test). */
+export const VIGNETTE_DATA: {
+  readonly guests: number;
+  readonly cap: number;
+  readonly lines: readonly VignetteLine[];
+} = {
+  guests: 150,
+  cap: 600_000,
+  lines: [
+    { label: 'Venue & lighting', draftAmount: 180_000, finalAmount: 180_000 },
+    { label: 'Catering (150 × ₹1,400)', draftAmount: 210_000, finalAmount: 210_000 },
+    { label: 'Decor + 6% reserve', draftAmount: 252_000, finalAmount: 210_000, argued: true },
+  ],
+};
 
 const AGENT_BADGES: readonly {
   readonly code: string;
@@ -32,43 +56,58 @@ function buildAgentStrip(): HTMLElement {
   return row;
 }
 
+function buildSwappingValue(oldAmount: number, newAmount: number): HTMLElement {
+  const wrap = el('span', { className: 'vignette-val-swap mono' });
+  wrap.append(
+    el('span', { className: 'vignette-val-old', text: formatRupees(oldAmount) }),
+    el('span', { className: 'vignette-val-new', text: formatRupees(newAmount) }),
+  );
+  return wrap;
+}
+
+function buildVignetteLinesList(draftTotal: number, finalTotal: number): HTMLUListElement {
+  const list = el('ul', { className: 'vignette-lines' });
+  for (const line of VIGNETTE_DATA.lines) {
+    const li = el('li', {
+      className: line.argued ? 'vignette-line vignette-line-argued' : 'vignette-line',
+    });
+    li.append(
+      el('span', { text: line.label }),
+      line.argued
+        ? buildSwappingValue(line.draftAmount, line.finalAmount)
+        : el('span', { className: 'mono', text: formatRupees(line.finalAmount) }),
+    );
+    list.append(li);
+  }
+  const totalRow = el('li', { className: 'vignette-line vignette-total-row' });
+  totalRow.append(el('strong', { text: 'Total' }), buildSwappingValue(draftTotal, finalTotal));
+  list.append(totalRow);
+  return list;
+}
+
 function buildMiniPlanCard(): HTMLElement {
+  const draftTotal = VIGNETTE_DATA.lines.reduce((s, l) => s + l.draftAmount, 0);
+  const finalTotal = VIGNETTE_DATA.lines.reduce((s, l) => s + l.finalAmount, 0);
+  const overrun = draftTotal - VIGNETTE_DATA.cap;
   const card = el('div', { className: 'vignette-card', attrs: { 'aria-hidden': 'true' } });
   const header = el('div', { className: 'vignette-card-head' });
   header.append(
-    el('span', { className: 'vignette-card-title', text: 'Wedding · 150 guests · ₹6,00,000' }),
+    el('span', {
+      className: 'vignette-card-title',
+      text: `Wedding · ${String(VIGNETTE_DATA.guests)} guests · ${formatRupees(VIGNETTE_DATA.cap)} cap`,
+    }),
     el('span', { className: 'vignette-card-round', text: 'Budget draft' }),
   );
-  const lines = el('ul', { className: 'vignette-lines' });
-  const row1 = el('li', { className: 'vignette-line' });
-  row1.append(
-    el('span', { text: 'Venue & lighting' }),
-    el('span', { className: 'mono', text: '₹1,80,000' }),
-  );
-  const row2 = el('li', { className: 'vignette-line vignette-line-argued' });
-  const valWrap = el('span', { className: 'vignette-val-swap mono' });
-  valWrap.append(
-    el('span', { className: 'vignette-val-old', text: '₹2,52,000' }),
-    el('span', { className: 'vignette-val-new', text: '₹2,10,000' }),
-  );
-  row2.append(el('span', { text: 'Catering (150 × ₹1,400)' }), valWrap);
-  const row3 = el('li', { className: 'vignette-line' });
-  row3.append(
-    el('span', { text: 'Decor + 6% reserve' }),
-    el('span', { className: 'mono', text: '₹2,10,000' }),
-  );
-  lines.append(row1, row2, row3);
-
   const note = el('p', {
     className: 'vignette-margin-note',
-    text: '₹42,000 over cap — send back!',
+    text: `${formatRupees(overrun)} over cap — sent back!`,
   });
   const stamps = el('div', { className: 'vignette-stamps', attrs: { 'aria-hidden': 'true' } });
   stamps.append(
     el('span', { className: 'stamp stamp-reject vignette-stamp-reject', text: 'SENT BACK' }),
     el('span', { className: 'stamp stamp-approve vignette-stamp-approve', text: 'APPROVED' }),
   );
-  card.append(header, lines, note, stamps);
+  card.append(header, buildVignetteLinesList(draftTotal, finalTotal), note, stamps);
   return card;
 }
 

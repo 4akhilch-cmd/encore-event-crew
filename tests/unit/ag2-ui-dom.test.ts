@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { FinalPlan } from '../../src/core/types';
-import { buildHeroVignette } from '../../src/ui/ag2/hero-vignette';
+import { buildHeroVignette, VIGNETTE_DATA } from '../../src/ui/ag2/hero-vignette';
 import { buildLandingStory, OCCASIONS } from '../../src/ui/ag2/landing-story';
 import { createPaperTrail } from '../../src/ui/ag2/paper-trail';
 import { buildPosterPanel, POSTER_TOOL_TAB } from '../../src/ui/ag2/poster';
@@ -42,7 +42,12 @@ describe('ui/ag2 DOM modules', () => {
     restoreDom();
   });
 
-  it('builds hero vignette and toggles pause/play state with aria-pressed', () => {
+  it('builds hero vignette with exact budget maths and toggles pause/play state', () => {
+    const draftTotal = VIGNETTE_DATA.lines.reduce((sum, l) => sum + l.draftAmount, 0);
+    const finalTotal = VIGNETTE_DATA.lines.reduce((sum, l) => sum + l.finalAmount, 0);
+    expect(draftTotal).toBe(VIGNETTE_DATA.cap + 42_000);
+    expect(finalTotal).toBe(VIGNETTE_DATA.cap);
+
     const vignette = buildHeroVignette() as unknown as FakeElement;
     const btn = vignette.findAll((el) => el.tagName === 'BUTTON')[0];
     expect(btn?.getAttribute('aria-pressed')).toBe('false');
