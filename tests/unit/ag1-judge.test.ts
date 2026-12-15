@@ -187,9 +187,24 @@ describe('ui/ag1/tab-judge', () => {
     restoreDom = installFakeDom();
     const panel = buildJudgePanel(PLAN_WITH_OBJECTIONS);
     expect(panel.textContent).toContain('Plan Audit & Trust Ledger');
+    expect(panel.textContent).toContain('First draft');
+    expect(panel.textContent).toContain('caught by code');
+    expect(panel.textContent).toContain('caught by AI');
     expect(panel.textContent).toContain('98');
     expect(panel.textContent).toContain('CODE · BUDGET_SUM_MISMATCH');
     expect(panel.textContent).toContain('AI · AI_BLOCKER');
     expect(panel.textContent).toContain('first draft not recorded');
+    expect(panel.querySelectorAll('.ag1-fix-link')).toHaveLength(2);
+  });
+
+  it('shows Approved first time when there are no rejections', () => {
+    restoreDom = installFakeDom();
+    const panel = buildJudgePanel({
+      ...PLAN_WITH_OBJECTIONS,
+      rounds: { schedule: 0, budget: 0, checklist: 0 },
+      repaired: [],
+      events: [],
+    });
+    expect(panel.textContent).toContain('Approved first time');
   });
 });

@@ -32,6 +32,7 @@ export type ObjectionOrigin = 'CODE' | 'AI';
 
 /** One row in the Judge View Devil's Advocate objection ledger. */
 export interface ObjectionEntry {
+  readonly id: string;
   readonly origin: ObjectionOrigin;
   readonly code: string;
   readonly severity: 'error' | 'warning';
@@ -58,6 +59,10 @@ export interface WorkstreamAudit {
 export interface PlanHealthReport {
   readonly firstDraftScore: number;
   readonly finalScore: number;
+  readonly deltaScore: number;
+  readonly codeFixCount: number;
+  readonly aiFixCount: number;
+  readonly storyHeadline: string;
   readonly openErrors: number;
   readonly openWarnings: number;
   readonly repairs: number;
@@ -129,6 +134,7 @@ function extractObjections(events: readonly AgentEvent[]): readonly ObjectionEnt
           ];
     for (const issue of issues) {
       entries.push({
+        id: `ag1-ledger-row-${String(entries.length + 1)}`,
         origin: classifyIssueOrigin(issue.code),
         code: issue.code,
         severity: issue.severity,
@@ -199,11 +205,22 @@ export function evaluatePlanHealth(plan: FinalPlan): PlanHealthReport {
     finalScore,
     computeHealthScore(openErrors + firstDraftErrors, openWarnings + firstDraftWarnings, 0),
   );
+  const deltaScore = finalScore - firstDraftScore;
+  const codeFixCount = objections.filter((o) => o.origin === 'CODE').length;
+  const aiFixCount = objections.filter((o) => o.origin === 'AI').length;
+  const storyHeadline =
+    objections.length === 0
+      ? 'Approved first time'
+      : `+${String(deltaScore)} from ${String(objections.length)} ${objections.length === 1 ? 'fix' : 'fixes'}: ${String(codeFixCount)} caught by code, ${String(aiFixCount)} caught by AI`;
   const formulaText = `100 − 15×${String(openErrors)} open errors − 5×${String(openWarnings)} open warnings − 2×${String(repairs)} repairs = ${String(finalScore)}/100`;
 
   return {
     firstDraftScore,
     finalScore,
+    deltaScore,
+    codeFixCount,
+    aiFixCount,
+    storyHeadline,
     openErrors,
     openWarnings,
     repairs,

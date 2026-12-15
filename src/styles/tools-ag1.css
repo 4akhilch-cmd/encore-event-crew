@@ -794,3 +794,35 @@
     font-size: 0.65rem;
   }
 }
+
+/* ── R2: Judge view before -> after story & red-pen arc ──────────────────── */
+.ag1-judge-story {
+  margin: 0 0 var(--space-1);
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--pen-text);
+}
+
+.ag1-fix-links {
+  margin: var(--space-2) 0 0;
+  padding-inline-start: var(--space-4);
+  font-size: 0.84rem;
+}
+
+.ag1-fix-link {
+  color: var(--blue-ink);
+  text-decoration: underline;
+}
+
+.ag1-score-stamp {
+  background: conic-gradient(var(--pen) var(--arc-pct, 100%), var(--pen-tint) 0);
+}
+
+.ag1-score-stamp::after {
+  content: '';
+  display: block;
+  inline-size: 100%;
+  block-size: 4px;
+  margin-block-start: var(--space-1);
+  background: var(--pen);
+}

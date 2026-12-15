@@ -1,8 +1,8 @@
 /**
  * @module ui/ag1/tab-judge
  * "Judge view" Results tab — red-pen marked exam-paper audit showing the
- * animated 0-100 health stamp, Devil's Advocate objection ledger (CODE vs AI),
- * and Before -> After workstream cards.
+ * animated First draft -> Final score with red-pen arc, clickable fix story,
+ * Devil's Advocate objection ledger (CODE vs AI), and Before -> After cards.
  */
 import {
   evaluatePlanHealth,
@@ -12,7 +12,7 @@ import {
 } from '../../core/ag1/health';
 import type { FinalPlan } from '../../core/types';
 import { WORKSTREAM_LABELS } from '../constants';
-import { el } from '../dom';
+import { el, setCssVar } from '../dom';
 import { formatRupees } from '../format';
 import type { ToolTab } from '../tools/types';
 import { setActivePlan } from './plan-store';
@@ -40,21 +40,40 @@ function animateScore(node: HTMLElement, from: number, to: number): void {
   requestAnimationFrame(step);
 }
 
+function buildFixLinks(objections: readonly ObjectionEntry[]): HTMLElement {
+  const list = el('ul', { className: 'ag1-fix-links' });
+  for (const item of objections) {
+    const li = el('li');
+    const link = el('a', {
+      className: 'ag1-fix-link',
+      text: `[${item.origin}] ${item.message}`,
+      attrs: { href: `#${item.id}` },
+    });
+    li.append(link);
+    list.append(li);
+  }
+  return list;
+}
+
 function buildHealthStamp(report: PlanHealthReport): HTMLElement {
   const header = el('div', { className: 'ag1-judge-hero' });
   const copy = el('div', { className: 'ag1-judge-intro' });
   copy.append(
     el('h3', { className: 'ag1-judge-title', text: 'Plan Audit & Trust Ledger' }),
     el('p', {
-      className: 'ag1-judge-sub',
-      text: "Every number and date is checked by deterministic rules before approval. Red pen = caught by Devil's Advocate; blue ink = verified fix.",
+      className: 'ag1-judge-story mono',
+      text: `First draft ${String(report.firstDraftScore)} → Final ${String(report.finalScore)}`,
     }),
+    el('p', { className: 'ag1-judge-sub ag1-blue-ink', text: report.storyHeadline }),
     el('p', { className: 'ag1-judge-formula mono', text: report.formulaText }),
   );
+  if (report.objections.length > 0) copy.append(buildFixLinks(report.objections));
+
   const stamp = el('div', {
     className: 'ag1-score-stamp',
     attrs: { 'aria-label': `Plan health score ${String(report.finalScore)} out of 100` },
   });
+  setCssVar(stamp, '--arc-pct', `${String(report.finalScore)}%`);
   const num = el('span', { className: 'ag1-score-num mono', text: String(report.finalScore) });
   stamp.append(
     el('span', { className: 'ag1-score-kicker', text: 'HEALTH SCORE' }),
@@ -67,7 +86,7 @@ function buildHealthStamp(report: PlanHealthReport): HTMLElement {
 }
 
 function buildObjectionRow(item: ObjectionEntry): HTMLElement {
-  const tr = el('tr');
+  const tr = el('tr', { id: item.id });
   const badge = el('span', {
     className: `ag1-origin-badge ag1-badge-${item.origin.toLowerCase()}`,
     text: `${item.origin} · ${item.code}`,
