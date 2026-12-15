@@ -201,3 +201,85 @@
     transform: none;
   }
 }
+
+/* ── F6 Plan B drills ──────────────────────────────────────────────────────── */
+.ag3-drill-grid {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.ag3-drill-likely {
+  border-color: var(--pen);
+  box-shadow: var(--shadow-card-pen);
+}
+
+.ag3-drill-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+
+.ag3-drill-back {
+  display: grid;
+  gap: var(--space-3);
+  border-top: 2px dashed var(--rule-line);
+  padding-top: var(--space-3);
+}
+
+.ag3-before-after {
+  background: var(--pen-tint);
+  border: 2px solid var(--pen);
+  padding: var(--space-3);
+  display: grid;
+  gap: var(--space-1);
+}
+
+.ag3-before-after p {
+  margin: 0;
+}
+
+.ag3-ba-tag {
+  font-family: var(--font-hand);
+  font-weight: 700;
+  color: var(--pen-text);
+  font-size: 0.95rem;
+}
+
+.ag3-pen-text {
+  color: var(--pen-text);
+  font-weight: 700;
+}
+
+.ag3-drill-group {
+  font-size: 0.9rem;
+}
+
+.ag3-step-list {
+  margin: 0;
+  padding-left: var(--space-5);
+  display: grid;
+  gap: var(--space-1);
+}
+
+.ag3-msg-box {
+  background: var(--surface-raised);
+  border: 2px solid var(--card-border-color);
+  padding: var(--space-3);
+  display: grid;
+  gap: var(--space-2);
+}
+
+.ag3-msg-text {
+  margin: 0;
+  font-size: 0.92rem;
+  white-space: pre-wrap;
+}
+
+.ag3-btn-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}

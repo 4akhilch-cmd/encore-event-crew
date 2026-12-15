@@ -129,6 +129,10 @@ export class FakeElement {
     return this.attrs.get(name) ?? null;
   }
 
+  removeAttribute(name: string): void {
+    this.attrs.delete(name);
+  }
+
   append(...nodes: (FakeElement | FakeTextNode | string)[]): void {
     for (const n of nodes) {
       if (typeof n === 'string') {
