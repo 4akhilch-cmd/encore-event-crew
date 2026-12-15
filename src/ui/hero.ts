@@ -1,14 +1,15 @@
 /**
  * @module ui/hero
- * Masthead and hero: brand bar with theme toggle, headline, handwritten
- * annotation and a three-step "how the crew works" strip.
+ * Masthead, split hero with animated argument vignette, primary/demo CTAs,
+ * trust strip, and landing narrative sections.
  */
 import { APP } from '../config';
+import { buildHeroVignette } from './ag2/hero-vignette';
 import { el } from './dom';
 import { createThemeToggle } from './theme';
 
 /** One step of the crew explainer shown under the headline. */
-interface HeroStep {
+export interface HeroStep {
   readonly badge: string;
   readonly badgeClass: string;
   readonly title: string;
@@ -48,36 +49,72 @@ function buildBrandBar(): HTMLElement {
   return bar;
 }
 
-function buildSteps(): HTMLElement {
-  const list = el('ol', { className: 'hero-steps', attrs: { 'aria-label': 'How the crew works' } });
-  for (const step of HERO_STEPS) {
-    const item = el('li', { className: 'hero-step' });
-    const badge = el('span', {
-      className: `agent-avatar ${step.badgeClass}`,
-      text: step.badge,
-      attrs: { 'aria-hidden': 'true' },
-    });
-    const text = el('p', { className: 'hero-step-text' });
-    text.append(el('strong', { text: step.title }), document.createTextNode(step.body));
-    item.append(badge, text);
-    list.append(item);
-  }
-  return list;
+function buildHeadline(): HTMLHeadingElement {
+  const h1 = el('h1', { className: 'hero-title' });
+  h1.append(
+    document.createTextNode('Plan the event. Let the agents '),
+    el('span', { className: 'hero-argue', text: 'argue' }),
+    document.createTextNode(' about it.'),
+  );
+  return h1;
 }
 
-/** Builds the page header: brand bar, headline, annotation and crew steps. */
+function triggerDemoRun(): void {
+  const form = document.querySelector('.planner-form');
+  if (!form) return;
+  const exampleBtn = form.querySelector<HTMLButtonElement>('button[type="button"]');
+  const submitBtn = form.querySelector<HTMLButtonElement>('button[type="submit"]');
+  exampleBtn?.click();
+  submitBtn?.click();
+  const room = document.querySelector('.agent-room');
+  room?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function buildHeroCtas(): HTMLElement {
+  const row = el('div', { className: 'hero-actions' });
+  const primary = el('a', {
+    className: 'btn btn-primary hero-cta-primary',
+    text: 'Plan my event',
+    attrs: { href: '#event-type' },
+  });
+  primary.addEventListener('click', (ev) => {
+    const firstField = document.getElementById('event-type');
+    const formPanel = document.querySelector('.form-panel');
+    if (firstField || formPanel) {
+      ev.preventDefault();
+      (formPanel ?? firstField)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      firstField?.focus({ preventScroll: true });
+    }
+  });
+  const demoBtn = el('button', {
+    className: 'btn btn-secondary hero-cta-demo',
+    text: 'Watch the crew argue (30 s demo)',
+    attrs: { type: 'button' },
+  });
+  demoBtn.addEventListener('click', triggerDemoRun);
+  row.append(primary, demoBtn);
+  return row;
+}
+
+/** Builds the page header: brand bar, split hero with vignette, CTAs, and trust strip. */
 export function buildHero(): HTMLElement {
   const header = el('header', { className: 'hero' });
-  const h1 = el('h1', { className: 'hero-title', text: 'Plan the event. ' });
-  h1.append(el('span', { className: 'pen-underline', text: 'Let the agents argue about it.' }));
+  const grid = el('div', { className: 'hero-grid' });
+  const copy = el('div', { className: 'hero-copy' });
   const sub = el('p', {
     className: 'hero-subtitle',
-    text: 'Enter your event type, date, budget and guest count. Three AI agents build your schedule, budget split and checklist, and check each other before you see it.',
+    text: 'Enter your event type, date, budget and guest count. Three AI agents build your schedule, budget split and checklist — and check each other in red pen before you see it.',
   });
   const note = el('p', {
     className: 'hero-note',
     text: 'One of them is paid to doubt the other two.',
   });
-  header.append(buildBrandBar(), h1, sub, note, buildSteps());
+  const trust = el('p', {
+    className: 'hero-trust',
+    text: 'Rules check every rupee · Works offline · No sign-up · Open source',
+  });
+  copy.append(buildHeadline(), sub, note, buildHeroCtas(), trust);
+  grid.append(copy, buildHeroVignette());
+  header.append(buildBrandBar(), grid);
   return header;
 }
