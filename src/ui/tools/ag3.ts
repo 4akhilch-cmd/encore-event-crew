@@ -4,6 +4,7 @@
  */
 import { DRILLS_TOOL_TAB } from '../ag3/tab-drills';
 import { EVENT_DAY_TOOL_TAB } from '../ag3/tab-event-day';
+import { GUESTS_TOOL_TAB } from '../ag3/tab-guests';
 import { VENDORS_TOOL_TAB } from '../ag3/tab-vendors';
 import { WEATHER_TOOL_TAB } from '../ag3/tab-weather';
 import { WHATSAPP_TOOL_TAB } from '../ag3/tab-whatsapp';
@@ -18,6 +19,7 @@ export const AG3_TOOLS: readonly ToolTab[] = [
   EVENT_DAY_TOOL_TAB,
   WHATSAPP_TOOL_TAB,
   VENDORS_TOOL_TAB,
+  GUESTS_TOOL_TAB,
 ];
 
 /** Full-page views added by AG3. */
