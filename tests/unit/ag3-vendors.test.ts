@@ -61,6 +61,39 @@ describe('api/vendors', () => {
               lon: '78.41',
               address: { neighbourhood: 'Jubilee Hills' },
             },
+            {
+              name: 'Bad Coords',
+              display_name: 'Bad Coords',
+              lat: 'not-a-num',
+              lon: '78.41',
+            },
+            {
+              name: 'Third Place',
+              display_name: 'Third Place, Hyderabad',
+              lat: '17.44',
+              lon: '78.42',
+            },
+            {
+              name: 'Fourth Place',
+              display_name: 'Fourth Place, Hyderabad',
+              lat: '17.45',
+              lon: '78.43',
+              address: { city_district: 'Central' },
+            },
+            {
+              name: 'Fifth Place',
+              display_name: 'Fifth Place, Hyderabad',
+              lat: '17.46',
+              lon: '78.44',
+              address: { city: 'Hyderabad' },
+            },
+            {
+              name: 'Sixth Place',
+              display_name: 'Sixth Place, Hyderabad',
+              lat: '17.47',
+              lon: '78.45',
+              address: { town: 'Secunderabad' },
+            },
           ]),
           { status: 200 },
         ),
@@ -84,6 +117,10 @@ describe('api/vendors', () => {
     );
     expect(bad.res.statusCode).toBe(400);
 
+    const post = makeFakeResponse();
+    await handler({ method: 'POST', headers: {} }, post.res);
+    expect(post.res.statusCode).toBe(405);
+
     const first = makeFakeResponse();
     await handler(
       { method: 'GET', headers: {}, url: '/api/vendors?city=Hyderabad&category=caterer' } as never,
@@ -91,7 +128,7 @@ describe('api/vendors', () => {
     );
     expect(first.res.statusCode).toBe(200);
     const body = first.json() as VendorsResponse;
-    expect(body.vendors).toHaveLength(2);
+    expect(body.vendors).toHaveLength(5);
     expect(body.vendors[0]?.area).toBe('Banjara Hills');
     expect(body.vendors[0]?.osmUrl).toContain('openstreetmap.org/?mlat=17.41');
 

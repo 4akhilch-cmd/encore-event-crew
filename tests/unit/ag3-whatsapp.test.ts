@@ -36,10 +36,14 @@ describe('core/ag3/whatsapp', () => {
     );
   });
 
-  it('handles empty weekly window gracefully', () => {
-    const plan = { ...makeFixturePlan({ today: '2026-01-01' }), checklist: [] };
+  it('handles empty weekly window and non-ISO dates gracefully', () => {
+    const plan = { ...makeFixturePlan({ today: '2026-01-01', eventDate: 'TBD' }), checklist: [] };
     const kit = buildWhatsAppKit(plan, 'en');
     expect(kit.find((m) => m.id === 'weekly-digest')?.text).toContain('All caught up');
+
+    const laterPlan = makeFixturePlan({ today: '2026-01-01' });
+    const laterKit = buildWhatsAppKit(laterPlan, 'hinglish');
+    expect(laterKit.find((m) => m.id === 'weekly-digest')?.text).toContain('Is hafte ke to-dos');
   });
 });
 

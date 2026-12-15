@@ -67,6 +67,10 @@ describe('core/ag3/run-sheet', () => {
     expect(snap.statuses[0]).toBe('active');
     expect(snap.statuses[1]).toBe('upcoming');
 
+    const lastOnly = computeLiveSnapshot(sheet, new Set(sheet.slice(0, -1).map((i) => i.id)), 1090);
+    expect(lastOnly.nextItem).toBeNull();
+    expect(lastOnly.nextStartsInSec).toBe(0);
+
     const allDone = computeLiveSnapshot(sheet, new Set(sheet.map((i) => i.id)), 1090);
     expect(allDone.activeItem).toBeNull();
     expect(allDone.progressPct).toBe(100);
@@ -88,6 +92,7 @@ describe('lib/ag3/hash-payload', () => {
     expect(decodeHashPayload(token, LivePayloadSchema)).toEqual(payload);
     expect(decodeHashPayload('', LivePayloadSchema)).toBeNull();
     expect(decodeHashPayload('!!!not-base64!!!', LivePayloadSchema)).toBeNull();
+    expect(decodeHashPayload(btoa('not-json'), LivePayloadSchema)).toBeNull();
     expect(decodeHashPayload('a'.repeat(MAX_HASH_PAYLOAD_LEN + 1), LivePayloadSchema)).toBeNull();
     expect(decodeHashPayload(encodeHashPayload({ bad: true }), LivePayloadSchema)).toBeNull();
   });

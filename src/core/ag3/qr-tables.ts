@@ -233,18 +233,19 @@ export function computeRsEcc(data: readonly number[], ecCount: number): number[]
   for (let i = 0; i < ecCount; i += 1) {
     const next = new Array<number>(gen.length + 1).fill(0);
     for (let j = 0; j < gen.length; j += 1) {
-      next[j] = (next[j] ?? 0) ^ (gen[j] ?? 0);
-      next[j + 1] = (next[j + 1] ?? 0) ^ gfMul(gen[j] ?? 0, root);
+      const g = Number(gen[j]);
+      next[j] = Number(next[j]) ^ g;
+      next[j + 1] = Number(next[j + 1]) ^ gfMul(g, root);
     }
     gen = next;
     root = gfMul(root, 2);
   }
   const rem = new Array<number>(ecCount).fill(0);
   for (const byte of data) {
-    const factor = byte ^ (rem.shift() ?? 0);
+    const factor = byte ^ Number(rem.shift());
     rem.push(0);
     for (let j = 0; j < ecCount; j += 1) {
-      rem[j] = (rem[j] ?? 0) ^ gfMul(gen[j + 1] ?? 0, factor);
+      rem[j] = Number(rem[j]) ^ gfMul(Number(gen[j + 1]), factor);
     }
   }
   return rem;

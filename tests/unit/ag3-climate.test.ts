@@ -38,6 +38,10 @@ function makeClimateFixture(): ClimateResponse {
 
 describe('lib/ag3/fetch-helpers', () => {
   it('caches entries until TTL expiry and evicts oldest when full', () => {
+    const defaultCache = new TtlMapCache<string>(10_000);
+    defaultCache.set('x', 'y');
+    expect(defaultCache.get('x')).toBe('y');
+
     let clock = 1000;
     const cache = new TtlMapCache<string>(500, { maxEntries: 2, now: () => clock });
     cache.set('a', '1');
@@ -53,9 +57,11 @@ describe('lib/ag3/fetch-helpers', () => {
   it('reads query params from query map, array, or raw URL', () => {
     expect(readQueryParam({ headers: {}, query: { city: 'Pune' } }, 'city')).toBe('Pune');
     expect(readQueryParam({ headers: {}, query: { city: ['Goa', 'Pune'] } }, 'city')).toBe('Goa');
+    expect(readQueryParam({ headers: {}, query: { city: [] } }, 'city')).toBe('');
     expect(
       readQueryParam({ headers: {}, url: '/api/climate?city=Jaipur&date=2026-07-14' }, 'city'),
     ).toBe('Jaipur');
+    expect(readQueryParam({ headers: {}, url: '/api/climate?other=1' }, 'city')).toBe('');
     expect(readQueryParam({ headers: {}, url: '/api/climate' }, 'city')).toBe('');
     expect(readQueryParam({ headers: {} }, 'city')).toBe('');
   });
@@ -115,6 +121,21 @@ describe('lib/ag3/fetch-helpers', () => {
         errorMessage: 'net err',
       }),
     ).rejects.toThrow('net err');
+
+    await expect(
+      fetchValidatedJson({
+        url: 'https://example.test/slow',
+        schema,
+        timeoutMs: 5,
+        fetchFn: (_u, init) =>
+          new Promise((_res, rej) => {
+            init?.signal?.addEventListener('abort', () => {
+              rej(new Error('aborted'));
+            });
+          }),
+        errorMessage: 'timed out',
+      }),
+    ).rejects.toThrow('timed out');
   });
 });
 
@@ -176,6 +197,16 @@ describe('core/ag3/climate', () => {
     expect(empty.totalDays).toBe(0);
     expect(empty.rainChancePct).toBe(0);
     expect(empty.hottestC).toBe(0);
+
+    const invalidYear = summarizeClimate({
+      place: { name: 'Bad', admin1: '', lat: 0, lon: 0 },
+      days: [
+        { date: 'xxxx-01-01', rainMm: 1, maxC: 30, minC: 20 },
+        { date: '2025-01-02', rainMm: 0, maxC: 32, minC: 22 },
+      ],
+    });
+    expect(invalidYear.typicalHighC).toBe(31);
+    expect(invalidYear.years).toHaveLength(1);
   });
 
   it('records latest summary and falls back seasonally by month', () => {
@@ -210,10 +241,10 @@ describe('api/climate', () => {
         new Response(
           JSON.stringify({
             daily: {
-              time: ['2025-07-14', '2025-07-15', '2025-01-01'],
-              precipitation_sum: [12.5, null, 0],
-              temperature_2m_max: [31, 30, 29],
-              temperature_2m_min: [23, 22, 15],
+              time: ['2025-07-14', '2025-07-15', '2025-07-16', '2025-07-17', '2025-01-01'],
+              precipitation_sum: [12.5, null, 2, 3, 0],
+              temperature_2m_max: [31, 30, null, 29, 29],
+              temperature_2m_min: [23, 22, 21, null, 15],
             },
           }),
           { status: 200 },
@@ -233,6 +264,10 @@ describe('api/climate', () => {
     );
     expect(bad.res.statusCode).toBe(400);
 
+    const post = makeFakeResponse();
+    await handler({ method: 'POST', headers: {} }, post.res);
+    expect(post.res.statusCode).toBe(405);
+
     const first = makeFakeResponse();
     await handler(
       { method: 'GET', headers: {}, url: '/api/climate?city=Hyderabad&date=2026-07-14' } as never,
@@ -251,6 +286,13 @@ describe('api/climate', () => {
     );
     expect(cached.res.statusCode).toBe(200);
     expect(fetchMock).toHaveBeenCalledTimes(2);
+
+    const earlyYear = makeFakeResponse();
+    await handler(
+      { method: 'GET', headers: {}, url: '/api/climate?city=Hyderabad&date=2026-01-15' } as never,
+      earlyYear.res,
+    );
+    expect(earlyYear.res.statusCode).toBe(200);
   });
 
   it('falls back to global geocode and returns 502 on missing city or leap-day errors', async () => {
