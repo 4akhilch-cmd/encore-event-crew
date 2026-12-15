@@ -1,0 +1,18 @@
+{
+  "vendors": [
+    {
+      "name": "Deccan Royal Caterers",
+      "area": "Banjara Hills",
+      "lat": 17.4126,
+      "lon": 78.4482,
+      "osmUrl": "https://www.openstreetmap.org/?mlat=17.4126&mlon=78.4482#map=17/17.4126/78.4482"
+    },
+    {
+      "name": "Nizam Heritage Banquets",
+      "area": "Jubilee Hills",
+      "lat": 17.4319,
+      "lon": 78.4073,
+      "osmUrl": "https://www.openstreetmap.org/?mlat=17.4319&mlon=78.4073#map=17/17.4319/78.4073"
+    }
+  ]
+}

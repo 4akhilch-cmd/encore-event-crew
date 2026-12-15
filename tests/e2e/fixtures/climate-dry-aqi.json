@@ -1,0 +1,11 @@
+{
+  "place": { "name": "Delhi", "admin1": "Delhi", "lat": 28.6139, "lon": 77.209 },
+  "isForecast": false,
+  "days": [
+    { "date": "2022-11-15", "rainMm": 0, "maxC": 27, "minC": 13, "feelsLikeC": 26 },
+    { "date": "2023-11-15", "rainMm": 0, "maxC": 28, "minC": 14, "feelsLikeC": 27 },
+    { "date": "2024-11-15", "rainMm": 0, "maxC": 26, "minC": 12, "feelsLikeC": 25 },
+    { "date": "2025-11-15", "rainMm": 0, "maxC": 27, "minC": 13, "feelsLikeC": 26 }
+  ],
+  "airQuality": { "avgPm25": 195, "maxPm25": 260, "avgUsAqi": 245, "sampleYear": 2025 }
+}

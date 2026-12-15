@@ -1,0 +1,11 @@
+{
+  "place": { "name": "Hyderabad", "admin1": "Telangana", "lat": 17.385, "lon": 78.4867 },
+  "isForecast": false,
+  "days": [
+    { "date": "2022-07-13", "rainMm": 0.4, "maxC": 33, "minC": 24, "feelsLikeC": 36 },
+    { "date": "2022-07-14", "rainMm": 14.2, "maxC": 30, "minC": 23, "feelsLikeC": 33 },
+    { "date": "2023-07-14", "rainMm": 26.5, "maxC": 29, "minC": 22, "feelsLikeC": 32 },
+    { "date": "2024-07-14", "rainMm": 0.0, "maxC": 34, "minC": 25, "feelsLikeC": 37 },
+    { "date": "2025-07-14", "rainMm": 8.4, "maxC": 31, "minC": 23, "feelsLikeC": 34 }
+  ]
+}
