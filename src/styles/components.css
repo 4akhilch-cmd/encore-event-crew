@@ -76,8 +76,9 @@
 }
 
 .field-control[aria-invalid='true'] {
-  border-color: var(--border-bright);
+  border-color: var(--pen);
   border-width: 2px;
+  background: var(--pen-tint);
 }
 
 .field-textarea {
@@ -91,7 +92,7 @@
   font-family: var(--font-mono);
   font-size: 0.78rem;
   font-weight: 600;
-  color: var(--text);
+  color: var(--pen-text);
 }
 
 .form-actions {

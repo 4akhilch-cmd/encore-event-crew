@@ -48,9 +48,10 @@ body {
   top: 0;
   z-index: 100;
   padding: var(--space-3) var(--space-4);
-  background: var(--inv-bg);
-  color: var(--inv-text);
-  border: 1px solid var(--border-bright);
+  background: var(--ink);
+  color: var(--on-ink);
+  border: 2px solid var(--pen);
+  box-shadow: var(--shadow-card-sm);
   font-family: var(--font-display);
   font-weight: 800;
   text-decoration: none;
@@ -91,6 +92,33 @@ body {
 
 .cell-muted {
   color: var(--muted);
+}
+
+/* ── Shared loading, empty & error states ─────────────────────────────────── */
+.state-loading,
+.state-empty,
+.state-error {
+  padding: var(--space-4);
+  border: 2px dashed var(--card-border-color);
+  background: var(--paper);
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+}
+
+.state-loading {
+  font-family: var(--font-hand);
+  font-size: var(--text-md);
+  color: var(--blue-ink);
+  border-color: var(--blue-ink);
+  background: var(--blue-tint);
+}
+
+.state-error {
+  border-style: solid;
+  border-color: var(--pen);
+  background: var(--pen-tint);
+  color: var(--pen-text);
+  font-weight: 700;
 }
 
 @media (prefers-reduced-motion: reduce) {

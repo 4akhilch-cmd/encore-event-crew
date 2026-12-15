@@ -1,15 +1,24 @@
-/* ── Print stylesheet: crisp black-on-white ───────────────────────────────── */
+/* ── Print stylesheet: crisp 1-2 page planner sheet ───────────────────────── */
 @media print {
+  @page {
+    margin: 12mm;
+  }
+
   :root {
     color-scheme: light;
+    --paper: #ffffff;
+    --paper-card: #ffffff;
+    --paper-sunken: #f5f5f5;
     --bg: #ffffff;
     --surface: #ffffff;
     --surface-raised: #f4f4f4;
     --surface-inset: #ffffff;
-    --border: #d4d4d4;
+    --border: #cccccc;
     --border-strong: #111111;
     --border-bright: #111111;
+    --card-border-color: #111111;
     --text: #000000;
+    --ink: #000000;
     --text-secondary: #222222;
     --muted: #525252;
     --inv-bg: #000000;
@@ -18,31 +27,88 @@
 
   body,
   html {
-    background: #ffffff;
-    color: #000000;
+    background: #ffffff !important;
+    background-image: none !important;
+    color: #000000 !important;
+    font-size: 10.5pt;
+    line-height: 1.38;
+  }
+
+  .app-shell {
+    max-width: none;
+    padding: 0;
   }
 
   .skip-link,
+  .hero-grid,
+  .landing-story,
+  .theme-toggle,
+  .voice-toggle,
   .form-panel,
   .agent-room,
   .export-bar,
-  .tablist {
+  .tablist-wrap,
+  .site-footer {
     display: none !important;
   }
 
-  .panel {
-    border: 0;
-    padding: 0;
-    margin: 0;
+  .hero {
+    margin-bottom: 10pt;
+    padding-bottom: 6pt;
+    border-bottom: 1.5pt solid #111111;
+  }
+
+  .brand-bar {
+    margin-bottom: 0;
+  }
+
+  .panel,
+  .tabpanels {
+    border: 0 !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+  .panel::before,
+  .insight-strip::before {
+    display: none !important;
+  }
+
+  .summary-strip {
+    box-shadow: none !important;
+    margin-bottom: 12pt;
+    padding: 8pt 10pt;
+    break-inside: avoid;
   }
 
   .tabpanel[hidden] {
     display: block !important;
-    margin-top: var(--space-5);
+    margin-top: 12pt;
+  }
+
+  /* Keep print output concise (1-2 pages): print Schedule, Budget, Checklist; skip interactive-only tabs */
+  #panel-trail,
+  #panel-poster {
+    display: none !important;
+  }
+
+  .phase-group,
+  .timeline-item,
+  .checklist-item,
+  .budget-table tr {
+    break-inside: avoid;
+  }
+
+  .timeline-item,
+  .checklist-item,
+  .insight-strip {
+    box-shadow: none !important;
+    padding: 4pt 8pt;
   }
 
   .budget-bar-fill {
-    background: #000000;
+    background: #222222 !important;
     print-color-adjust: exact;
     -webkit-print-color-adjust: exact;
   }
