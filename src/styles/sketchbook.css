@@ -114,7 +114,9 @@ body {
 .insight-strip,
 .timeline-item,
 .trail-item,
-.checklist-item {
+.checklist-item,
+.cockpit-tile,
+.cockpit-donut-card {
   background: var(--paper);
   border: 2px solid var(--card-border-color);
   box-shadow: var(--shadow-card-sm);
@@ -142,7 +144,8 @@ body {
 /* Shared washi-tape corner strip */
 .hero-vignette::before,
 .bubble-card::before,
-.insight-strip::before {
+.insight-strip::before,
+.cockpit-tile::before {
   content: '';
   position: absolute;
   background: var(--tape);

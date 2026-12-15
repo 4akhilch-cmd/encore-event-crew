@@ -7,6 +7,7 @@
 import { daysBetween, formatDateLong, isIsoDate } from '../core/dates';
 import type { FinalPlan, Source } from '../core/types';
 import { WORKSTREAM_LABELS, WORKSTREAMS } from './constants';
+import { buildCockpitSection } from './ag2/cockpit';
 import { clear, el } from './dom';
 import { formatEventType, formatRupees } from './format';
 import { buildTabSet } from './results-tabs';
@@ -121,7 +122,8 @@ export function createResultsView(): ResultsViewHandle {
       const { tablist, panelsWrap } = buildTabSet(plan);
       const tabsWrap = el('div', { className: 'tablist-wrap' });
       tabsWrap.append(tablist);
-      section.append(topRow, buildSummaryStrip(plan), tabsWrap, panelsWrap);
+      const cockpit = buildCockpitSection(plan);
+      section.append(topRow, buildSummaryStrip(plan), cockpit, tabsWrap, panelsWrap);
       section.classList.remove('is-hidden');
       heading.focus();
     },

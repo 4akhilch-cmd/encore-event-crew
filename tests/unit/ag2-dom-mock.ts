@@ -7,6 +7,11 @@ export class FakeElement {
   textContent = '';
   value = '';
   disabled = false;
+  readonly style = {
+    setProperty: (): void => {
+      // no-op CSS custom property setter
+    },
+  };
   readonly children: (FakeElement | { readonly textContent: string })[] = [];
   readonly attrs = new Map<string, string>();
   readonly listeners = new Map<string, ((ev: Event) => void)[]>();

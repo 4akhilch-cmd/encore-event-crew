@@ -1,0 +1,212 @@
+/* ── R1: Plan cockpit KPI grid & conic-gradient budget donut ──────────────── */
+.cockpit-section {
+  margin-bottom: var(--space-5);
+}
+
+.cockpit-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+}
+
+.cockpit-tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  padding: var(--space-3) var(--space-4);
+  text-align: left;
+  cursor: pointer;
+  color: var(--ink);
+  transition:
+    transform var(--duration-fast) var(--ease-out),
+    background-color var(--duration-fast) var(--ease-out);
+}
+
+.cockpit-tile::before {
+  top: -0.4rem;
+  right: 0.9rem;
+  width: 2.5rem;
+  height: 0.75rem;
+}
+
+.cockpit-tile:hover,
+.cockpit-tile:focus-visible {
+  background: var(--highlighter-soft);
+  transform: translateY(-2px);
+}
+
+.cockpit-tile-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  width: 100%;
+}
+
+.cockpit-tile-label {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+}
+
+.cockpit-badge {
+  font-size: 0.64rem;
+  padding: 1px 6px;
+}
+
+.cockpit-tile-value {
+  font-size: var(--text-lg);
+  font-weight: 800;
+  line-height: 1.1;
+  color: var(--ink);
+}
+
+.cockpit-tile-sub {
+  font-size: 0.82rem;
+  line-height: 1.35;
+  color: var(--text-secondary);
+}
+
+.cockpit-bar-track {
+  display: block;
+  width: 100%;
+  height: 6px;
+  margin-top: auto;
+  background: var(--paper-sunken);
+  border: 1px solid var(--card-border-color);
+  overflow: hidden;
+}
+
+.cockpit-bar-fill {
+  display: block;
+  height: 100%;
+  width: var(--kpi-pct, 0%);
+  background: var(--blue-ink);
+}
+
+.cockpit-tile-cta {
+  margin-top: auto;
+  padding: 3px 8px;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  background: var(--blue-tint);
+  color: var(--blue-ink);
+  border: 1.5px solid var(--blue-ink);
+}
+
+.cockpit-mini-list {
+  list-style: none;
+  margin: 4px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 0.76rem;
+  color: var(--muted);
+  width: 100%;
+}
+
+.cockpit-mini-list li {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ── Budget donut card ────────────────────────────────────────────────────── */
+.cockpit-donut-card {
+  padding: var(--space-4);
+}
+
+.cockpit-donut-title {
+  margin: 0 0 var(--space-3);
+  font-family: var(--font-display);
+  font-size: var(--text-base);
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.cockpit-donut-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-5);
+}
+
+.cockpit-donut-ring {
+  position: relative;
+  width: 8.5rem;
+  height: 8.5rem;
+  border-radius: 50%;
+  background: var(--donut-gradient, conic-gradient(var(--paper-sunken) 0% 100%));
+  border: 2px solid var(--card-border-color);
+  display: grid;
+  place-items: center;
+}
+
+.cockpit-donut-center {
+  width: 5.5rem;
+  height: 5.5rem;
+  border-radius: 50%;
+  background: var(--paper-card);
+  border: 2px solid var(--card-border-color);
+  display: grid;
+  place-items: center;
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--ink);
+  text-align: center;
+}
+
+.cockpit-donut-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.84rem;
+}
+
+.cockpit-donut-table td {
+  padding: 4px var(--space-2);
+  border-bottom: 1px dashed var(--rule-line);
+}
+
+.cockpit-donut-cat {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.cockpit-swatch {
+  display: inline-block;
+  width: 0.75rem;
+  height: 0.75rem;
+  background: var(--swatch-color, var(--ink));
+  border: 1px solid var(--card-border-color);
+  flex: none;
+}
+
+.cockpit-donut-table .num {
+  text-align: right;
+  white-space: nowrap;
+  color: var(--text-secondary);
+}
+
+@media (max-width: 960px) {
+  .cockpit-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .cockpit-donut-row {
+    grid-template-columns: 1fr;
+    justify-items: center;
+  }
+}
