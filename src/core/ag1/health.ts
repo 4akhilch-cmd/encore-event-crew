@@ -178,6 +178,26 @@ function buildWorkstreamAudit(plan: FinalPlan, ws: Workstream): WorkstreamAudit 
   };
 }
 
+function buildStorySummary(
+  firstDraftScore: number,
+  finalScore: number,
+  objections: readonly ObjectionEntry[],
+): {
+  readonly deltaScore: number;
+  readonly codeFixCount: number;
+  readonly aiFixCount: number;
+  readonly storyHeadline: string;
+} {
+  const deltaScore = finalScore - firstDraftScore;
+  const codeFixCount = objections.filter((o) => o.origin === 'CODE').length;
+  const aiFixCount = objections.filter((o) => o.origin === 'AI').length;
+  const storyHeadline =
+    objections.length === 0
+      ? 'Approved first time'
+      : `+${String(deltaScore)} from ${String(objections.length)} ${objections.length === 1 ? 'fix' : 'fixes'}: ${String(codeFixCount)} caught by code, ${String(aiFixCount)} caught by AI`;
+  return { deltaScore, codeFixCount, aiFixCount, storyHeadline };
+}
+
 /**
  * Computes the complete Judge View report for a finished `FinalPlan`.
  * @param plan Completed event plan.
@@ -192,9 +212,10 @@ export function evaluatePlanHealth(plan: FinalPlan): PlanHealthReport {
   ];
   const openErrors = finalIssues.filter((i) => i.severity === 'error').length;
   const openWarnings = finalIssues.filter((i) => i.severity === 'warning').length;
-  const repairEvents = plan.events.filter((e) => e.kind === 'repair').length;
-  const repairs = Math.max(plan.repaired.length, repairEvents);
-
+  const repairs = Math.max(
+    plan.repaired.length,
+    plan.events.filter((e) => e.kind === 'repair').length,
+  );
   const objections = extractObjections(plan.events);
   const firstDraftErrors = objections.filter((o) => o.round === 1 && o.severity === 'error').length;
   const firstDraftWarnings = objections.filter(
@@ -205,22 +226,13 @@ export function evaluatePlanHealth(plan: FinalPlan): PlanHealthReport {
     finalScore,
     computeHealthScore(openErrors + firstDraftErrors, openWarnings + firstDraftWarnings, 0),
   );
-  const deltaScore = finalScore - firstDraftScore;
-  const codeFixCount = objections.filter((o) => o.origin === 'CODE').length;
-  const aiFixCount = objections.filter((o) => o.origin === 'AI').length;
-  const storyHeadline =
-    objections.length === 0
-      ? 'Approved first time'
-      : `+${String(deltaScore)} from ${String(objections.length)} ${objections.length === 1 ? 'fix' : 'fixes'}: ${String(codeFixCount)} caught by code, ${String(aiFixCount)} caught by AI`;
+  const story = buildStorySummary(firstDraftScore, finalScore, objections);
   const formulaText = `100 − 15×${String(openErrors)} open errors − 5×${String(openWarnings)} open warnings − 2×${String(repairs)} repairs = ${String(finalScore)}/100`;
 
   return {
     firstDraftScore,
     finalScore,
-    deltaScore,
-    codeFixCount,
-    aiFixCount,
-    storyHeadline,
+    ...story,
     openErrors,
     openWarnings,
     repairs,

@@ -826,3 +826,53 @@
   margin-block-start: var(--space-1);
   background: var(--pen);
 }
+
+/* ── R3: Guided coach-mark tour ──────────────────────────────────────────── */
+.ag1-tour-popover {
+  position: fixed;
+  inset-block-end: var(--space-4);
+  inset-inline-end: var(--space-4);
+  z-index: 900;
+  inline-size: min(340px, calc(100vw - 2rem));
+  padding: var(--space-4);
+  border: 3px solid var(--border-strong);
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: var(--shadow-card);
+}
+
+.ag1-tour-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-block-end: var(--space-2);
+}
+
+.ag1-tour-arrow {
+  font-family: var(--font-hand);
+  font-size: 1.4rem;
+  color: var(--pen-text);
+}
+
+.ag1-tour-counter {
+  margin-inline-start: auto;
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+
+.ag1-tour-body {
+  margin: 0 0 var(--space-3);
+  font-size: 0.94rem;
+}
+
+.ag1-tour-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.ag1-tour-highlight {
+  outline: 3px solid var(--pen);
+  outline-offset: 3px;
+  background: var(--highlighter-soft);
+}

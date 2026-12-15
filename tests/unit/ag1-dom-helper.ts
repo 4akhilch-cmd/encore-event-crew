@@ -118,6 +118,10 @@ export class FakeElement {
     // no-op in headless shim
   }
 
+  remove(): void {
+    // no-op in headless shim
+  }
+
   private matches(selector: string): boolean {
     if (selector.startsWith('.')) return this.classList.contains(selector.slice(1));
     if (selector.startsWith('#')) return this.id === selector.slice(1);
