@@ -2,6 +2,7 @@
  * @module ui/tools/ag1
  * Feature registry owned by AG1. Only AG1 edits this file.
  */
+import { DEMO_VIEW } from '../ag1/demo';
 import { BUDGET_RISK_TAB } from '../ag1/tab-budget-risk';
 import { DATE_CHECK_TAB } from '../ag1/tab-date-check';
 import { EDIT_BUDGET_TAB } from '../ag1/tab-edit-budget';
@@ -21,4 +22,4 @@ export const AG1_TOOLS: readonly ToolTab[] = [
 ];
 
 /** Full-page views added by AG1. */
-export const AG1_VIEWS: readonly AppView[] = [];
+export const AG1_VIEWS: readonly AppView[] = [DEMO_VIEW];
