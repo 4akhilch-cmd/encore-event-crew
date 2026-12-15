@@ -92,10 +92,29 @@ describe('core/ag3/guests', () => {
     expect(fnCounts.find((f) => f.fn === 'wedding')?.expectedHeads).toBe(4);
     expect(fnCounts.find((f) => f.fn === 'sangeet')?.plateCount).toBe(0);
 
-    const csv = exportSeatingCsv([{ ...rows[0]!, name: '=SUM(A1)', functions: ['haldi'] }], true);
+    const csv = exportSeatingCsv(
+      [
+        { ...rows[0]!, name: '=SUM(A1)', functions: ['haldi'] },
+        { ...rows[2]!, name: 'Rohan, "Jr"', functions: undefined },
+      ],
+      true,
+    );
     expect(csv).toContain('Functions');
     expect(csv).toContain("'=SUM(A1)");
+    expect(csv).toContain('"Rohan, ""Jr"""');
     expect(exportSeatingCsv(rows, false)).not.toContain('Functions');
+
+    const fallbackCsv = parseBulkGuestLines(
+      ',9876\nSolo,,invalid,bad,other,nan',
+      () => `f-${String(++n)}`,
+    );
+    expect(fallbackCsv).toHaveLength(1);
+    expect(fallbackCsv[0]).toMatchObject({ side: 'host', rsvp: 'maybe', diet: 'veg', plusOnes: 0 });
+
+    const defaultFnCounts = summarizeWeddingFunctions([
+      { id: 'd1', name: 'A', phone: '', side: 'host', rsvp: 'no', diet: 'veg', plusOnes: 0 },
+    ]);
+    expect(defaultFnCounts.find((f) => f.fn === 'wedding')?.expectedHeads).toBe(0);
   });
 });
 
