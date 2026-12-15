@@ -103,7 +103,8 @@ export class FakeElement {
     this.listeners.set(type, list);
   }
 
-  dispatchEvent(type: string): void {
+  dispatchEvent(typeOrEvent: string | { readonly type: string }): void {
+    const type = typeof typeOrEvent === 'string' ? typeOrEvent : typeOrEvent.type;
     for (const fn of this.listeners.get(type) ?? []) {
       fn({ preventDefault: () => undefined, target: this });
     }

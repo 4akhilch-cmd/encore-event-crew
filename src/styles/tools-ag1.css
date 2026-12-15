@@ -723,3 +723,65 @@
   align-items: center;
   gap: var(--space-2);
 }
+
+/* ── F17: Permissions checklist ──────────────────────────────────────────── */
+.ag1-perm-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.ag1-perm-disclaimer {
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  border-inline-start: 4px solid var(--pen);
+  background: var(--paper-sunken);
+  font-family: var(--font-hand);
+  font-size: 0.95rem;
+}
+
+.ag1-perm-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: var(--space-3);
+}
+
+.ag1-perm-card {
+  padding: var(--space-3);
+  border: 2px solid var(--border-strong);
+  background: var(--paper);
+  box-shadow: var(--shadow-card-sm);
+}
+
+.ag1-perm-card.is-overdue {
+  border-color: var(--pen);
+}
+
+.ag1-perm-card.is-done {
+  opacity: 0.72;
+}
+
+.ag1-perm-head {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  margin-block-end: var(--space-1);
+}
+
+.ag1-perm-check {
+  inline-size: 20px;
+  block-size: 20px;
+  accent-color: var(--ink);
+  flex-shrink: 0;
+  margin-block-start: 2px;
+}
+
+.ag1-perm-title {
+  font-weight: 700;
+  cursor: pointer;
+  flex: 1;
+}
+
+.ag1-perm-counter {
+  font-weight: 700;
+}
