@@ -59,19 +59,15 @@ export function getCategoryFloor(input: EventInput, category: string): number {
 export function largestRemainderSplit(total: number, weights: readonly number[]): number[] {
   if (weights.length === 0) return [];
   const weightSum = weights.reduce((a, b) => a + b, 0);
-  const shares = weights.map((w) =>
-    weightSum > 0 ? (total * w) / weightSum : total / weights.length,
-  );
-  const floors = shares.map((s) => Math.floor(s));
-  const remainder = total - floors.reduce((a, b) => a + b, 0);
-  const order = shares
-    .map((s, idx) => ({ idx, frac: s - (floors[idx] ?? 0) }))
-    .sort((a, b) => b.frac - a.frac || a.idx - b.idx);
-  for (let i = 0; i < remainder; i += 1) {
-    const slot = order[i];
-    if (slot) floors[slot.idx] = (floors[slot.idx] ?? 0) + 1;
-  }
-  return floors;
+  const items = weights.map((w, idx) => {
+    const share = weightSum > 0 ? (total * w) / weightSum : total / weights.length;
+    const floor = Math.floor(share);
+    return { idx, floor, frac: share - floor };
+  });
+  const remainder = total - items.reduce((a, it) => a + it.floor, 0);
+  const byFrac = [...items].sort((a, b) => b.frac - a.frac || a.idx - b.idx);
+  const extraSet = new Set(byFrac.slice(0, remainder).map((it) => it.idx));
+  return items.map((it) => it.floor + (extraSet.has(it.idx) ? 1 : 0));
 }
 
 function fail(input: EventInput, lines: readonly BudgetLine[], error: string): RebalanceResult {
@@ -83,23 +79,28 @@ function fail(input: EventInput, lines: readonly BudgetLine[], error: string): R
   };
 }
 
+interface UnlockedSlot {
+  readonly index: number;
+  readonly line: BudgetLine;
+  readonly floor: number;
+}
+
 function distributeToUnlocked(
   req: RebalanceRequest,
   desired: number,
-  otherUnlocked: readonly number[],
-  otherFloors: readonly number[],
+  slots: readonly UnlockedSlot[],
   maxAllowed: number,
 ): RebalanceResult {
   const surplus = maxAllowed - desired;
-  const weights = otherUnlocked.map((i, k) =>
-    Math.max(0, (req.lines[i]?.amount ?? 0) - (otherFloors[k] ?? 0)),
-  );
+  const weights = slots.map((s) => Math.max(0, s.line.amount - s.floor));
   const extras = largestRemainderSplit(surplus, weights);
+  const nextAmountByIndex = new Map<number, number>([[req.index, desired]]);
+  slots.forEach((slot, pos) => {
+    nextAmountByIndex.set(slot.index, slot.floor + (extras.at(pos) ?? 0));
+  });
   const nextLines = req.lines.map((line, i) => {
-    if (i === req.index) return { ...line, amount: desired };
-    const pos = otherUnlocked.indexOf(i);
-    if (pos === -1) return line;
-    return { ...line, amount: (otherFloors[pos] ?? 0) + (extras[pos] ?? 0) };
+    const amount = nextAmountByIndex.get(i);
+    return amount === undefined ? line : { ...line, amount };
   });
   return {
     ok: true,
@@ -131,8 +132,10 @@ export function rebalanceBudget(req: RebalanceRequest): RebalanceResult {
       `${target.category} cannot go below its minimum floor of ₹${formatInr(targetFloor)}.`,
     );
   }
-  const otherUnlocked = lines.map((_, i) => i).filter((i) => i !== index && !locked.has(i));
-  if (otherUnlocked.length === 0) {
+  const slots: UnlockedSlot[] = lines
+    .map((line, i) => ({ index: i, line, floor: getCategoryFloor(input, line.category) }))
+    .filter((s) => s.index !== index && !locked.has(s.index));
+  if (slots.length === 0) {
     if (desired === target.amount) {
       return { ok: true, lines, issues: checkArtifact(input, { workstream: 'budget', lines }) };
     }
@@ -143,8 +146,7 @@ export function rebalanceBudget(req: RebalanceRequest): RebalanceResult {
     );
   }
   const lockedSum = lines.reduce((acc, l, i) => (locked.has(i) ? acc + l.amount : acc), 0);
-  const otherFloors = otherUnlocked.map((i) => getCategoryFloor(input, lines[i]?.category ?? ''));
-  const maxAllowed = input.budget - lockedSum - otherFloors.reduce((a, b) => a + b, 0);
+  const maxAllowed = input.budget - lockedSum - slots.reduce((a, s) => a + s.floor, 0);
   if (desired > maxAllowed) {
     return fail(
       input,
@@ -152,7 +154,7 @@ export function rebalanceBudget(req: RebalanceRequest): RebalanceResult {
       `Max for ${target.category} is ₹${formatInr(Math.max(0, maxAllowed))} given locked lines and minimum floors.`,
     );
   }
-  return distributeToUnlocked(req, desired, otherUnlocked, otherFloors, maxAllowed);
+  return distributeToUnlocked(req, desired, slots, maxAllowed);
 }
 
 /** Immutable bounded Undo/Redo state snapshot. */

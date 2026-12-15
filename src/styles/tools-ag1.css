@@ -357,7 +357,8 @@
   gap: var(--space-3);
 }
 
-.ag1-audit-card {
+.ag1-audit-card,
+.ag1-perm-card {
   padding: var(--space-3);
   border: 2px solid var(--border-strong);
   background: var(--paper);
@@ -744,13 +745,6 @@
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
   gap: var(--space-3);
-}
-
-.ag1-perm-card {
-  padding: var(--space-3);
-  border: 2px solid var(--border-strong);
-  background: var(--paper);
-  box-shadow: var(--shadow-card-sm);
 }
 
 .ag1-perm-card.is-overdue {

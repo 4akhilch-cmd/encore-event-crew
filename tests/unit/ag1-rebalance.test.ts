@@ -116,6 +116,18 @@ describe('core/ag1/rebalance', () => {
       }).ok,
     ).toBe(true);
     expect(largestRemainderSplit(100, [])).toEqual([]);
+    expect(largestRemainderSplit(100, [0, 0])).toEqual([50, 50]);
+    expect(largestRemainderSplit(100, [1, 2, 4])).toEqual([14, 29, 57]);
+    expect(
+      rebalanceBudget({
+        input: INPUT,
+        lines: LINES,
+        locked: new Set(),
+        index: 0,
+        nextAmount: Number.NaN,
+      }).ok,
+    ).toBe(false);
+    expect(getCategoryFloor({ ...INPUT, budget: 10_000, guests: 500 }, 'Catering')).toBe(0);
   });
 
   it('supports bounded 20-state Undo and Redo history', () => {

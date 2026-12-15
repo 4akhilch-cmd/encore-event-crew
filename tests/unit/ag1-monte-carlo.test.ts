@@ -64,6 +64,21 @@ describe('core/ag1/monte-carlo', () => {
       expect(v).toBeLessThan(1);
     }
   });
+
+  it('handles empty lines, zero runs, and fixed-only categories cleanly', () => {
+    const empty = runBudgetMonteCarlo([], 100_000, 1, 0);
+    expect(empty.p50).toBe(100_000);
+    expect(empty.topRiskLines).toEqual([]);
+
+    const fixedOnly = runBudgetMonteCarlo(
+      [{ category: 'Contingency', amount: 50_000, note: 'Fixed' }],
+      50_000,
+      7,
+      20,
+    );
+    expect(fixedOnly.probWithinBudget).toBe(1);
+    expect(fixedOnly.topRiskLines).toEqual([]);
+  });
 });
 
 describe('ui/ag1/tab-budget-risk', () => {

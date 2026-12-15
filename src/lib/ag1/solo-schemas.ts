@@ -29,18 +29,24 @@ export const SoloModelOutputSchema = z.object({
   checklist: WorkhorseChecklistModelOutputSchema.shape.items,
 });
 
-const schedItems = WORKHORSE_SCHEDULE_GEMINI_SCHEMA.properties?.['items'];
-const budgetLines = WORKHORSE_BUDGET_GEMINI_SCHEMA.properties?.['lines'];
-const checkItems = WORKHORSE_CHECKLIST_GEMINI_SCHEMA.properties?.['items'];
+/**
+ * Reads a named property from a Gemini `Schema` object, falling back to an array schema.
+ * @param schema Parent Gemini schema.
+ * @param key Property name.
+ * @returns Child property schema.
+ */
+export function getSchemaProperty(schema: Schema, key: string): Schema {
+  return schema.properties?.[key] ?? { type: Type.ARRAY };
+}
 
 /** Gemini responseSchema reusing the existing Workhorse item schemas. */
 export const SOLO_GEMINI_SCHEMA: Schema = {
   type: Type.OBJECT,
   required: ['schedule', 'budget', 'checklist'],
   properties: {
-    ...(schedItems ? { schedule: schedItems } : {}),
-    ...(budgetLines ? { budget: budgetLines } : {}),
-    ...(checkItems ? { checklist: checkItems } : {}),
+    schedule: getSchemaProperty(WORKHORSE_SCHEDULE_GEMINI_SCHEMA, 'items'),
+    budget: getSchemaProperty(WORKHORSE_BUDGET_GEMINI_SCHEMA, 'lines'),
+    checklist: getSchemaProperty(WORKHORSE_CHECKLIST_GEMINI_SCHEMA, 'items'),
   },
 };
 

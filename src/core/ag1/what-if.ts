@@ -6,7 +6,7 @@
  * a before -> after diff plus a deterministic fallback explanation.
  */
 import { EVENT } from '../../config';
-import { checkArtifact } from '../checks';
+import { checkArtifact, checkInput } from '../checks';
 import { repairBudget } from '../repair-budget';
 import { formatInr } from '../text-utils';
 import type { BudgetLine, EventInput, FinalPlan, Issue } from '../types';
@@ -167,6 +167,23 @@ function buildFallbackSentence(
   return `${label}: rebalanced cleanly to ₹${formatInr(perGuest)}/guest with all budget rules passing.`;
 }
 
+function unrecognisedWhatIf(plan: FinalPlan): WhatIfResult {
+  return {
+    understood: false,
+    changeLabel: 'Try asking about guests, budget, or rain backup',
+    nextInput: plan.input,
+    guestsBefore: plan.input.guests,
+    guestsAfter: plan.input.guests,
+    budgetBefore: plan.input.budget,
+    budgetAfter: plan.input.budget,
+    lineDiffs: [],
+    issuesBefore: [],
+    issuesAfter: [],
+    fallbackSentence:
+      'Try "what if 100 more guests?", "can we cut 1 lakh?", or "what if it rains?".',
+  };
+}
+
 /**
  * Evaluates a natural-language "what if" question against an existing plan in code.
  * @param plan Current finished event plan.
@@ -179,25 +196,16 @@ export function evaluateWhatIf(plan: FinalPlan, question: string): WhatIfResult 
     applyGuestChange(plan.input, q) ??
     applyBudgetChange(plan.input, q) ??
     applyWeatherOrVenue(plan.input, q);
-  if (!applied) {
-    return {
-      understood: false,
-      changeLabel: 'Try asking about guests, budget, or rain backup',
-      nextInput: plan.input,
-      guestsBefore: plan.input.guests,
-      guestsAfter: plan.input.guests,
-      budgetBefore: plan.input.budget,
-      budgetAfter: plan.input.budget,
-      lineDiffs: [],
-      issuesBefore: [],
-      issuesAfter: [],
-      fallbackSentence:
-        'Try "what if 100 more guests?", "can we cut 1 lakh?", or "what if it rains?".',
-    };
-  }
-  const issuesBefore = checkArtifact(plan.input, { workstream: 'budget', lines: plan.budget });
+  if (!applied) return unrecognisedWhatIf(plan);
+  const issuesBefore = [
+    ...checkInput(plan.input),
+    ...checkArtifact(plan.input, { workstream: 'budget', lines: plan.budget }),
+  ];
   const repairedAfter = repairBudget(applied.next, plan.budget);
-  const issuesAfter = checkArtifact(applied.next, { workstream: 'budget', lines: repairedAfter });
+  const issuesAfter = [
+    ...checkInput(applied.next),
+    ...checkArtifact(applied.next, { workstream: 'budget', lines: repairedAfter }),
+  ];
   return {
     understood: true,
     changeLabel: applied.label,

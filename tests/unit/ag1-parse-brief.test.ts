@@ -334,6 +334,32 @@ describe('core/ag1/parse-brief (25+ English and Hinglish sentences)', () => {
         eventDate: '2027-08-12',
       },
     },
+    {
+      name: 'out-of-bounds guests, budget, invalid dates and invalid times are ignored',
+      text: 'Just checking 50000 people, 500 crore, ₹0500, 100 hundred, 2027-02-30, 31/02/2027, 29 Feb 2027, Feb 30 2027, in 99 months, 15 pm, subah 15 baje, 25:00',
+      expected: {},
+    },
+    {
+      name: 'ek crore budget',
+      text: 'Conference in Delhi for 500 guests, ek crore budget',
+      expected: {
+        eventType: 'conference',
+        city: 'Delhi',
+        guests: 500,
+        budget: 10_000_000,
+      },
+    },
+    {
+      name: 'in 5 days and 12 am',
+      text: 'Party in 5 days at 12 am for 20 guests, budget 25k',
+      expected: {
+        eventType: 'party',
+        eventDate: '2026-12-21',
+        startTime: '00:00',
+        guests: 20,
+        budget: 25_000,
+      },
+    },
   ];
 
   for (const tc of cases) {
@@ -387,5 +413,24 @@ describe('core/ag1/what-if', () => {
     expect(rainy.nextInput.notes).toBe('Rain backup: already noted');
     const tight = evaluateWhatIf(SAMPLE_PLAN, 'budget 50k');
     expect(tight.issuesAfter.length).toBeGreaterThan(0);
+    const plainRupees = evaluateWhatIf(SAMPLE_PLAN, 'cut 50000');
+    expect(plainRupees.budgetAfter).toBe(750_000);
+
+    const noNotesRain = evaluateWhatIf(
+      { ...SAMPLE_PLAN, input: { ...SAMPLE_PLAN.input, notes: undefined } },
+      'what if it rains?',
+    );
+    expect(noNotesRain.nextInput.notes).toContain('Rain backup');
+
+    const shortNoticeWarning = evaluateWhatIf(
+      {
+        ...SAMPLE_PLAN,
+        budget: [{ category: 'Venue', amount: 800_000, note: 'All' }],
+        input: { ...SAMPLE_PLAN.input, eventDate: '2026-12-20', budget: 5_000_000, guests: 50 },
+      },
+      'add 10 guests',
+    );
+    expect(shortNoticeWarning.issuesAfter.some((i) => i.severity === 'warning')).toBe(true);
+    expect(shortNoticeWarning.fallbackSentence).toContain('caution note');
   });
 });

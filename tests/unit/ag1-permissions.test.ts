@@ -69,6 +69,29 @@ describe('core/ag1/permissions', () => {
       today: '2026-12-16',
     });
     expect(eveningUnspecified.some((i) => i.id === 'loudspeaker-10pm')).toBe(true);
+
+    const daytimeOutdoor = evaluatePermissions({
+      eventType: 'birthday',
+      eventDate: '2027-03-10',
+      budget: 50_000,
+      guests: 320,
+      venue: 'outdoor',
+      startTime: '14:00',
+      today: '2026-12-16',
+    });
+    expect(daytimeOutdoor.some((i) => i.id === 'loudspeaker-10pm')).toBe(true);
+    expect(daytimeOutdoor.some((i) => i.id === 'fire-noc')).toBe(true);
+    expect(daytimeOutdoor.some((i) => i.id === 'liquor-licence')).toBe(false);
+
+    const outdoorNoTime = evaluatePermissions({
+      eventType: 'birthday',
+      eventDate: '2027-03-10',
+      budget: 50_000,
+      guests: 50,
+      venue: 'outdoor',
+      today: '2026-12-16',
+    });
+    expect(outdoorNoTime.some((i) => i.id === 'loudspeaker-10pm')).toBe(true);
   });
 });
 

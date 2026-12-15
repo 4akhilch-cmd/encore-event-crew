@@ -149,10 +149,28 @@ describe('core/ag1/health', () => {
           round: 1,
           message: 'Fixed',
         },
+        {
+          agent: 'devils-advocate',
+          kind: 'reject',
+          workstream: 'budget',
+          message: 'Unrepaired error',
+          issues: [
+            { code: 'BUDGET_EMPTY', severity: 'error', message: 'Empty', workstream: 'budget' },
+          ],
+        },
+        {
+          agent: 'workhorse',
+          kind: 'draft',
+          workstream: 'schedule',
+          round: 1,
+          message: 'Drafted 6',
+        },
       ],
     });
     expect(clean.objections[0]?.resolution).toBe('Open warning');
     expect(clean.objections[1]?.resolution).toBe('Repaired by rules');
+    expect(clean.objections[2]?.resolution).toBe('Resolved in final pass');
+    expect(clean.workstreams[0]?.draftRecorded).toBe(true);
   });
 });
 

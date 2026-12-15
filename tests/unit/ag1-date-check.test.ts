@@ -50,6 +50,57 @@ describe('core/ag1/date-check', () => {
     expect(report.seasonalNotes.some((n) => n.includes('Board exam'))).toBe(true);
     expect(report.isWeekend).toBe(false);
   });
+
+  it('handles blank city override, low weekday demand, same-day today floor, and semester exam months', () => {
+    const low = evaluateDateCheck(
+      { ...DIWALI_INPUT, eventDate: '2026-12-16', city: undefined, venue: 'indoor' },
+      '   ',
+    );
+    expect(low.city).toBe('Hyderabad');
+    expect(low.seasonalNotes.some((n) => n.includes('semester exam'))).toBe(true);
+    expect(low.betterDates.every((d) => d.date >= DIWALI_INPUT.today)).toBe(true);
+
+    const juneWeekday = evaluateDateCheck({
+      ...DIWALI_INPUT,
+      eventDate: '2027-06-16',
+      city: 'Pune',
+      venue: 'indoor',
+    });
+    expect(juneWeekday.demandLevel).toBe('low');
+
+    const longWeekend = evaluateDateCheck({
+      ...DIWALI_INPUT,
+      eventDate: '2026-10-03',
+      city: 'Pune',
+      venue: 'indoor',
+    });
+    expect(longWeekend.demandLevel).toBe('high');
+
+    const peakWeddingWeekday = evaluateDateCheck({
+      ...DIWALI_INPUT,
+      eventDate: '2027-01-20',
+      city: 'Pune',
+      venue: 'indoor',
+    });
+    expect(peakWeddingWeekday.demandLevel).toBe('moderate');
+
+    const sundayEvent = evaluateDateCheck({
+      ...DIWALI_INPUT,
+      eventDate: '2027-02-14',
+      city: 'Hyderabad',
+      venue: 'outdoor',
+    });
+    expect(sundayEvent.isWeekend).toBe(true);
+
+    const juneSaturday = evaluateDateCheck({
+      ...DIWALI_INPUT,
+      eventDate: '2027-06-19',
+      city: 'Pune',
+      venue: 'indoor',
+    });
+    expect(juneSaturday.demandLevel).toBe('moderate');
+    expect(juneSaturday.demandNote).toContain('Standard weekend demand');
+  });
 });
 
 describe('ui/ag1/tab-date-check', () => {

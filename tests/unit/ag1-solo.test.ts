@@ -6,6 +6,7 @@ import {
   scorePlanArtifacts,
 } from '../../src/core/ag1/naive-plan';
 import type { EventInput, FinalPlan } from '../../src/core/types';
+import { getSchemaProperty } from '../../src/lib/ag1/solo-schemas';
 import type { GeminiClient } from '../../src/lib/gemini';
 import type { ApiRequest, ApiResponse } from '../../src/lib/http';
 import { buildSoloPanel } from '../../src/ui/ag1/tab-solo';
@@ -134,12 +135,40 @@ describe('api/solo', () => {
       getClient: () => client,
       now: () => new Date('2026-12-16T06:00:00Z'),
     });
-    const { req, res, getJson } = mockPost({ input: INPUT });
+    const { req, res, getJson } = mockPost({
+      input: { ...INPUT, city: 'Hyderabad', venue: 'outdoor', notes: 'Live band' },
+    });
     await handler(req, res);
     expect(res.statusCode).toBe(200);
     const body = getJson() as { source: string; label: string };
     expect(body.source).toBe('ai');
     expect(body.label).toBe('ai');
+  });
+
+  it('rejects bad input with 400 and falls back to offline sample on Gemini error', async () => {
+    const failingClient: GeminiClient = {
+      model: 'm',
+      embedModel: 'e',
+      generateJson: vi.fn().mockRejectedValue(new Error('Gemini down')),
+      generateGroundedSearch: vi.fn(),
+      embedTexts: vi.fn(),
+    };
+    const handler = createSoloHandler({
+      getClient: () => failingClient,
+      now: () => new Date('2026-12-16T06:00:00Z'),
+    });
+    const bad = mockPost({ input: { eventType: 'invalid' } });
+    await handler(bad.req, bad.res);
+    expect(bad.res.statusCode).toBe(400);
+
+    const errRes = mockPost({ input: INPUT });
+    await handler(errRes.req, errRes.res);
+    expect(errRes.res.statusCode).toBe(200);
+    const body = errRes.getJson() as { source: string; label: string };
+    expect(body.source).toBe('fallback');
+    expect(body.label).toBe('offline sample');
+
+    expect(getSchemaProperty({ type: 'OBJECT' as never }, 'items')).toEqual({ type: 'ARRAY' });
   });
 });
 

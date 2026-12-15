@@ -143,6 +143,36 @@ describe('api/crew-chat', () => {
     await handler(req, res);
     expect(getStatus()).toBe(400);
   });
+
+  it('falls back gracefully when Gemini throws or returns out-of-range dates', async () => {
+    const throwingClient = fakeClient(vi.fn().mockRejectedValue(new Error('API error')));
+    const hErr = createCrewChatHandler({ getClient: () => throwingClient });
+
+    const r1 = mockReqRes({ mode: 'extract', text: 'Wedding in Pune', today: '2026-12-16' });
+    await hErr(r1.req, r1.res);
+    expect(r1.getJson()).toEqual({ source: 'fallback', mode: 'extract', fields: {} });
+
+    const r2 = mockReqRes({
+      mode: 'explain-whatif',
+      question: 'what if 50 more guests?',
+      facts: 'guests 100->150',
+      fallbackSentence: 'Fallback on error.',
+    });
+    await hErr(r2.req, r2.res);
+    expect(r2.getJson()).toEqual({
+      source: 'fallback',
+      mode: 'explain-whatif',
+      sentence: 'Fallback on error.',
+    });
+
+    const badDateClient = fakeClient(
+      vi.fn().mockResolvedValue({ eventDate: '2020-01-01', city: 'Pune' }),
+    );
+    const hBad = createCrewChatHandler({ getClient: () => badDateClient });
+    const r3 = mockReqRes({ mode: 'extract', text: 'Wedding in Pune', today: '2026-12-16' });
+    await hBad(r3.req, r3.res);
+    expect(r3.getJson()).toEqual({ source: 'ai', mode: 'extract', fields: { city: 'Pune' } });
+  });
 });
 
 describe('ui/ag1/tell-crew', () => {

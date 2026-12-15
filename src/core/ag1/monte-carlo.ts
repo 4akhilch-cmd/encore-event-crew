@@ -166,39 +166,11 @@ function buildHistogram(
   }));
 }
 
-function computeTopRisks(
-  lines: readonly BudgetLine[],
-  profiles: readonly CategoryProfile[],
-  sums: readonly number[],
-  sumSq: readonly number[],
-  runs: number,
-): readonly RiskLineSummary[] {
-  const variances = lines.map((line, i) => {
-    const mean = (sums[i] ?? 0) / runs;
-    const meanSq = (sumSq[i] ?? 0) / runs;
-    const variance = Math.max(0, meanSq - mean * mean);
-    return { line, profile: profiles[i], variance };
-  });
-  const totalVar = variances.reduce((acc, v) => acc + v.variance, 0);
-  return variances
-    .filter((v) => !v.profile?.fixed && v.line.amount > 0)
-    .sort((a, b) => b.variance - a.variance)
-    .slice(0, TOP_RISK_COUNT)
-    .map((v) => ({
-      category: v.line.category,
-      planned: v.line.amount,
-      stdDev: Math.round(Math.sqrt(v.variance)),
-      varianceSharePct: totalVar > 0 ? Math.round((v.variance / totalVar) * PERCENT_SCALE) : 0,
-      tip: v.profile?.tip ?? 'Get itemized written quotes before paying deposits.',
-    }));
-}
-
-interface SimulationAccumulator {
-  readonly totals: number[];
-  readonly sums: number[];
-  readonly sumSq: number[];
-  readonly withinCount: number;
-  readonly overrunSum: number;
+interface TrialEntry {
+  readonly line: BudgetLine;
+  readonly profile: CategoryProfile;
+  sum: number;
+  sumSq: number;
 }
 
 function sampleLineCost(
@@ -218,15 +190,12 @@ function sampleLineCost(
 }
 
 function executeTrials(
-  lines: readonly BudgetLine[],
-  profiles: readonly CategoryProfile[],
+  entries: readonly TrialEntry[],
   budget: number,
   options: { readonly seed: number; readonly runs: number },
-): SimulationAccumulator {
+): { readonly totals: number[]; readonly withinCount: number; readonly overrunSum: number } {
   const rng = mulberry32(options.seed);
   const totals: number[] = [];
-  const sums = lines.map(() => 0);
-  const sumSq = lines.map(() => 0);
   let withinCount = 0;
   let overrunSum = 0;
   for (let r = 0; r < options.runs; r += 1) {
@@ -237,20 +206,41 @@ function executeTrials(
       1 + GUEST_SHOCK_SPREAD * 1.4,
     );
     let runTotal = 0;
-    for (let i = 0; i < lines.length; i += 1) {
-      const line = lines[i];
-      const prof = profiles[i];
-      if (!line || !prof) continue;
-      const val = sampleLineCost(line, prof, guestFactor, rng);
-      sums[i] = (sums[i] ?? 0) + val;
-      sumSq[i] = (sumSq[i] ?? 0) + val * val;
+    for (const entry of entries) {
+      const val = sampleLineCost(entry.line, entry.profile, guestFactor, rng);
+      entry.sum += val;
+      entry.sumSq += val * val;
       runTotal += val;
     }
     totals.push(runTotal);
     if (runTotal <= budget) withinCount += 1;
     else overrunSum += runTotal - budget;
   }
-  return { totals, sums, sumSq, withinCount, overrunSum };
+  return { totals, withinCount, overrunSum };
+}
+
+function computeTopRisksFromEntries(
+  entries: readonly TrialEntry[],
+  runs: number,
+): readonly RiskLineSummary[] {
+  const safeRuns = Math.max(1, runs);
+  const variances = entries.map((entry) => {
+    const mean = entry.sum / safeRuns;
+    const meanSq = entry.sumSq / safeRuns;
+    return { entry, variance: Math.max(0, meanSq - mean * mean) };
+  });
+  const totalVar = variances.reduce((acc, v) => acc + v.variance, 0);
+  return variances
+    .filter((v) => !v.entry.profile.fixed && v.entry.line.amount > 0)
+    .sort((a, b) => b.variance - a.variance)
+    .slice(0, TOP_RISK_COUNT)
+    .map((v) => ({
+      category: v.entry.line.category,
+      planned: v.entry.line.amount,
+      stdDev: Math.round(Math.sqrt(v.variance)),
+      varianceSharePct: totalVar > 0 ? Math.round((v.variance / totalVar) * PERCENT_SCALE) : 0,
+      tip: v.entry.profile.tip,
+    }));
 }
 
 /**
@@ -267,30 +257,35 @@ export function runBudgetMonteCarlo(
   seed = 202_612,
   runs = DEFAULT_RUNS,
 ): MonteCarloResult {
-  const profiles = lines.map((l) => profileForCategory(l.category));
-  const sim = executeTrials(lines, profiles, budget, { seed, runs });
+  const entries: TrialEntry[] = lines.map((line) => ({
+    line,
+    profile: profileForCategory(line.category),
+    sum: 0,
+    sumSq: 0,
+  }));
+  const sim = executeTrials(entries, budget, { seed, runs });
   sim.totals.sort((a, b) => a - b);
-  const minTotal = Math.round(sim.totals[0] ?? budget);
-  const maxTotal = Math.round(sim.totals[sim.totals.length - 1] ?? budget);
-  const p50 = Math.round(sim.totals[Math.floor(runs * 0.5)] ?? budget);
-  const p90 = Math.round(sim.totals[Math.floor(runs * 0.9)] ?? budget);
+  const minTotal = Math.round(sim.totals.at(0) ?? budget);
+  const maxTotal = Math.round(sim.totals.at(-1) ?? budget);
+  const p50 = Math.round(sim.totals.at(Math.floor(runs * 0.5)) ?? budget);
+  const p90 = Math.round(sim.totals.at(Math.floor(runs * 0.9)) ?? budget);
   const span = Math.max(1, maxTotal - minTotal);
-  const budgetLinePct = Math.max(
-    0,
-    Math.min(PERCENT_SCALE, ((budget - minTotal) / span) * PERCENT_SCALE),
-  );
+  const safeRuns = Math.max(1, runs);
   return {
     seed,
     runs,
     budget,
     p50,
     p90,
-    probWithinBudget: sim.withinCount / runs,
-    expectedOverrun: Math.round(sim.overrunSum / runs),
+    probWithinBudget: sim.withinCount / safeRuns,
+    expectedOverrun: Math.round(sim.overrunSum / safeRuns),
     minTotal,
     maxTotal,
-    budgetLinePct,
+    budgetLinePct: Math.max(
+      0,
+      Math.min(PERCENT_SCALE, ((budget - minTotal) / span) * PERCENT_SCALE),
+    ),
     histogram: buildHistogram(sim.totals, minTotal, maxTotal),
-    topRiskLines: computeTopRisks(lines, profiles, sim.sums, sim.sumSq, runs),
+    topRiskLines: computeTopRisksFromEntries(entries, runs),
   };
 }
