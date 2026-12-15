@@ -93,7 +93,7 @@ test('full journey: argument view, focus handoff, insights, checklist persistenc
   await page.keyboard.press('ArrowRight');
   await expect(budgetTab).toHaveAttribute('aria-selected', 'true');
   await expect(page.locator('.insight-strip')).toContainText('₹4,000');
-  await expect(page.getByRole('table')).toContainText('₹6,00,000');
+  await expect(page.locator('#panel-budget').getByRole('table')).toContainText('₹6,00,000');
 
   // Checklist tick persists across reload.
   await page.getByRole('tab', { name: 'Checklist' }).click();

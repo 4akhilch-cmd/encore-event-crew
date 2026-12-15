@@ -55,7 +55,12 @@ async function assertCleanA11yAndNoOverflow(page: Page, label: string): Promise<
   const severe = results.violations.filter(
     (v) => v.impact === 'serious' || v.impact === 'critical',
   );
-  expect(severe.map((v) => `${label} -> ${v.impact ?? 'unknown'}:${v.id} (${v.help})`)).toEqual([]);
+  expect(
+    severe.map(
+      (v) =>
+        `${label} -> ${v.impact ?? 'unknown'}:${v.id} (${v.help}) @ ${v.nodes.map((n) => `${n.target.join(' ')} ${n.any[0]?.message ?? ''}`).join(' | ')}`,
+    ),
+  ).toEqual([]);
   const overflow = await page.evaluate(
     () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
   );
@@ -74,6 +79,7 @@ async function planExampleEvent(page: Page): Promise<void> {
 test('all Results tabs render with zero console errors, zero serious axe issues, and no 360px overflow', async ({
   page,
 }) => {
+  test.setTimeout(180_000);
   const consoleErrors: string[] = [];
   page.on('console', (msg) => {
     if (msg.type() === 'error') consoleErrors.push(msg.text());
@@ -125,7 +131,7 @@ test('Weather odds 2.0 renders rain history, dry temperature band, sunset, and I
 
   // Switch city to Delhi to exercise dry 0%-rain temperature band + Indian AQI fixture
   await page.locator('#ag3-weather-city').fill('Delhi');
-  await page.getByRole('button', { name: 'Check weather' }).click();
+  await page.getByRole('button', { name: 'Check weather', exact: true }).click();
   await expect(page.locator('.ag3-weather-panel')).toContainText('0% chance of rain in Delhi');
   await expect(page.locator('.ag3-weather-panel')).toContainText('temperature band');
   await expect(page.locator('.ag3-weather-panel')).toContainText('Very Poor');

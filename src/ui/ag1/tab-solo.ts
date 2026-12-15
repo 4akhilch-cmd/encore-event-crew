@@ -11,7 +11,7 @@ import {
 } from '../../core/ag1/naive-plan';
 import type { EventInput, FinalPlan } from '../../core/types';
 import type { SoloResponse } from '../../lib/ag1/solo-schemas';
-import { clear, el } from '../dom';
+import { clear, el, scrollRegion } from '../dom';
 import { formatRupees, hashEventInput } from '../format';
 import type { ToolTab } from '../tools/types';
 
@@ -135,7 +135,7 @@ function renderComparison(container: HTMLElement, plan: FinalPlan, solo: SoloRes
     buildSideCard('ENCORE TRIO', '3 agents + rules', cmp.trio, cmp.winner === 'trio'),
   );
 
-  const tableWrap = el('div', { className: 'table-scroll' });
+  const tableWrap = scrollRegion('Solo vs Trio scorecard');
   const table = el('table', { className: 'ag1-ledger-table' });
   const thead = el('thead');
   const hr = el('tr');

@@ -38,3 +38,11 @@ export function clear(node: HTMLElement): void {
 export function setCssVar(node: HTMLElement, name: `--${string}`, value: string): void {
   node.style.setProperty(name, value);
 }
+
+/** A keyboard-focusable, labelled wrapper for wide tables that scroll sideways. */
+export function scrollRegion(label: string): HTMLDivElement {
+  return el('div', {
+    className: 'table-scroll',
+    attrs: { tabindex: '0', role: 'region', 'aria-label': label },
+  });
+}

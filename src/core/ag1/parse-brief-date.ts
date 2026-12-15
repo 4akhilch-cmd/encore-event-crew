@@ -59,7 +59,6 @@ const WEEKDAYS: Readonly<Record<string, number>> = {
   saturday: 6,
   shanivaar: 6,
   shanivar: 6,
-  sun: 0,
   ravivaar: 0,
   itvaar: 0,
   somvaar: 1,

@@ -69,6 +69,30 @@ describe('core/ag1/compare & ui/ag1/saved-plans', () => {
     expect(diff.budgetRows.find((r) => r.category === 'Venue')?.delta).toBe(50_000);
   });
 
+  it('handles inputs without city or venue and categories present in only one plan', () => {
+    const bare: EventInput = { ...INPUT_A, city: undefined };
+    expect(generatePlanId(bare, 0)).toMatch(/^EN-/);
+    expect(generatePlanId({ ...INPUT_A, venue: 'outdoor' }, 0)).not.toBe(
+      generatePlanId(INPUT_A, 0),
+    );
+    const onlyB: FinalPlan = {
+      ...PLAN_B,
+      budget: [...PLAN_B.budget, { category: 'Decor', amount: 40_000, note: 'Flowers' }],
+    };
+    const onlyA: FinalPlan = {
+      ...PLAN_A,
+      budget: [...PLAN_A.budget, { category: 'Music', amount: 25_000, note: 'DJ' }],
+    };
+    const diff = comparePlans(onlyA, onlyB);
+    expect(diff.budgetRows.find((r) => r.category === 'Decor')).toEqual({
+      category: 'Decor',
+      amountA: 0,
+      amountB: 40_000,
+      delta: 40_000,
+    });
+    expect(diff.budgetRows.find((r) => r.category === 'Music')?.delta).toBe(-25_000);
+  });
+
   it('saves up to 20 plans with LRU eviction, rename, duplicate, delete + undo, and My plans tab', () => {
     restoreDom = installFakeDom();
     for (let i = 0; i < 22; i += 1) {

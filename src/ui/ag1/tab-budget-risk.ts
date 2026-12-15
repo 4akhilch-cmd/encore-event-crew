@@ -6,7 +6,7 @@
  */
 import { runBudgetMonteCarlo, type MonteCarloResult } from '../../core/ag1/monte-carlo';
 import type { FinalPlan } from '../../core/types';
-import { clear, el, setCssVar } from '../dom';
+import { clear, el, scrollRegion, setCssVar } from '../dom';
 import { formatRupees } from '../format';
 import type { ToolTab } from '../tools/types';
 
@@ -63,7 +63,7 @@ function buildHistogramChart(res: MonteCarloResult): HTMLElement {
 }
 
 function buildRiskTable(res: MonteCarloResult): HTMLElement {
-  const wrap = el('div', { className: 'table-scroll' });
+  const wrap = scrollRegion('Riskiest budget lines');
   const table = el('table', { className: 'ag1-ledger-table' });
   const thead = el('thead');
   const hr = el('tr');

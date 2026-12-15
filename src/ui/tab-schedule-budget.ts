@@ -6,7 +6,7 @@
 import { formatDateLong, isIsoDate } from '../core/dates';
 import type { BudgetLine, FinalPlan, ScheduleItem } from '../core/types';
 import { PHASE_LABELS, PHASE_ORDER, UI } from './constants';
-import { el, setCssVar } from './dom';
+import { el, scrollRegion, setCssVar } from './dom';
 import { formatRupees } from './format';
 import { type BudgetInsights, computeBudgetInsights } from './insights';
 
@@ -108,7 +108,7 @@ function buildBudgetTableBody(lines: readonly BudgetLine[], safeTotal: number): 
 }
 
 function buildBudgetTable(lines: readonly BudgetLine[], total: number): HTMLElement {
-  const scrollWrap = el('div', { className: 'table-scroll' });
+  const scrollWrap = scrollRegion('Budget table');
   const table = el('table', { className: 'budget-table' });
   const thead = el('thead');
   const headRow = el('tr');

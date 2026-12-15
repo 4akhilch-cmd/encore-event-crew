@@ -22,7 +22,7 @@ describe('ui/ag1/tour', () => {
     const doc = document as unknown as {
       body: HTMLElement;
       querySelector: (s: string) => HTMLElement | null;
-      querySelectorAll: (s: string) => HTMLElement[];
+      querySelectorAll: (s: string) => NodeListOf<Element>;
       addEventListener: (t: string, fn: (ev: KeyboardEvent) => void) => void;
       removeEventListener: () => void;
       activeElement: HTMLElement | null;

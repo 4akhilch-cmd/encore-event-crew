@@ -14,7 +14,7 @@ import { buildHero } from './hero';
 import { todayIso } from './format';
 import { createResultsView } from './results';
 import { decodePlanHash } from './share';
-import { renderHashView } from './tools';
+import { isAppViewHash, renderHashView } from './tools';
 
 function buildFooter(): HTMLElement {
   const footer = el('footer', { className: 'site-footer' });
@@ -33,6 +33,10 @@ function buildFooter(): HTMLElement {
  * @param root Container element (`#app`).
  */
 export function mountApp(root: HTMLElement): void {
+  // A view link pasted into an open tab only changes the hash, so reload to route it.
+  window.addEventListener('hashchange', () => {
+    if (isAppViewHash(window.location.hash)) window.location.reload();
+  });
   if (renderHashView(window.location.hash, root)) return;
   const agentRoom = createAgentRoom();
   const resultsView = createResultsView();

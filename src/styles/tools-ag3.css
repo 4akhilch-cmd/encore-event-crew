@@ -436,6 +436,7 @@
 
 .ag3-live-active {
   background: var(--highlighter-soft);
+  color: #111111; /* dark ink stays readable on the highlighter in both themes */
   border-width: 3px;
 }
 

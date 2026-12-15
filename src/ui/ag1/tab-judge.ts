@@ -12,7 +12,7 @@ import {
 } from '../../core/ag1/health';
 import type { FinalPlan } from '../../core/types';
 import { WORKSTREAM_LABELS } from '../constants';
-import { el, setCssVar } from '../dom';
+import { el, scrollRegion, setCssVar } from '../dom';
 import { formatRupees } from '../format';
 import type { ToolTab } from '../tools/types';
 import { setActivePlan } from './plan-store';
@@ -120,7 +120,7 @@ function buildObjectionTable(objections: readonly ObjectionEntry[]): HTMLElement
     );
     return section;
   }
-  const wrap = el('div', { className: 'table-scroll' });
+  const wrap = scrollRegion('Objection ledger');
   const table = el('table', { className: 'ag1-ledger-table' });
   const thead = el('thead');
   const hr = el('tr');

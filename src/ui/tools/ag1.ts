@@ -24,4 +24,7 @@ export const AG1_TOOLS: readonly ToolTab[] = [
 ];
 
 /** Full-page views added by AG1. */
-export const AG1_VIEWS: readonly AppView[] = [DEMO_VIEW];
+export const AG1_VIEWS: readonly AppView[] = [
+  // Resolved lazily: demo.ts imports results.ts, which imports this registry.
+  { hashPrefix: 'demo', render: (payload, root) => DEMO_VIEW.render(payload, root) },
+];
