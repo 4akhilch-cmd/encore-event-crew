@@ -2,10 +2,11 @@
  * @module ui/tools/ag3
  * Feature registry owned by AG3. Only AG3 edits this file.
  */
+import { WEATHER_TOOL_TAB } from '../ag3/tab-weather';
 import type { AppView, ToolTab } from './types';
 
 /** Results tabs added by AG3, in display order. */
-export const AG3_TOOLS: readonly ToolTab[] = [];
+export const AG3_TOOLS: readonly ToolTab[] = [WEATHER_TOOL_TAB];
 
 /** Full-page views added by AG3. */
 export const AG3_VIEWS: readonly AppView[] = [];

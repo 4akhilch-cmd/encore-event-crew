@@ -1,0 +1,203 @@
+/*
+ * Encore — AG3 Tools & Views stylesheet (Sketchbook tokens, light + dark safe).
+ * All dynamic sizing uses CSS custom properties set via setCssVar().
+ */
+
+.ag3-panel {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.ag3-card {
+  background: var(--surface);
+  border: 2px solid var(--card-border-color);
+  box-shadow: var(--shadow-card);
+  padding: var(--space-4);
+  display: grid;
+  gap: var(--space-3);
+}
+
+.ag3-error-card {
+  border-color: var(--pen);
+  background: var(--pen-tint);
+}
+
+.ag3-city-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.ag3-label {
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+
+.ag3-input,
+.ag3-select,
+.ag3-textarea {
+  background: var(--surface);
+  color: var(--ink);
+  border: 2px solid var(--card-border-color);
+  padding: var(--space-2) var(--space-3);
+  font-family: var(--font-sans);
+  font-size: 0.95rem;
+  min-height: var(--target-min);
+}
+
+.ag3-input:focus-visible,
+.ag3-select:focus-visible,
+.ag3-textarea:focus-visible,
+.ag3-link:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
+}
+
+.ag3-headline {
+  font-size: 1.35rem;
+  line-height: 1.2;
+  margin: 0;
+}
+
+.ag3-subhead {
+  font-size: 1rem;
+  margin: 0;
+}
+
+.ag3-muted {
+  color: var(--muted);
+  margin: 0;
+  font-size: 0.9rem;
+}
+
+.ag3-stamp {
+  display: inline-block;
+  width: fit-content;
+  font-family: var(--font-hand);
+  font-weight: 700;
+  color: var(--pen-text);
+  border: 2px solid var(--pen);
+  background: var(--pen-tint);
+  padding: var(--space-1) var(--space-3);
+  transform: rotate(-1.5deg);
+}
+
+.ag3-chip-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: var(--space-2);
+  margin: 0;
+}
+
+.ag3-chip {
+  background: var(--surface-raised);
+  border: 2px solid var(--card-border-color);
+  padding: var(--space-2) var(--space-3);
+}
+
+.ag3-chip-label {
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+.ag3-chip-val {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.ag3-chart-wrap {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.ag3-strip-chart {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  gap: var(--space-1);
+  align-items: end;
+  height: 140px;
+  padding: var(--space-3) var(--space-2) var(--space-2);
+  background: var(--surface-raised);
+  border: 2px solid var(--card-border-color);
+}
+
+.ag3-strip-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  height: 100%;
+  gap: var(--space-1);
+}
+
+.ag3-strip-bar {
+  width: 100%;
+  max-width: 28px;
+  height: var(--bar-h, 8%);
+  background: var(--muted);
+  border: 1px solid var(--card-border-color);
+}
+
+.ag3-strip-rain {
+  background: var(--pen);
+}
+
+.ag3-strip-count,
+.ag3-strip-year {
+  font-size: 0.72rem;
+}
+
+.ag3-details summary {
+  cursor: pointer;
+  font-weight: 700;
+  padding: var(--space-1) 0;
+}
+
+.ag3-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.88rem;
+}
+
+.ag3-table th,
+.ag3-table td {
+  border-bottom: 1px solid var(--rule-line);
+  padding: var(--space-1) var(--space-2);
+  text-align: left;
+}
+
+.ag3-credit {
+  font-size: 0.82rem;
+  color: var(--muted);
+  margin: 0;
+}
+
+.ag3-link {
+  color: var(--blue-ink);
+  text-decoration: underline;
+  font-weight: 600;
+}
+
+.ag3-skeleton {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  border: 2px dashed var(--card-border-color);
+}
+
+.ag3-skeleton-bar {
+  height: 18px;
+  background: var(--surface-raised);
+}
+
+.ag3-skeleton-short {
+  width: 60%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ag3-stamp {
+    transform: none;
+  }
+}
