@@ -570,3 +570,102 @@
   font-size: 0.78rem;
   color: var(--muted);
 }
+
+/* ── F8: Lock & rebalance budget editor ──────────────────────────────────── */
+.ag1-edit-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.ag1-edit-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border: 2px solid var(--border-strong);
+  background: var(--paper-sunken);
+}
+
+.ag1-edit-total {
+  margin-inline-end: auto;
+  font-weight: 700;
+}
+
+.ag1-rule-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.ag1-chip-pass {
+  padding: var(--space-1) var(--space-2);
+  border: 2px solid var(--blue-ink);
+  color: var(--blue-ink);
+  font-weight: 600;
+  font-size: 0.84rem;
+}
+
+.ag1-chip-fail {
+  padding: var(--space-1) var(--space-2);
+  border: 2px solid var(--pen);
+  background: var(--pen-tint);
+  color: var(--pen-text);
+  font-size: 0.84rem;
+}
+
+.ag1-edit-error {
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  border: 2px solid var(--pen);
+  background: var(--pen-tint);
+  color: var(--pen-text);
+  font-weight: 600;
+}
+
+.ag1-edit-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.ag1-edit-row {
+  padding: var(--space-3);
+  border: 2px solid var(--border-strong);
+  background: var(--paper);
+}
+
+.ag1-edit-row.is-locked {
+  background: var(--paper-sunken);
+}
+
+.ag1-edit-row-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin-block-end: var(--space-2);
+}
+
+.ag1-edit-cat {
+  font-weight: 700;
+}
+
+.ag1-edit-floor {
+  margin-inline-end: auto;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.ag1-edit-controls {
+  display: grid;
+  grid-template-columns: minmax(110px, 150px) 1fr;
+  gap: var(--space-3);
+  align-items: center;
+}
+
+.ag1-edit-range {
+  inline-size: 100%;
+  accent-color: var(--pen);
+}

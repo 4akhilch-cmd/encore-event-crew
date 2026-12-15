@@ -3,12 +3,18 @@
  * Feature registry owned by AG1. Only AG1 edits this file.
  */
 import { BUDGET_RISK_TAB } from '../ag1/tab-budget-risk';
+import { EDIT_BUDGET_TAB } from '../ag1/tab-edit-budget';
 import { JUDGE_TAB } from '../ag1/tab-judge';
 import { SOLO_TAB } from '../ag1/tab-solo';
 import type { AppView, ToolTab } from './types';
 
 /** Results tabs added by AG1, in display order. */
-export const AG1_TOOLS: readonly ToolTab[] = [JUDGE_TAB, SOLO_TAB, BUDGET_RISK_TAB];
+export const AG1_TOOLS: readonly ToolTab[] = [
+  JUDGE_TAB,
+  SOLO_TAB,
+  BUDGET_RISK_TAB,
+  EDIT_BUDGET_TAB,
+];
 
 /** Full-page views added by AG1. */
 export const AG1_VIEWS: readonly AppView[] = [];
