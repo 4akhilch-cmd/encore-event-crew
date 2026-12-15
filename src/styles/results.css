@@ -22,9 +22,6 @@
   align-items: center;
   gap: var(--space-4);
   padding: var(--space-4);
-  background: var(--paper);
-  border: 2px solid var(--card-border-color);
-  box-shadow: var(--shadow-card-sm);
   margin-bottom: var(--space-5);
 }
 
@@ -291,11 +288,6 @@
   align-items: center;
   gap: var(--space-3);
   margin: 0 0 var(--space-3);
-  font-family: var(--font-mono);
-  font-size: var(--text-xs);
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
   color: var(--blue-ink);
 }
 
@@ -323,9 +315,6 @@
   align-items: baseline;
   gap: var(--space-1) var(--space-4);
   padding: var(--space-3) var(--space-4);
-  background: var(--paper);
-  border: 2px solid var(--card-border-color);
-  box-shadow: var(--shadow-card-sm);
 }
 
 .timeline-item::before {
@@ -365,9 +354,6 @@
 
 .trail-item {
   padding: var(--space-4);
-  background: var(--paper);
-  border: 2px solid var(--card-border-color);
-  box-shadow: var(--shadow-card-sm);
 }
 
 .trail-kind-reject {

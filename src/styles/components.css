@@ -103,6 +103,15 @@
 }
 
 /* ── Buttons ──────────────────────────────────────────────────────────────── */
+.btn,
+.tab-btn {
+  cursor: pointer;
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    border-color var(--duration-fast) var(--ease-out),
+    color var(--duration-fast) var(--ease-out);
+}
+
 .btn {
   display: inline-flex;
   align-items: center;
@@ -118,11 +127,6 @@
   border: 1px solid var(--border-strong);
   background: var(--bg);
   color: var(--text);
-  cursor: pointer;
-  transition:
-    background-color var(--duration-fast) var(--ease-out),
-    border-color var(--duration-fast) var(--ease-out),
-    color var(--duration-fast) var(--ease-out);
 }
 
 .btn:disabled {
@@ -238,11 +242,6 @@
   background: transparent;
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-sm);
-  cursor: pointer;
-  transition:
-    background-color var(--duration-fast) var(--ease-out),
-    border-color var(--duration-fast) var(--ease-out),
-    color var(--duration-fast) var(--ease-out);
 }
 
 .tab-btn:hover,

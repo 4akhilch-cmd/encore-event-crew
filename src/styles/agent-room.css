@@ -260,11 +260,6 @@
 
 .agent-status {
   margin: 0;
-  padding-top: var(--space-2);
-  border-top: 1px dashed var(--rule-line);
-  font-family: var(--font-mono);
-  font-size: var(--text-xs);
-  font-weight: 500;
   color: var(--text-secondary);
 }
 
@@ -300,22 +295,14 @@
   min-width: 0;
   flex: 1;
   padding: var(--space-3) var(--space-4);
-  background: var(--paper-card);
-  border: 2px solid var(--card-border-color);
-  box-shadow: var(--shadow-card-sm);
 }
 
-/* Washi tape on each speech bubble */
+/* Washi tape on each speech bubble (base tape styles in sketchbook.css) */
 .bubble-card::before {
-  content: '';
-  position: absolute;
   top: -0.45rem;
   right: 1rem;
   width: 2.75rem;
   height: 0.85rem;
-  background: var(--tape);
-  transform: rotate(3deg);
-  pointer-events: none;
 }
 
 .bubble-mastermind .bubble-card {

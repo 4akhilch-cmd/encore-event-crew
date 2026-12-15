@@ -28,9 +28,6 @@
   align-items: center;
   gap: var(--space-3);
   padding: var(--space-3) var(--space-4);
-  background: var(--paper);
-  border: 2px solid var(--card-border-color);
-  box-shadow: var(--shadow-card-sm);
   transition: background-color var(--duration-fast) var(--ease-out);
 }
 

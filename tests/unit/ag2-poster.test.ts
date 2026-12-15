@@ -67,12 +67,31 @@ describe('ui/ag2/poster-layout', () => {
     expect(result.fontSize).toBeLessThanOrEqual(72);
     expect(result.lines.length).toBeLessThanOrEqual(2);
     expect(result.lines[result.lines.length - 1]?.endsWith('…')).toBe(false);
+
+    const minFallback = fitTextBlock({
+      text: 'Super long title that cannot possibly fit even at minimum font size',
+      maxWidth: 60,
+      maxLines: 2,
+      maxFontSize: 32,
+      minFontSize: 20,
+      measure: (s, size) => s.length * size,
+    });
+    expect(minFallback.fontSize).toBe(20);
   });
 
   it('derives title, weekday date, 3 highlights, and optional city/startTime defaults', () => {
     expect(derivePosterTitle(SAMPLE_PLAN)).toBe(
       'Wedding: Evening outdoor reception with acoustic band',
     );
+    expect(
+      derivePosterTitle({
+        ...SAMPLE_PLAN,
+        input: {
+          ...SAMPLE_PLAN.input,
+          notes: 'Very long reception description that exceeds forty four characters easily',
+        },
+      }).endsWith('…'),
+    ).toBe(true);
     expect(derivePosterTitle({ ...SAMPLE_PLAN, input: { ...SAMPLE_PLAN.input, notes: '' } })).toBe(
       'Wedding Plan',
     );

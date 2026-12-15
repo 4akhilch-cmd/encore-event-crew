@@ -94,6 +94,27 @@ body {
   color: var(--muted);
 }
 
+/* ── Shared mono eyebrow & dashed mono footer typography ──────────────────── */
+.section-eyebrow,
+.phase-title,
+.poster-eyebrow {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.hero-trust,
+.agent-status {
+  padding-top: var(--space-2);
+  border-top: 1px dashed var(--rule-line);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  font-weight: 500;
+}
+
 /* ── Shared loading, empty & error states ─────────────────────────────────── */
 .state-loading,
 .state-empty,

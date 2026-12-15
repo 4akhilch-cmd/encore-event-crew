@@ -112,13 +112,26 @@ describe('ui/ag2/voices', () => {
     expect(states).toEqual(['w:true', 'w:false', 'd:true', 'd:false']);
   });
 
-  it('is a graceful no-op when speechSynthesis is missing', () => {
-    const crew = createCrewVoices({ synth: null, storage: null });
+  it('is a graceful no-op when speechSynthesis is missing or storage throws', () => {
+    const brokenStorage = {
+      getItem: () => {
+        throw new Error('blocked');
+      },
+      setItem: () => {
+        throw new Error('blocked');
+      },
+    };
+    const crew = createCrewVoices({ synth: null, storage: brokenStorage });
     expect(crew.isSupported()).toBe(false);
+    expect(crew.isEnabled()).toBe(false);
     crew.setEnabled(true);
     expect(() => {
       crew.enqueue('mastermind', 'Test');
       crew.stop();
     }).not.toThrow();
+
+    // Default resolution in node environment without speechSynthesis
+    const defaultCrew = createCrewVoices();
+    expect(defaultCrew.isSupported()).toBe(false);
   });
 });
