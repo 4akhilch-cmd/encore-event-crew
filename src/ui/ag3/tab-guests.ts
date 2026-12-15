@@ -5,13 +5,17 @@
  * and "Invite all on WhatsApp" action (reusing F12 invite template).
  */
 import {
+  exportSeatingCsv,
   parseBulkGuestLines,
   summarizeGuests,
+  summarizeWeddingFunctions,
+  WEDDING_FUNCTIONS,
   type DietPreference,
   type GuestRecord,
   type GuestSide,
   type GuestSummary,
   type RsvpStatus,
+  type WeddingFunction,
 } from '../../core/ag3/guests';
 import { buildGuestInviteMessage } from '../../core/ag3/whatsapp';
 import type { FinalPlan } from '../../core/types';
@@ -187,11 +191,14 @@ function buildAddGuestForm(onAdd: (guest: Omit<GuestRecord, 'id'>) => void): HTM
 
 function buildBulkPasteBox(onBulkAdd: (raw: string) => void): HTMLElement {
   const details = el('details', { className: 'ag3-card ag3-details' });
-  details.append(el('summary', { text: 'Bulk paste guest names (one per line)' }));
+  details.append(el('summary', { text: 'Bulk paste names, CSV, or WhatsApp lines' }));
   const area = el('textarea', {
     className: 'ag3-textarea',
     id: 'ag3-g-bulk',
-    attrs: { rows: '4', placeholder: 'Aarav Sharma\nMeera Nair\nRohan Verma' },
+    attrs: {
+      rows: '4',
+      placeholder: 'Aarav Sharma - 9876543210\nMeera Nair,9811122233,bride,yes,jain,1',
+    },
   });
   const btn = el('button', {
     className: 'btn btn-secondary btn-compact',
@@ -203,12 +210,82 @@ function buildBulkPasteBox(onBulkAdd: (raw: string) => void): HTMLElement {
     onBulkAdd(area.value);
     area.value = '';
   });
-  details.append(...labeledField('Paste one name per line', 'ag3-g-bulk', area), btn);
+  details.append(
+    ...labeledField('One per line (Name, Name - Phone, or CSV)', 'ag3-g-bulk', area),
+    btn,
+  );
   return details;
+}
+
+function buildWeddingFnChips(guests: readonly GuestRecord[]): HTMLElement {
+  const card = el('div', { className: 'ag3-card' });
+  card.append(
+    el('h4', { className: 'ag3-subhead', text: 'Wedding function plate counts (+5% buffer)' }),
+  );
+  const grid = el('dl', {
+    className: 'ag3-chip-grid',
+    attrs: { 'aria-label': 'Wedding function counts' },
+  });
+  for (const row of summarizeWeddingFunctions(guests)) {
+    const chip = el('div', { className: 'ag3-chip' });
+    chip.append(
+      el('dt', { className: 'ag3-chip-label', text: row.fn.toUpperCase() }),
+      el('dd', {
+        className: 'ag3-chip-val mono',
+        text: `${String(row.plateCount)} plates (${String(row.expectedHeads)} exp)`,
+      }),
+    );
+    grid.append(chip);
+  }
+  card.append(grid);
+  return card;
+}
+
+function buildFnToggles(
+  g: GuestRecord,
+  onUpdate: (id: string, patch: Partial<GuestRecord>) => void,
+): HTMLElement {
+  const wrap = el('div', { className: 'ag3-pill-bar' });
+  const active = new Set<WeddingFunction>(g.functions ?? ['wedding', 'reception']);
+  for (const fn of WEDDING_FUNCTIONS) {
+    const on = active.has(fn);
+    const btn = el('button', {
+      className: on ? 'btn btn-primary btn-compact' : 'btn btn-secondary btn-compact',
+      text: fn.slice(0, 3).toUpperCase(),
+      attrs: {
+        type: 'button',
+        'aria-pressed': String(on),
+        'aria-label': `${fn} for ${g.name}`,
+      },
+    });
+    btn.addEventListener('click', () => {
+      if (active.has(fn)) active.delete(fn);
+      else active.add(fn);
+      onUpdate(g.id, { functions: [...active] });
+    });
+    wrap.append(btn);
+  }
+  return wrap;
+}
+
+function downloadSeatingCsv(guests: readonly GuestRecord[], plan: FinalPlan): void {
+  const csv = exportSeatingCsv(guests, plan.input.eventType === 'wedding');
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = el('a', {
+    attrs: { href: url, download: `encore-guests-${plan.input.eventDate}.csv` },
+  });
+  document.body.append(a);
+  a.click();
+  a.remove();
+  globalThis.setTimeout(() => {
+    URL.revokeObjectURL(url);
+  }, 1500);
 }
 
 function buildGuestRow(
   g: GuestRecord,
+  isWedding: boolean,
   onUpdate: (id: string, patch: Partial<GuestRecord>) => void,
   onDelete: (id: string) => void,
 ): HTMLElement {
@@ -241,6 +318,7 @@ function buildGuestRow(
     dietSel,
     delBtn,
   );
+  if (isWedding) row.append(buildFnToggles(g, onUpdate));
   return row;
 }
 
@@ -253,8 +331,10 @@ function renderGuestListSection(options: {
   readonly onUpdate: (id: string, patch: Partial<GuestRecord>) => void;
   readonly onDelete: (id: string) => void;
 }): void {
+  const isWedding = options.plan.input.eventType === 'wedding';
   clear(options.host);
   options.host.append(buildStatsStrip(summarizeGuests(options.guests, options.plan)));
+  if (isWedding) options.host.append(buildWeddingFnChips(options.guests));
   if (options.lastDeleted) {
     const undoBar = el('div', { className: 'ag3-btn-row ag3-undo-bar' });
     const undoBtn = el('button', {
@@ -276,7 +356,7 @@ function renderGuestListSection(options: {
     );
   } else {
     for (const g of options.guests) {
-      list.append(buildGuestRow(g, options.onUpdate, options.onDelete));
+      list.append(buildGuestRow(g, isWedding, options.onUpdate, options.onDelete));
     }
   }
   options.host.append(list);
@@ -305,6 +385,10 @@ class GuestStore {
 
   addBulk = (raw: string): void => {
     this.commit([...parseBulkGuestLines(raw, this.nextId), ...this.guests]);
+  };
+
+  exportCsv = (): void => {
+    downloadSeatingCsv(this.guests, this.plan);
   };
 
   render = (): void => {
@@ -347,14 +431,21 @@ export function buildGuestsPanel(plan: FinalPlan): HTMLElement {
   const wrap = el('div', { className: 'ag3-panel ag3-guests-panel' });
   const liveHost = el('div', { className: 'ag3-guests-live', attrs: { 'aria-live': 'polite' } });
   const inviteBar = el('div', { className: 'ag3-btn-row' });
+  const store = new GuestStore(plan, liveHost);
+  const csvBtn = el('button', {
+    className: 'btn btn-secondary btn-compact',
+    text: 'Export seating CSV',
+    attrs: { type: 'button' },
+  });
+  csvBtn.addEventListener('click', store.exportCsv);
   inviteBar.append(
     buildExternalLink(
       'Invite all on WhatsApp',
       buildWhatsAppUrl(buildGuestInviteMessage(plan, 'en')),
       'btn btn-primary btn-compact',
     ),
+    csvBtn,
   );
-  const store = new GuestStore(plan, liveHost);
   wrap.append(
     inviteBar,
     buildAddGuestForm(store.addOne),

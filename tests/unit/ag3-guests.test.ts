@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import {
   deriveCateringRate,
+  exportSeatingCsv,
   parseBulkGuestLines,
   summarizeGuests,
+  summarizeWeddingFunctions,
   type GuestRecord,
 } from '../../src/core/ag3/guests';
 import { buildGuestsPanel } from '../../src/ui/ag3/tab-guests';
@@ -61,11 +63,39 @@ describe('core/ag3/guests', () => {
     expect(deriveCateringRate(fallbackPlan).cateringPlanAmount).toBe(150000);
   });
 
-  it('parses bulk paste lines ignoring blanks', () => {
+  it('parses plain names, WhatsApp lines, and CSV rows; computes wedding functions and seating CSV', () => {
     let n = 0;
-    const rows = parseBulkGuestLines('  Aarav \n\nMeera\r\n  Rohan ', () => `id-${String(++n)}`);
-    expect(rows.map((r) => r.name)).toEqual(['Aarav', 'Meera', 'Rohan']);
-    expect(rows[0]?.rsvp).toBe('maybe');
+    const raw = [
+      'Name,Phone,Side,RSVP,Diet,+1s',
+      'Aarav Sharma,9876543210,bride,yes,jain,2',
+      'Meera Nair - 9811122233',
+      'Rohan Verma',
+    ].join('\n');
+    const rows = parseBulkGuestLines(raw, () => `id-${String(++n)}`);
+    expect(rows).toHaveLength(3);
+    expect(rows[0]).toMatchObject({
+      name: 'Aarav Sharma',
+      phone: '9876543210',
+      side: 'bride',
+      rsvp: 'yes',
+      diet: 'jain',
+      plusOnes: 2,
+    });
+    expect(rows[1]).toMatchObject({ name: 'Meera Nair', phone: '9811122233' });
+    expect(rows[2]).toMatchObject({ name: 'Rohan Verma', phone: '' });
+
+    const fnCounts = summarizeWeddingFunctions([
+      { ...rows[0]!, functions: ['haldi', 'wedding'] },
+      { ...rows[1]!, rsvp: 'maybe', functions: ['wedding', 'reception'] },
+    ]);
+    expect(fnCounts.find((f) => f.fn === 'haldi')?.expectedHeads).toBe(3);
+    expect(fnCounts.find((f) => f.fn === 'wedding')?.expectedHeads).toBe(4);
+    expect(fnCounts.find((f) => f.fn === 'sangeet')?.plateCount).toBe(0);
+
+    const csv = exportSeatingCsv([{ ...rows[0]!, name: '=SUM(A1)', functions: ['haldi'] }], true);
+    expect(csv).toContain('Functions');
+    expect(csv).toContain("'=SUM(A1)");
+    expect(exportSeatingCsv(rows, false)).not.toContain('Functions');
   });
 });
 
