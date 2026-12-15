@@ -7,6 +7,7 @@ import { BUDGET_RISK_TAB } from '../ag1/tab-budget-risk';
 import { DATE_CHECK_TAB } from '../ag1/tab-date-check';
 import { EDIT_BUDGET_TAB } from '../ag1/tab-edit-budget';
 import { JUDGE_TAB } from '../ag1/tab-judge';
+import { MY_PLANS_TAB } from '../ag1/tab-my-plans';
 import { PERMISSIONS_TAB } from '../ag1/tab-permissions';
 import { SOLO_TAB } from '../ag1/tab-solo';
 import type { AppView, ToolTab } from './types';
@@ -19,6 +20,7 @@ export const AG1_TOOLS: readonly ToolTab[] = [
   EDIT_BUDGET_TAB,
   DATE_CHECK_TAB,
   PERMISSIONS_TAB,
+  MY_PLANS_TAB,
 ];
 
 /** Full-page views added by AG1. */

@@ -120,6 +120,60 @@ function trapFocusKeydown(ev: KeyboardEvent, popover: HTMLElement): void {
   }
 }
 
+interface TourNav {
+  readonly idx: number;
+  readonly total: number;
+  readonly onMove: (nextIdx: number) => void;
+  readonly onClose: () => void;
+}
+
+function buildStepContent(
+  popover: HTMLElement,
+  live: HTMLElement,
+  step: TourStep,
+  nav: TourNav,
+): void {
+  activateStepTarget(step);
+  clear(popover);
+  const head = el('div', { className: 'ag1-tour-head' });
+  head.append(
+    el('span', { className: 'ag1-tour-arrow', text: '↗', attrs: { 'aria-hidden': 'true' } }),
+    el('strong', { text: step.title }),
+    el('span', {
+      className: 'ag1-tour-counter mono',
+      text: `${String(nav.idx + 1)} / ${String(nav.total)}`,
+    }),
+  );
+  const backBtn = el('button', {
+    className: 'btn btn-secondary',
+    text: 'Back',
+    attrs: { type: 'button', ...(nav.idx === 0 ? { disabled: '' } : {}) },
+  });
+  const nextBtn = el('button', {
+    className: 'btn btn-primary',
+    text: nav.idx === nav.total - 1 ? 'Done' : 'Next',
+    attrs: { type: 'button' },
+  });
+  const skipBtn = el('button', {
+    className: 'btn btn-secondary',
+    text: 'Skip',
+    attrs: { type: 'button' },
+  });
+  backBtn.addEventListener('click', () => {
+    if (nav.idx > 0) nav.onMove(nav.idx - 1);
+  });
+  nextBtn.addEventListener('click', () => {
+    if (nav.idx < nav.total - 1) nav.onMove(nav.idx + 1);
+    else nav.onClose();
+  });
+  skipBtn.addEventListener('click', nav.onClose);
+  const actions = el('div', { className: 'ag1-tour-actions' });
+  actions.append(backBtn, nextBtn, skipBtn);
+  live.textContent = `Step ${String(nav.idx + 1)} of ${String(nav.total)}: ${step.title}. ${step.body}`;
+  popover.append(head, el('p', { className: 'ag1-tour-body', text: step.body }), actions, live);
+  nextBtn.focus();
+}
+
 /**
  * Launches the interactive guided tour overlay.
  * @param trigger Optional trigger element to restore focus to on close.
@@ -130,10 +184,7 @@ export function startTour(trigger?: HTMLElement | null): () => void {
   const returnFocusTo =
     trigger ?? (document.activeElement instanceof HTMLElement ? document.activeElement : null);
   let idx = 0;
-
-  const existing = document.querySelector('#ag1-tour-popover');
-  existing?.remove();
-
+  document.querySelector('#ag1-tour-popover')?.remove();
   const popover = el('aside', {
     className: 'ag1-tour-popover',
     id: 'ag1-tour-popover',
@@ -148,83 +199,29 @@ export function startTour(trigger?: HTMLElement | null): () => void {
     popover.remove();
     returnFocusTo?.focus();
   };
-
-  const renderStep = (): void => {
+  const move = (nextIdx: number): void => {
+    idx = nextIdx;
     const step = steps[idx];
-    if (!step) return;
-    activateStepTarget(step);
-    clear(popover);
-    const arrow = el('span', {
-      className: 'ag1-tour-arrow',
-      text: '↗',
-      attrs: { 'aria-hidden': 'true' },
-    });
-    const counter = el('span', {
-      className: 'ag1-tour-counter mono',
-      text: `${String(idx + 1)} / ${String(steps.length)}`,
-    });
-    const head = el('div', { className: 'ag1-tour-head' });
-    head.append(arrow, el('strong', { text: step.title }), counter);
-
-    const backBtn = el('button', {
-      className: 'btn btn-secondary',
-      text: 'Back',
-      attrs: { type: 'button', ...(idx === 0 ? { disabled: '' } : {}) },
-    });
-    const nextBtn = el('button', {
-      className: 'btn btn-primary',
-      text: idx === steps.length - 1 ? 'Done' : 'Next',
-      attrs: { type: 'button' },
-    });
-    const skipBtn = el('button', {
-      className: 'btn btn-secondary',
-      text: 'Skip',
-      attrs: { type: 'button' },
-    });
-
-    backBtn.addEventListener('click', () => {
-      if (idx > 0) {
-        idx -= 1;
-        renderStep();
-      }
-    });
-    nextBtn.addEventListener('click', () => {
-      if (idx < steps.length - 1) {
-        idx += 1;
-        renderStep();
-      } else {
-        close();
-      }
-    });
-    skipBtn.addEventListener('click', close);
-
-    const actions = el('div', { className: 'ag1-tour-actions' });
-    actions.append(backBtn, nextBtn, skipBtn);
-    live.textContent = `Step ${String(idx + 1)} of ${String(steps.length)}: ${step.title}. ${step.body}`;
-    popover.append(head, el('p', { className: 'ag1-tour-body', text: step.body }), actions, live);
-    nextBtn.focus();
+    if (step)
+      buildStepContent(popover, live, step, {
+        idx,
+        total: steps.length,
+        onMove: move,
+        onClose: close,
+      });
   };
-
   const onKey = (ev: KeyboardEvent): void => {
     if (ev.key === 'Escape') {
       ev.preventDefault();
       close();
-      return;
-    }
-    if (ev.key === 'ArrowRight' && idx < steps.length - 1) {
-      idx += 1;
-      renderStep();
-    } else if (ev.key === 'ArrowLeft' && idx > 0) {
-      idx -= 1;
-      renderStep();
-    } else {
-      trapFocusKeydown(ev, popover);
-    }
+    } else if (ev.key === 'ArrowRight' && idx < steps.length - 1) move(idx + 1);
+    else if (ev.key === 'ArrowLeft' && idx > 0) move(idx - 1);
+    else trapFocusKeydown(ev, popover);
   };
 
   document.addEventListener('keydown', onKey);
   document.body.append(popover);
-  renderStep();
+  move(0);
   return close;
 }
 
