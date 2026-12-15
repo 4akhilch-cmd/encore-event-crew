@@ -6,8 +6,10 @@
  * concise screen-reader announcements.
  */
 import type { AgentEvent, AgentName } from '../core/types';
-import { createPaperTrail, type PaperTrailHandle } from './ag2/paper-trail';
+import { startDemo } from './ag1/demo';
+import { createPaperTrail, stageForEvent, type PaperTrailHandle } from './ag2/paper-trail';
 import { createCrewVoices, type CrewVoicesHandle } from './ag2/voices';
+import { createWaitingBar, type WaitingBarHandle } from './ag2/waiting-bar';
 import { createArgumentView } from './agent-arguments';
 import {
   buildAgentCard,
@@ -83,15 +85,24 @@ function buildTypingIndicator(): HTMLElement {
   return wrap;
 }
 
-function buildRoomShell(
-  paperTrail: PaperTrailHandle,
-  argumentContainer: HTMLElement,
-  voices: CrewVoicesHandle,
-): RoomShell {
-  const section = el('section', {
-    className: 'panel agent-room is-hidden',
-    attrs: { 'aria-labelledby': 'agent-room-heading', 'aria-busy': 'false' },
-  });
+function buildCardsRow(): {
+  readonly cardsRow: HTMLElement;
+  readonly cards: Record<AgentName, AgentCardDom>;
+} {
+  const cardsRow = el('div', { className: 'agent-cards' });
+  const cards: Record<AgentName, AgentCardDom> = {
+    mastermind: buildAgentCard('mastermind'),
+    workhorse: buildAgentCard('workhorse'),
+    'devils-advocate': buildAgentCard('devils-advocate'),
+  };
+  cardsRow.append(cards.mastermind.card, cards.workhorse.card, cards['devils-advocate'].card);
+  return { cardsRow, cards };
+}
+
+function buildRoomHeader(voices: CrewVoicesHandle): {
+  readonly header: HTMLElement;
+  readonly progress: HTMLElement;
+} {
   const header = el('div', { className: 'room-header' });
   const heading = el('h2', {
     className: 'panel-heading',
@@ -102,13 +113,21 @@ function buildRoomShell(
   const progress = el('p', { className: 'progress-line' });
   headerActions.append(progress, buildVoiceToggle(voices));
   header.append(heading, headerActions);
-  const cardsRow = el('div', { className: 'agent-cards' });
-  const cards: Record<AgentName, AgentCardDom> = {
-    mastermind: buildAgentCard('mastermind'),
-    workhorse: buildAgentCard('workhorse'),
-    'devils-advocate': buildAgentCard('devils-advocate'),
-  };
-  cardsRow.append(cards.mastermind.card, cards.workhorse.card, cards['devils-advocate'].card);
+  return { header, progress };
+}
+
+function buildRoomShell(
+  paperTrail: PaperTrailHandle,
+  waitingBar: WaitingBarHandle,
+  argumentContainer: HTMLElement,
+  voices: CrewVoicesHandle,
+): RoomShell {
+  const section = el('section', {
+    className: 'panel agent-room is-hidden',
+    attrs: { 'aria-labelledby': 'agent-room-heading', 'aria-busy': 'false' },
+  });
+  const { header, progress } = buildRoomHeader(voices);
+  const { cardsRow, cards } = buildCardsRow();
   const logScroll = el('div', {
     className: 'agent-log-scroll',
     attrs: { role: 'log', 'aria-label': 'Agent activity log', tabindex: '0' },
@@ -120,7 +139,15 @@ function buildRoomShell(
     attrs: { role: 'status', 'aria-live': 'polite' },
   });
   logScroll.append(logList, typing);
-  section.append(header, paperTrail.element, cardsRow, argumentContainer, logScroll, announcer);
+  section.append(
+    header,
+    waitingBar.element,
+    paperTrail.element,
+    cardsRow,
+    argumentContainer,
+    logScroll,
+    announcer,
+  );
   return { section, progress, cards, logScroll, logList, typing, announcer };
 }
 
@@ -155,8 +182,27 @@ function finishRoom(shell: RoomShell, state: RoomState): void {
   shell.announcer.textContent = 'Event plan ready.';
 }
 
+function pushEventToRoom(
+  shell: RoomShell,
+  state: RoomState,
+  event: AgentEvent,
+  voices: CrewVoicesHandle,
+): void {
+  const shouldFollow = isNearBottom(shell.logScroll);
+  updateWorkstreamProgress(state, event);
+  shell.progress.textContent = formatProgressLine(state.workstreams);
+  updateAgentCards(shell.cards, state, event);
+  const entry = buildLogEntry(event);
+  shell.logList.append(entry);
+  voices.enqueue(event.agent, event.message, (active) => {
+    entry.classList.toggle('is-speaking', active);
+  });
+  if (ANNOUNCED_KINDS.has(event.kind)) shell.announcer.textContent = event.message;
+  if (shouldFollow) shell.logScroll.scrollTop = shell.logScroll.scrollHeight;
+}
+
 /**
- * Creates the live Agent room section with paper trail, agent cards,
+ * Creates the live Agent room section with paper trail, waiting bar, agent cards,
  * argument view, voice synthesis toggle, and speech-bubble log.
  *
  * @returns Handle with `section`, `reset()`, `pushEvent()`, and `finish()`.
@@ -164,8 +210,11 @@ function finishRoom(shell: RoomShell, state: RoomState): void {
 export function createAgentRoom(): AgentRoomHandle {
   const voices = createCrewVoices();
   const paperTrail = createPaperTrail();
+  const waitingBar = createWaitingBar(() => {
+    void startDemo();
+  });
   const argumentView = createArgumentView();
-  const shell = buildRoomShell(paperTrail, argumentView.container, voices);
+  const shell = buildRoomShell(paperTrail, waitingBar, argumentView.container, voices);
   const state: RoomState = {
     workstreams: { schedule: '…', budget: '…', checklist: '…' },
     rejections: 0,
@@ -175,26 +224,19 @@ export function createAgentRoom(): AgentRoomHandle {
     reset() {
       voices.stop();
       paperTrail.reset();
+      waitingBar.start();
       argumentView.reset();
       resetRoom(shell, state);
     },
     pushEvent(event: AgentEvent) {
-      const shouldFollow = isNearBottom(shell.logScroll);
       paperTrail.update(event);
-      updateWorkstreamProgress(state, event);
-      shell.progress.textContent = formatProgressLine(state.workstreams);
-      updateAgentCards(shell.cards, state, event);
+      waitingBar.setStage(stageForEvent(event));
       argumentView.pushEvent(event);
-      const entry = buildLogEntry(event);
-      shell.logList.append(entry);
-      voices.enqueue(event.agent, event.message, (active) => {
-        entry.classList.toggle('is-speaking', active);
-      });
-      if (ANNOUNCED_KINDS.has(event.kind)) shell.announcer.textContent = event.message;
-      if (shouldFollow) shell.logScroll.scrollTop = shell.logScroll.scrollHeight;
+      pushEventToRoom(shell, state, event, voices);
     },
     finish() {
       paperTrail.finish();
+      waitingBar.finish();
       finishRoom(shell, state);
     },
   };

@@ -4,6 +4,7 @@
  * trust strip, and landing narrative sections.
  */
 import { APP } from '../config';
+import { startDemo } from './ag1/demo';
 import { buildHeroVignette } from './ag2/hero-vignette';
 import { buildLandingStory } from './ag2/landing-story';
 import { el } from './dom';
@@ -61,12 +62,7 @@ function buildHeadline(): HTMLHeadingElement {
 }
 
 function triggerDemoRun(): void {
-  const form = document.querySelector('.planner-form');
-  if (!form) return;
-  const exampleBtn = form.querySelector<HTMLButtonElement>('button[type="button"]');
-  const submitBtn = form.querySelector<HTMLButtonElement>('button[type="submit"]');
-  exampleBtn?.click();
-  submitBtn?.click();
+  void startDemo();
   const room = document.querySelector('.agent-room');
   room?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
@@ -89,7 +85,7 @@ function buildHeroCtas(): HTMLElement {
   });
   const demoBtn = el('button', {
     className: 'btn btn-secondary hero-cta-demo',
-    text: 'Watch the crew argue (30 s demo)',
+    text: 'Watch the crew argue (12 s)',
     attrs: { type: 'button' },
   });
   demoBtn.addEventListener('click', triggerDemoRun);

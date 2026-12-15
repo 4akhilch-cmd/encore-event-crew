@@ -6,8 +6,9 @@
  */
 import { daysBetween, formatDateLong, isIsoDate } from '../core/dates';
 import type { FinalPlan, Source } from '../core/types';
-import { WORKSTREAM_LABELS, WORKSTREAMS } from './constants';
+import { createTourButton } from './ag1/tour';
 import { buildCockpitSection } from './ag2/cockpit';
+import { WORKSTREAM_LABELS, WORKSTREAMS } from './constants';
 import { clear, el } from './dom';
 import { formatEventType, formatRupees } from './format';
 import { buildTabSet } from './results-tabs';
@@ -117,15 +118,18 @@ export function createResultsView(): ResultsViewHandle {
         text: 'Your event plan',
         attrs: { tabindex: '-1' },
       });
-      topRow.append(heading);
-      if (exportBar) topRow.append(exportBar);
+      const headerActions = el('div', { className: 'results-header-actions' });
+      headerActions.append(createTourButton());
+      if (exportBar) headerActions.append(exportBar);
+      topRow.append(heading, headerActions);
       const { groupNav, tablist, panelsWrap } = buildTabSet(plan);
       const tabsWrap = el('div', { className: 'tablist-wrap' });
       tabsWrap.append(groupNav, tablist);
       const cockpit = buildCockpitSection(plan);
       section.append(topRow, buildSummaryStrip(plan), cockpit, tabsWrap, panelsWrap);
       section.classList.remove('is-hidden');
-      heading.focus();
+      cockpit.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      heading.focus({ preventScroll: true });
     },
   };
 }
