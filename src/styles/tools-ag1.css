@@ -386,3 +386,100 @@
   padding-inline-start: var(--space-4);
   font-size: 0.85rem;
 }
+
+/* ── F4: Solo vs Trio knockout ───────────────────────────────────────────── */
+.ag1-solo-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.ag1-solo-intro {
+  padding: var(--space-4);
+  border: 2px solid var(--border-strong);
+  background: var(--paper-sunken);
+}
+
+.ag1-winner-banner {
+  padding: var(--space-3) var(--space-4);
+  border: 3px solid var(--pen);
+  background: var(--pen-tint);
+  color: var(--pen-text);
+  font-family: var(--font-mono);
+  font-size: 0.92rem;
+  text-transform: uppercase;
+  box-shadow: 4px 4px 0 var(--pen);
+  margin-block-end: var(--space-4);
+}
+
+.ag1-solo-split {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: var(--space-4);
+  margin-block-end: var(--space-4);
+}
+
+.ag1-solo-col {
+  padding: var(--space-4);
+  border: 2px solid var(--border-strong);
+  background: var(--paper);
+  box-shadow: var(--shadow-card-sm);
+}
+
+.ag1-solo-winner-col {
+  border-color: var(--blue-ink);
+}
+
+.ag1-solo-col-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-2);
+  margin-block-end: var(--space-2);
+}
+
+.ag1-solo-col-title {
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+.ag1-solo-col-stat {
+  margin: 0 0 var(--space-2);
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.ag1-solo-issues {
+  margin: 0;
+  padding-inline-start: var(--space-4);
+  font-size: 0.84rem;
+}
+
+.ag1-sketch-spinner {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  font-family: var(--font-hand);
+}
+
+@keyframes ag1-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.ag1-spinner-ring {
+  inline-size: 20px;
+  block-size: 20px;
+  border: 3px solid var(--border-strong);
+  border-top-color: var(--pen);
+  border-radius: 50%;
+  animation: ag1-spin 0.8s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ag1-spinner-ring {
+    animation: none;
+  }
+}
