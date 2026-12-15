@@ -1,0 +1,235 @@
+/* ── U2: 3-step notebook story, washi-tape occasions marquee, crew checks grid ── */
+.landing-story {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  margin-bottom: var(--space-6);
+}
+
+.section-eyebrow {
+  margin: 0 0 var(--space-3);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* ── 3 Notebook panels ────────────────────────────────────────────────────── */
+.story-panels {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto minmax(0, 1fr);
+  gap: var(--space-3);
+  align-items: stretch;
+}
+
+.story-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  background: var(--paper-card);
+  border: 2px solid var(--card-border-color);
+  box-shadow: var(--shadow-card-sm);
+}
+
+.story-card::before {
+  content: '';
+  position: absolute;
+  top: -0.55rem;
+  left: 1rem;
+  width: 3.5rem;
+  height: 1rem;
+  background: var(--tape);
+  transform: rotate(-3deg);
+  pointer-events: none;
+}
+
+.story-card:nth-child(3)::before {
+  background: var(--tape-pink);
+  transform: rotate(2deg);
+}
+
+.story-card:nth-child(5)::before {
+  background: var(--tape-blue);
+  transform: rotate(-2deg);
+}
+
+.story-illus {
+  width: 80px;
+  height: 64px;
+  display: block;
+}
+
+.story-card-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-base);
+  font-weight: 800;
+  color: var(--ink);
+  line-height: 1.2;
+}
+
+.story-card-body {
+  margin: 0;
+  font-size: var(--text-sm);
+  line-height: 1.45;
+  color: var(--text-secondary);
+}
+
+.story-arrow-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.story-arrow {
+  width: 38px;
+  height: 22px;
+  display: block;
+}
+
+/* ── Washi-tape occasions marquee ─────────────────────────────────────────── */
+.washi-marquee {
+  position: relative;
+  display: flex;
+  overflow: hidden;
+  padding: var(--space-3) 0;
+  background: var(--tape);
+  border-top: 2px dashed var(--card-border-color);
+  border-bottom: 2px dashed var(--card-border-color);
+}
+
+.washi-track {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: var(--space-5);
+  padding-inline: var(--space-3);
+}
+
+.washi-item {
+  font-family: var(--font-hand);
+  font-size: var(--text-md);
+  font-weight: 700;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.washi-item::after {
+  content: '·';
+  margin-inline-start: var(--space-5);
+  color: var(--pen-text);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .washi-track {
+    animation: washi-scroll 28s linear infinite;
+  }
+
+  .washi-marquee:hover .washi-track,
+  .washi-marquee:focus .washi-track,
+  .washi-marquee:focus-within .washi-track {
+    animation-play-state: paused;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .washi-marquee {
+    overflow: visible;
+    padding: var(--space-3) var(--space-4);
+  }
+
+  .washi-track {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--space-2) var(--space-4);
+  }
+
+  .washi-track-clone {
+    display: none;
+  }
+}
+
+@keyframes washi-scroll {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-100%);
+  }
+}
+
+/* ── What the crew checks (6-card grid) ───────────────────────────────────── */
+.checks-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+
+.check-card {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  background: var(--paper-card);
+  border: 2px solid var(--card-border-color);
+  box-shadow: var(--shadow-card-sm);
+}
+
+.check-icon {
+  flex: none;
+  width: 36px;
+  height: 36px;
+}
+
+.check-copy {
+  min-width: 0;
+}
+
+.check-title {
+  margin: 0 0 4px;
+  font-family: var(--font-display);
+  font-size: var(--text-sm);
+  font-weight: 800;
+  color: var(--ink);
+  line-height: 1.25;
+}
+
+.check-body {
+  margin: 0;
+  font-size: 0.84rem;
+  line-height: 1.45;
+  color: var(--text-secondary);
+}
+
+@media (max-width: 900px) {
+  .story-panels {
+    grid-template-columns: 1fr;
+  }
+
+  .story-arrow-wrap {
+    display: none;
+  }
+
+  .checks-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 560px) {
+  .checks-grid {
+    grid-template-columns: 1fr;
+  }
+}

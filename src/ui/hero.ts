@@ -5,6 +5,7 @@
  */
 import { APP } from '../config';
 import { buildHeroVignette } from './ag2/hero-vignette';
+import { buildLandingStory } from './ag2/landing-story';
 import { el } from './dom';
 import { createThemeToggle } from './theme';
 
@@ -116,5 +117,7 @@ export function buildHero(): HTMLElement {
   copy.append(buildHeadline(), sub, note, buildHeroCtas(), trust);
   grid.append(copy, buildHeroVignette());
   header.append(buildBrandBar(), grid);
-  return header;
+  const top = el('div', { className: 'landing-top' });
+  top.append(header, buildLandingStory());
+  return top;
 }
