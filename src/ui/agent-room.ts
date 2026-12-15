@@ -111,7 +111,7 @@ function buildRoomShell(
   cardsRow.append(cards.mastermind.card, cards.workhorse.card, cards['devils-advocate'].card);
   const logScroll = el('div', {
     className: 'agent-log-scroll',
-    attrs: { role: 'log', 'aria-label': 'Agent activity log' },
+    attrs: { role: 'log', 'aria-label': 'Agent activity log', tabindex: '0' },
   });
   const logList = el('ol', { className: 'agent-log' });
   const typing = buildTypingIndicator();

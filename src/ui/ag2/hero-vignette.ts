@@ -33,7 +33,7 @@ function buildAgentStrip(): HTMLElement {
 }
 
 function buildMiniPlanCard(): HTMLElement {
-  const card = el('div', { className: 'vignette-card' });
+  const card = el('div', { className: 'vignette-card', attrs: { 'aria-hidden': 'true' } });
   const header = el('div', { className: 'vignette-card-head' });
   header.append(
     el('span', { className: 'vignette-card-title', text: 'Wedding · 150 guests · ₹6,00,000' }),

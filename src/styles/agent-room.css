@@ -75,7 +75,7 @@
 .paper-trail-step:not(:last-child)::after {
   content: '→';
   margin-inline-start: 4px;
-  color: var(--rule-line);
+  color: var(--muted);
 }
 
 .paper-trail-dot {
@@ -452,22 +452,18 @@
 
 @keyframes bubble-in {
   from {
-    opacity: 0;
     transform: translateY(6px);
   }
   to {
-    opacity: 1;
     transform: translateY(0);
   }
 }
 
 @keyframes stamp-thump {
   from {
-    opacity: 0;
-    transform: scale(1.38) rotate(-7deg);
+    transform: scale(1.22) rotate(-6deg);
   }
   to {
-    opacity: 1;
     transform: scale(1) rotate(-2deg);
   }
 }

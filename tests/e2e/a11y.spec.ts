@@ -87,8 +87,8 @@ test('full journey: argument view, focus handoff, insights, checklist persistenc
   await expect(page.locator('.arg-panel')).toContainText('RESOLVED');
 
   // Keyboard tab navigation to Budget + insight strip + exact total.
-  const scheduleTab = page.getByRole('tab', { name: 'Schedule' });
-  const budgetTab = page.getByRole('tab', { name: 'Budget' });
+  const scheduleTab = page.getByRole('tab', { name: 'Schedule', exact: true });
+  const budgetTab = page.getByRole('tab', { name: 'Budget', exact: true });
   await scheduleTab.focus();
   await page.keyboard.press('ArrowRight');
   await expect(budgetTab).toHaveAttribute('aria-selected', 'true');

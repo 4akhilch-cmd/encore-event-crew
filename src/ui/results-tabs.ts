@@ -82,6 +82,15 @@ function buildTabPair(
   return { btn, panel };
 }
 
+function safeBuildTab(tab: { build(plan: FinalPlan): HTMLElement }, plan: FinalPlan): HTMLElement {
+  try {
+    return tab.build(plan);
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : 'Unable to render this tool tab.';
+    return el('p', { className: 'state-error', text: `Tool unavailable: ${msg}` });
+  }
+}
+
 /**
  * Builds the Schedule / Budget / Checklist / Review-trail tabs plus every registered tool tab.
  *
@@ -114,7 +123,7 @@ export function buildTabSet(plan: FinalPlan): {
     }
   };
   TABS.forEach((tab, index) => {
-    const { btn, panel } = buildTabPair(tab, index, tab.build(plan), activate, TABS.length);
+    const { btn, panel } = buildTabPair(tab, index, safeBuildTab(tab, plan), activate, TABS.length);
     tabButtons.push(btn);
     panelNodes.push(panel);
     tablist.append(btn);
