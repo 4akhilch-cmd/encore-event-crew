@@ -199,17 +199,26 @@ function buildStorySummary(
 }
 
 /**
- * Computes the complete Judge View report for a finished `FinalPlan`.
+ * Runs all deterministic core rule checks across input, schedule, budget, and checklist.
  * @param plan Completed event plan.
- * @returns Health scores, objection ledger, and per-workstream audits.
+ * @returns Combined list of triggered core rule issues.
  */
-export function evaluatePlanHealth(plan: FinalPlan): PlanHealthReport {
-  const finalIssues: readonly Issue[] = [
+export function collectPlanRuleIssues(plan: FinalPlan): readonly Issue[] {
+  return [
     ...checkInput(plan.input),
     ...checkArtifact(plan.input, { workstream: 'schedule', items: plan.schedule }),
     ...checkArtifact(plan.input, { workstream: 'budget', lines: plan.budget }),
     ...checkArtifact(plan.input, { workstream: 'checklist', items: plan.checklist }),
   ];
+}
+
+/**
+ * Computes the complete Judge View report for a finished `FinalPlan`.
+ * @param plan Completed event plan.
+ * @returns Health scores, objection ledger, and per-workstream audits.
+ */
+export function evaluatePlanHealth(plan: FinalPlan): PlanHealthReport {
+  const finalIssues = collectPlanRuleIssues(plan);
   const openErrors = finalIssues.filter((i) => i.severity === 'error').length;
   const openWarnings = finalIssues.filter((i) => i.severity === 'warning').length;
   const repairs = Math.max(

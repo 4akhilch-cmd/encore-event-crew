@@ -91,21 +91,7 @@ function makeCardBtn(
   return btn;
 }
 
-function buildSavedCard(rec: SavedPlanRecord, cbs: CardCallbacks): HTMLElement {
-  const card = el('article', { className: 'ag1-audit-card ag1-saved-card' });
-  const head = el('div', { className: 'ag1-solo-col-head' });
-  head.append(
-    el('strong', { className: 'mono', text: rec.id }),
-    el('span', {
-      className: 'ag1-origin-badge ag1-badge-code',
-      text: `Health ${String(rec.healthScore)}`,
-    }),
-  );
-  const meta = `${formatEventType(rec.plan.input.eventType)} · ${rec.plan.input.eventDate} · ${String(rec.plan.input.guests)} guests · ${formatRupees(rec.plan.input.budget)}`;
-  const lastOpened = new Date(rec.lastOpenedAt).toLocaleTimeString('en-IN', {
-    hour: '2-digit',
-    minute: '2-digit',
-  });
+function buildCardActions(rec: SavedPlanRecord, cbs: CardCallbacks): HTMLElement {
   const actions = el('div', { className: 'ag1-saved-actions' });
   actions.append(
     makeCardBtn('Open', 'btn-primary', () => {
@@ -133,11 +119,29 @@ function buildSavedCard(rec: SavedPlanRecord, cbs: CardCallbacks): HTMLElement {
       cbs.onDelete(rec);
     }),
   );
+  return actions;
+}
+
+function buildSavedCard(rec: SavedPlanRecord, cbs: CardCallbacks): HTMLElement {
+  const card = el('article', { className: 'ag1-audit-card ag1-saved-card' });
+  const head = el('div', { className: 'ag1-solo-col-head' });
+  head.append(
+    el('strong', { className: 'mono', text: rec.id }),
+    el('span', {
+      className: 'ag1-origin-badge ag1-badge-code',
+      text: `Health ${String(rec.healthScore)}`,
+    }),
+  );
+  const meta = `${formatEventType(rec.plan.input.eventType)} · ${rec.plan.input.eventDate} · ${String(rec.plan.input.guests)} guests · ${formatRupees(rec.plan.input.budget)}`;
+  const lastOpened = new Date(rec.lastOpenedAt).toLocaleTimeString('en-IN', {
+    hour: '2-digit',
+    minute: '2-digit',
+  });
   card.append(
     head,
     el('p', { className: 'ag1-saved-name', text: rec.name }),
     el('p', { className: 'ag1-audit-meta mono', text: `${meta} · opened ${lastOpened}` }),
-    actions,
+    buildCardActions(rec, cbs),
   );
   return card;
 }
@@ -145,6 +149,30 @@ function buildSavedCard(rec: SavedPlanRecord, cbs: CardCallbacks): HTMLElement {
 interface PlansState {
   readonly selectedIds: string[];
   lastDeleted: SavedPlanRecord | null;
+}
+
+function buildUndoBar(panel: HTMLElement, state: PlansState): HTMLElement {
+  const undoBar = el('div', { className: 'ag1-edit-toolbar', attrs: { role: 'status' } });
+  undoBar.append(
+    el('span', { text: `Deleted ${state.lastDeleted?.id ?? ''}` }),
+    makeCardBtn('Undo delete', 'btn-secondary', () => {
+      if (state.lastDeleted) restoreSavedPlan(state.lastDeleted);
+      state.lastDeleted = null;
+      renderPlansView(panel, state);
+    }),
+  );
+  return undoBar;
+}
+
+function renderCompareIfTwo(
+  panel: HTMLElement,
+  records: readonly SavedPlanRecord[],
+  selectedIds: readonly string[],
+): void {
+  if (selectedIds.length !== 2) return;
+  const a = records.find((r) => r.id === selectedIds[0]);
+  const b = records.find((r) => r.id === selectedIds[1]);
+  if (a && b) panel.append(buildCompareView(a, b));
 }
 
 function renderPlansView(panel: HTMLElement, state: PlansState): void {
@@ -156,18 +184,7 @@ function renderPlansView(panel: HTMLElement, state: PlansState): void {
       text: `Saved Plans (${String(records.length)} / 20)`,
     }),
   );
-  if (state.lastDeleted) {
-    const undoBar = el('div', { className: 'ag1-edit-toolbar', attrs: { role: 'status' } });
-    undoBar.append(
-      el('span', { text: `Deleted ${state.lastDeleted.id}` }),
-      makeCardBtn('Undo delete', 'btn-secondary', () => {
-        if (state.lastDeleted) restoreSavedPlan(state.lastDeleted);
-        state.lastDeleted = null;
-        renderPlansView(panel, state);
-      }),
-    );
-    panel.append(undoBar);
-  }
+  if (state.lastDeleted) panel.append(buildUndoBar(panel, state));
   const grid = el('div', { className: 'ag1-audit-grid' });
   for (const rec of records) {
     grid.append(
@@ -182,7 +199,9 @@ function renderPlansView(panel: HTMLElement, state: PlansState): void {
           }
           renderPlansView(panel, state);
         },
-        onRefresh: () => renderPlansView(panel, state),
+        onRefresh: () => {
+          renderPlansView(panel, state);
+        },
         onDelete: (target) => {
           state.lastDeleted = deleteSavedPlan(target.id);
           renderPlansView(panel, state);
@@ -191,11 +210,7 @@ function renderPlansView(panel: HTMLElement, state: PlansState): void {
     );
   }
   panel.append(grid);
-  if (state.selectedIds.length === 2) {
-    const a = records.find((r) => r.id === state.selectedIds[0]);
-    const b = records.find((r) => r.id === state.selectedIds[1]);
-    if (a && b) panel.append(buildCompareView(a, b));
-  }
+  renderCompareIfTwo(panel, records, state.selectedIds);
 }
 
 /**

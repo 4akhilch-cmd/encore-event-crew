@@ -3,9 +3,8 @@
  * Pure side-by-side plan comparison and deterministic short plan ID generator
  * (`EN-XXXX-XXXX`, unambiguous 32-char alphabet without `0/O/1/I`).
  */
-import { checkArtifact, checkInput } from '../checks';
 import type { EventInput, FinalPlan } from '../types';
-import { evaluatePlanHealth } from './health';
+import { collectPlanRuleIssues, evaluatePlanHealth } from './health';
 
 const ID_ALPHABET = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
 
@@ -74,12 +73,7 @@ export function generatePlanId(input: EventInput, timestampMs: number): string {
 }
 
 function countRuleErrors(plan: FinalPlan): number {
-  return [
-    ...checkInput(plan.input),
-    ...checkArtifact(plan.input, { workstream: 'schedule', items: plan.schedule }),
-    ...checkArtifact(plan.input, { workstream: 'budget', lines: plan.budget }),
-    ...checkArtifact(plan.input, { workstream: 'checklist', items: plan.checklist }),
-  ].filter((i) => i.severity === 'error').length;
+  return collectPlanRuleIssues(plan).filter((i) => i.severity === 'error').length;
 }
 
 /**
