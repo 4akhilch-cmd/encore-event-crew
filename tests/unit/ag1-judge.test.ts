@@ -114,6 +114,46 @@ describe('core/ag1/health', () => {
     expect(report.workstreams[1]?.draftRecorded).toBe(true);
     expect(report.workstreams[0]?.draftRecorded).toBe(false);
   });
+
+  it('handles repair-only, open-warning, and zero-objection plans', () => {
+    const clean = evaluatePlanHealth({
+      ...PLAN_WITH_OBJECTIONS,
+      repaired: [],
+      events: [
+        {
+          agent: 'devils-advocate',
+          kind: 'reject',
+          workstream: 'checklist',
+          round: 1,
+          message: 'Minor warning',
+          issues: [
+            {
+              code: 'AI_REVIEW',
+              severity: 'warning',
+              message: 'Add backup',
+              workstream: 'checklist',
+            },
+          ],
+        },
+        {
+          agent: 'devils-advocate',
+          kind: 'reject',
+          workstream: 'schedule',
+          round: 1,
+          message: 'Repaired directly',
+        },
+        {
+          agent: 'devils-advocate',
+          kind: 'repair',
+          workstream: 'schedule',
+          round: 1,
+          message: 'Fixed',
+        },
+      ],
+    });
+    expect(clean.objections[0]?.resolution).toBe('Open warning');
+    expect(clean.objections[1]?.resolution).toBe('Repaired by rules');
+  });
 });
 
 describe('ui/ag1/tab-judge', () => {

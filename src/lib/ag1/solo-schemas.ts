@@ -29,14 +29,18 @@ export const SoloModelOutputSchema = z.object({
   checklist: WorkhorseChecklistModelOutputSchema.shape.items,
 });
 
+const schedItems = WORKHORSE_SCHEDULE_GEMINI_SCHEMA.properties?.['items'];
+const budgetLines = WORKHORSE_BUDGET_GEMINI_SCHEMA.properties?.['lines'];
+const checkItems = WORKHORSE_CHECKLIST_GEMINI_SCHEMA.properties?.['items'];
+
 /** Gemini responseSchema reusing the existing Workhorse item schemas. */
 export const SOLO_GEMINI_SCHEMA: Schema = {
   type: Type.OBJECT,
   required: ['schedule', 'budget', 'checklist'],
   properties: {
-    schedule: WORKHORSE_SCHEDULE_GEMINI_SCHEMA.properties?.['items'] ?? { type: Type.ARRAY },
-    budget: WORKHORSE_BUDGET_GEMINI_SCHEMA.properties?.['lines'] ?? { type: Type.ARRAY },
-    checklist: WORKHORSE_CHECKLIST_GEMINI_SCHEMA.properties?.['items'] ?? { type: Type.ARRAY },
+    ...(schedItems ? { schedule: schedItems } : {}),
+    ...(budgetLines ? { budget: budgetLines } : {}),
+    ...(checkItems ? { checklist: checkItems } : {}),
   },
 };
 

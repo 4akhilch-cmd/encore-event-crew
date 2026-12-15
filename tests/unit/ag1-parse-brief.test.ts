@@ -374,8 +374,18 @@ describe('core/ag1/what-if', () => {
 
   it('handles fewer guests, adding budget, outdoor switch, and unknown queries', () => {
     expect(evaluateWhatIf(SAMPLE_PLAN, '50 fewer guests').guestsAfter).toBe(250);
+    expect(evaluateWhatIf(SAMPLE_PLAN, '400 guests').guestsAfter).toBe(400);
     expect(evaluateWhatIf(SAMPLE_PLAN, 'add 50k').budgetAfter).toBe(850_000);
+    expect(evaluateWhatIf(SAMPLE_PLAN, 'budget 5 lakh').budgetAfter).toBe(500_000);
     expect(evaluateWhatIf(SAMPLE_PLAN, 'move outdoor').nextInput.venue).toBe('outdoor');
     expect(evaluateWhatIf(SAMPLE_PLAN, 'hello world').understood).toBe(false);
+    // Rain backup idempotency + tight budget alert branch
+    const rainy = evaluateWhatIf(
+      { ...SAMPLE_PLAN, input: { ...SAMPLE_PLAN.input, notes: 'Rain backup: already noted' } },
+      'what if it rains?',
+    );
+    expect(rainy.nextInput.notes).toBe('Rain backup: already noted');
+    const tight = evaluateWhatIf(SAMPLE_PLAN, 'budget 50k');
+    expect(tight.issuesAfter.length).toBeGreaterThan(0);
   });
 });

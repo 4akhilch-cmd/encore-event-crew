@@ -59,6 +59,16 @@ describe('core/ag1/permissions', () => {
     expect(items.some((i) => i.id === 'venue-booking-letter' && i.overdue)).toBe(true);
     expect(items.some((i) => i.id === 'liquor-licence')).toBe(true);
     expect(items.some((i) => i.id === 'fssai-caterer')).toBe(false);
+
+    const eveningUnspecified = evaluatePermissions({
+      eventType: 'meetup',
+      eventDate: '2027-03-10',
+      budget: 50_000,
+      guests: 50,
+      startTime: '19:30',
+      today: '2026-12-16',
+    });
+    expect(eveningUnspecified.some((i) => i.id === 'loudspeaker-10pm')).toBe(true);
   });
 });
 

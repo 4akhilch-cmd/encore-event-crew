@@ -92,10 +92,36 @@ describe('core/ag1/rebalance', () => {
     });
     expect(impossibleMax.ok).toBe(false);
     expect(impossibleMax.error).toContain('Max for Venue');
+
+    expect(
+      rebalanceBudget({ input: INPUT, lines: LINES, locked: new Set(), index: 99, nextAmount: 100 })
+        .ok,
+    ).toBe(false);
+    expect(
+      rebalanceBudget({
+        input: INPUT,
+        lines: LINES,
+        locked: new Set([0]),
+        index: 0,
+        nextAmount: 160_000,
+      }).ok,
+    ).toBe(false);
+    expect(
+      rebalanceBudget({
+        input: INPUT,
+        lines: LINES,
+        locked: new Set([1, 2, 3]),
+        index: 0,
+        nextAmount: 150_000,
+      }).ok,
+    ).toBe(true);
+    expect(largestRemainderSplit(100, [])).toEqual([]);
   });
 
   it('supports bounded 20-state Undo and Redo history', () => {
     let hist = createBudgetHistory(LINES);
+    expect(undoBudgetState(hist)).toBe(hist);
+    expect(redoBudgetState(hist)).toBe(hist);
     const first = LINES[0];
     if (!first) throw new Error('Missing first line');
     for (let i = 1; i <= MAX_HISTORY_STATES + 5; i += 1) {

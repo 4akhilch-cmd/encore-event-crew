@@ -785,3 +785,18 @@
 .ag1-perm-counter {
   font-weight: 700;
 }
+
+/* ── Mobile 360px responsiveness ─────────────────────────────────────────── */
+@media (max-width: 420px) {
+  .ag1-edit-controls {
+    grid-template-columns: 1fr;
+  }
+
+  .ag1-judge-hero {
+    justify-content: center;
+  }
+
+  .ag1-hist-budget-tag {
+    font-size: 0.65rem;
+  }
+}

@@ -86,6 +86,20 @@ describe('core/ag1/naive-plan', () => {
     expect(cmp.winner).toBe('trio');
     expect(cmp.trio.errorCount).toBe(0);
     expect(cmp.solo.errorCount).toBeGreaterThan(0);
+
+    const tie = compareSoloVsTrio(
+      INPUT,
+      { schedule: TRIO_PLAN.schedule, budget: TRIO_PLAN.budget, checklist: TRIO_PLAN.checklist },
+      { schedule: TRIO_PLAN.schedule, budget: TRIO_PLAN.budget, checklist: TRIO_PLAN.checklist },
+    );
+    expect(tie.winner).toBe('tie');
+
+    const soloWins = compareSoloVsTrio(
+      INPUT,
+      { schedule: TRIO_PLAN.schedule, budget: TRIO_PLAN.budget, checklist: TRIO_PLAN.checklist },
+      naive,
+    );
+    expect(soloWins.winner).toBe('solo');
   });
 });
 
