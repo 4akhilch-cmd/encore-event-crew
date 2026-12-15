@@ -107,7 +107,11 @@ export function buildTabSet(plan: FinalPlan): {
       const panel = panelNodes[i];
       if (panel) panel.hidden = !active;
     });
-    if (moveFocus) tabButtons[nextIndex]?.focus();
+    const activeBtn = tabButtons[nextIndex];
+    if (activeBtn) {
+      activeBtn.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'nearest' });
+      if (moveFocus) activeBtn.focus();
+    }
   };
   TABS.forEach((tab, index) => {
     const { btn, panel } = buildTabPair(tab, index, tab.build(plan), activate, TABS.length);

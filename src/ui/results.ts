@@ -1,10 +1,12 @@
 /**
  * @module ui/results
- * Tabbed Results section with a summary strip, keyboard-accessible ARIA
- * tablist, focus handoff on completion, and an export toolbar slot.
+ * Tabbed Results section with a finished-planner summary header (event type
+ * badge, countdown, guests, budget, Plan Health stamp, per-workstream stamps),
+ * notebook index tabs, focus handoff on completion, and sticker export toolbar.
  */
 import { daysBetween, formatDateLong, isIsoDate } from '../core/dates';
 import type { FinalPlan, Source } from '../core/types';
+import { WORKSTREAM_LABELS, WORKSTREAMS } from './constants';
 import { clear, el } from './dom';
 import { formatEventType, formatRupees } from './format';
 import { buildTabSet } from './results-tabs';
@@ -16,12 +18,47 @@ export interface ResultsViewHandle {
   hide(): void;
 }
 
-/** Maps a plan source badge value to its human-readable label. */
 function formatSourceLabel(source: Source | 'mixed'): string {
   return source === 'ai' ? 'Gemini' : source === 'mixed' ? 'Gemini + Rules' : 'Offline rules';
 }
 
-/** Builds the top summary strip listing event facts and the Gemini/Rules badge. */
+function buildWorkstreamStamps(plan: FinalPlan): HTMLElement {
+  const row = el('div', {
+    className: 'summary-stamps',
+    attrs: { 'aria-label': 'Workstream approval status' },
+  });
+  for (const ws of WORKSTREAMS) {
+    const repaired = plan.repaired.includes(ws);
+    const label = repaired
+      ? `${WORKSTREAM_LABELS[ws]} · REPAIRED`
+      : `${WORKSTREAM_LABELS[ws]} · APPROVED`;
+    row.append(
+      el('span', {
+        className: repaired ? 'stamp stamp-repair' : 'stamp stamp-approve',
+        text: label,
+      }),
+    );
+  }
+  return row;
+}
+
+function buildPlanHealthStamp(plan: FinalPlan): HTMLElement {
+  const box = el('div', { className: 'plan-health-stamp' });
+  const repairedCount = plan.repaired.length;
+  box.append(
+    el('span', { className: 'plan-health-eyebrow', text: 'Plan health' }),
+    el('span', {
+      className: 'plan-health-value',
+      text: repairedCount === 0 ? 'VERIFIED' : 'REPAIRED',
+    }),
+    el('span', {
+      className: 'plan-health-sub',
+      text: repairedCount === 0 ? 'All rules passed' : `${String(repairedCount)} auto-repaired`,
+    }),
+  );
+  return box;
+}
+
 function buildSummaryStrip(plan: FinalPlan): HTMLElement {
   const strip = el('div', { className: 'summary-strip' });
   const dateText = isIsoDate(plan.input.eventDate)
@@ -31,24 +68,25 @@ function buildSummaryStrip(plan: FinalPlan): HTMLElement {
     isIsoDate(plan.input.today) && isIsoDate(plan.input.eventDate)
       ? Math.max(0, daysBetween(plan.input.today, plan.input.eventDate))
       : 0;
-  const rounds = 1 + Math.max(plan.rounds.schedule, plan.rounds.budget, plan.rounds.checklist);
-  const facts: readonly string[] = [
-    formatEventType(plan.input.eventType),
-    dateText,
-    days === 0 ? 'Today' : `${String(days)} days to go`,
-    `${String(plan.input.guests)} guests`,
-    formatRupees(plan.input.budget),
-    `Reviewed in ${String(rounds)} ${rounds === 1 ? 'round' : 'rounds'}`,
-  ];
-  const list = el('ul', { className: 'summary-facts', attrs: { 'aria-label': 'Event summary' } });
-  for (const fact of facts) list.append(el('li', { className: 'summary-fact', text: fact }));
-  strip.append(
-    list,
+  const countdown = days === 0 ? 'Today' : `in ${String(days)} ${days === 1 ? 'day' : 'days'}`;
+  const mainCol = el('div', { className: 'summary-main' });
+  const badgeRow = el('div', { className: 'summary-badge-row' });
+  badgeRow.append(
+    el('span', { className: 'event-type-badge', text: formatEventType(plan.input.eventType) }),
     el('span', {
       className: `source-badge source-${plan.source}`,
       text: formatSourceLabel(plan.source),
     }),
   );
+  const facts: readonly string[] = [
+    `${dateText} (${countdown})`,
+    `${String(plan.input.guests)} guests`,
+    formatRupees(plan.input.budget),
+  ];
+  const list = el('ul', { className: 'summary-facts', attrs: { 'aria-label': 'Event summary' } });
+  for (const fact of facts) list.append(el('li', { className: 'summary-fact', text: fact }));
+  mainCol.append(badgeRow, list, buildWorkstreamStamps(plan));
+  strip.append(mainCol, buildPlanHealthStamp(plan));
   return strip;
 }
 
@@ -81,7 +119,9 @@ export function createResultsView(): ResultsViewHandle {
       topRow.append(heading);
       if (exportBar) topRow.append(exportBar);
       const { tablist, panelsWrap } = buildTabSet(plan);
-      section.append(topRow, buildSummaryStrip(plan), tablist, panelsWrap);
+      const tabsWrap = el('div', { className: 'tablist-wrap' });
+      tabsWrap.append(tablist);
+      section.append(topRow, buildSummaryStrip(plan), tabsWrap, panelsWrap);
       section.classList.remove('is-hidden');
       heading.focus();
     },

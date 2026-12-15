@@ -130,9 +130,9 @@ function copyTextToClipboard(text: string, status: HTMLElement, okMessage: strin
     });
 }
 
-function buildActionBtn(label: string, onClick: () => void): HTMLButtonElement {
+function buildActionBtn(label: string, variant: string, onClick: () => void): HTMLButtonElement {
   const btn = el('button', {
-    className: 'btn btn-secondary btn-compact',
+    className: `btn btn-secondary btn-compact sticker-btn sticker-${variant}`,
     text: label,
     attrs: { type: 'button' },
   });
@@ -141,7 +141,7 @@ function buildActionBtn(label: string, onClick: () => void): HTMLButtonElement {
 }
 
 /**
- * Creates the Export toolbar: copy text, copy share link, download `.ics`, print.
+ * Creates the Export toolbar as a row of stickers: Share link, Copy, Calendar `.ics`, Print/PDF, Poster.
  * @param plan Finished event plan.
  * @returns Toolbar container element.
  */
@@ -151,22 +151,31 @@ export function createExportBar(plan: FinalPlan): HTMLElement {
     className: 'export-status',
     attrs: { role: 'status', 'aria-live': 'polite' },
   });
-  const copyBtn = buildActionBtn('Copy as text', () => {
-    copyTextToClipboard(buildPlanText(plan), status, 'Copied plan to clipboard.');
-  });
-  const shareBtn = buildActionBtn('Copy share link', () => {
+  const shareBtn = buildActionBtn('Share link', 'share', () => {
     const hash = encodePlanHash(plan.input);
     const shareUrl = `${window.location.origin}${window.location.pathname}${hash}`;
     window.history.replaceState(null, '', hash);
     copyTextToClipboard(shareUrl, status, 'Shareable link copied.');
   });
-  const icsBtn = buildActionBtn('Download calendar (.ics)', () => {
+  const copyBtn = buildActionBtn('Copy', 'copy', () => {
+    copyTextToClipboard(buildPlanText(plan), status, 'Copied plan to clipboard.');
+  });
+  const icsBtn = buildActionBtn('Calendar .ics', 'ics', () => {
     triggerIcsDownload(plan);
     status.textContent = 'Calendar file downloaded.';
   });
-  const printBtn = buildActionBtn('Print', () => {
+  const printBtn = buildActionBtn('Print / PDF', 'print', () => {
     window.print();
   });
-  wrap.append(copyBtn, shareBtn, icsBtn, printBtn, status);
+  const posterBtn = buildActionBtn('Poster', 'poster', () => {
+    const posterTab = document.getElementById('tab-poster');
+    if (posterTab) {
+      posterTab.click();
+      posterTab.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    } else {
+      status.textContent = 'Poster tab is available in the results bar.';
+    }
+  });
+  wrap.append(shareBtn, copyBtn, icsBtn, printBtn, posterBtn, status);
   return wrap;
 }

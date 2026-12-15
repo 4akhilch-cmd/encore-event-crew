@@ -150,7 +150,7 @@ body {
 }
 
 .budget-bar-fill {
-  background: var(--ink);
+  background: var(--highlighter-bar);
 }
 
 .budget-bar-row:hover .budget-bar-fill {
@@ -159,37 +159,31 @@ body {
 
 /* ── Buttons, fields, tabs ────────────────────────────────────────────────── */
 .btn,
-.tab-btn,
 .field-control {
   border-width: 2px;
   border-color: var(--card-border-color);
 }
 
 .btn:hover:not(:disabled),
-.btn:focus-visible:not(:disabled),
-.tab-btn:hover,
-.tab-btn:focus-visible {
+.btn:focus-visible:not(:disabled) {
   background: var(--highlighter-soft);
   color: var(--ink);
   box-shadow: var(--shadow-card-sm);
 }
 
 .btn:active:not(:disabled) {
-  transform: translate(1px, 1px);
+  transform: scale(0.98);
   box-shadow: none;
 }
 
-.btn-primary,
-.tab-btn[aria-selected='true'] {
+.btn-primary {
   background: var(--ink);
   border-color: var(--ink);
   color: var(--on-ink);
 }
 
 .btn-primary:hover:not(:disabled),
-.btn-primary:focus-visible:not(:disabled),
-.tab-btn[aria-selected='true']:hover,
-.tab-btn[aria-selected='true']:focus-visible {
+.btn-primary:focus-visible:not(:disabled) {
   background: var(--ink);
   color: var(--on-ink);
   box-shadow: 4px 4px 0 var(--pen);
