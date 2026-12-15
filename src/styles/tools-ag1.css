@@ -669,3 +669,57 @@
   inline-size: 100%;
   accent-color: var(--pen);
 }
+
+/* ── F11: Date check ─────────────────────────────────────────────────────── */
+.ag1-date-panel,
+.ag1-date-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.ag1-date-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  border: 2px solid var(--border-strong);
+  background: var(--paper-sunken);
+}
+
+.ag1-demand-high {
+  background: var(--pen-tint);
+  border-color: var(--pen);
+  color: var(--pen-text);
+}
+
+.ag1-demand-moderate {
+  background: var(--highlighter-soft);
+}
+
+.ag1-demand-low {
+  border-color: var(--blue-ink);
+  color: var(--blue-ink);
+}
+
+.ag1-date-list {
+  margin: 0;
+  padding-inline-start: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.ag1-date-clash {
+  color: var(--pen-text);
+  font-weight: 600;
+}
+
+.ag1-inline-city {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
