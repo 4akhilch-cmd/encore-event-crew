@@ -1,10 +1,11 @@
 /**
  * @module ui/agent-room
- * Live Agent room panel: three agent status cards, `aria-busy` state while
- * running, live workstream progress line, linked argument view, and an
- * `aria-live="polite"` chronological activity log.
+ * Live Agent room panel: paper-trail progress bar, three agent status cards,
+ * `aria-busy` state while running, linked argument view, speech-bubble log with
+ * typing indicator, smart auto-scroll, and concise screen-reader announcements.
  */
 import type { AgentEvent, AgentName } from '../core/types';
+import { createPaperTrail, type PaperTrailHandle } from './ag2/paper-trail';
 import { createArgumentView } from './agent-arguments';
 import {
   buildAgentCard,
@@ -18,6 +19,17 @@ import {
 import { buildLogEntry } from './agent-log';
 import { clear, el } from './dom';
 
+const SCROLL_STICKY_PX = 48;
+
+const ANNOUNCED_KINDS = new Set<AgentEvent['kind']>([
+  'start',
+  'plan',
+  'reject',
+  'approve',
+  'repair',
+  'done',
+]);
+
 /** Controller returned by `createAgentRoom` for streaming events into the UI. */
 export interface AgentRoomHandle {
   readonly section: HTMLElement;
@@ -26,13 +38,31 @@ export interface AgentRoomHandle {
   finish(): void;
 }
 
-/** Builds the Agent room section shell containing header, cards, arguments, and log. */
-function buildRoomShell(argumentContainer: HTMLElement): {
+interface RoomShell {
   readonly section: HTMLElement;
   readonly progress: HTMLElement;
   readonly cards: Record<AgentName, AgentCardDom>;
+  readonly logScroll: HTMLElement;
   readonly logList: HTMLOListElement;
-} {
+  readonly typing: HTMLElement;
+  readonly announcer: HTMLElement;
+}
+
+function buildTypingIndicator(): HTMLElement {
+  const wrap = el('div', {
+    className: 'typing-indicator is-hidden',
+    attrs: { 'aria-hidden': 'true' },
+  });
+  wrap.append(
+    el('span', { className: 'typing-label', text: 'Crew writing in the margins' }),
+    el('span', { className: 'typing-dot' }),
+    el('span', { className: 'typing-dot' }),
+    el('span', { className: 'typing-dot' }),
+  );
+  return wrap;
+}
+
+function buildRoomShell(paperTrail: PaperTrailHandle, argumentContainer: HTMLElement): RoomShell {
   const section = el('section', {
     className: 'panel agent-room is-hidden',
     attrs: { 'aria-labelledby': 'agent-room-heading', 'aria-busy': 'false' },
@@ -43,7 +73,7 @@ function buildRoomShell(argumentContainer: HTMLElement): {
     id: 'agent-room-heading',
     text: 'Agent room',
   });
-  const progress = el('p', { className: 'progress-line', attrs: { 'aria-live': 'polite' } });
+  const progress = el('p', { className: 'progress-line' });
   header.append(heading, progress);
   const cardsRow = el('div', { className: 'agent-cards' });
   const cards: Record<AgentName, AgentCardDom> = {
@@ -52,70 +82,87 @@ function buildRoomShell(argumentContainer: HTMLElement): {
     'devils-advocate': buildAgentCard('devils-advocate'),
   };
   cardsRow.append(cards.mastermind.card, cards.workhorse.card, cards['devils-advocate'].card);
-  const logWrap = el('div', {
-    attrs: { role: 'log', 'aria-live': 'polite', 'aria-label': 'Agent activity log' },
+  const logScroll = el('div', {
+    className: 'agent-log-scroll',
+    attrs: { role: 'log', 'aria-label': 'Agent activity log' },
   });
   const logList = el('ol', { className: 'agent-log' });
-  logWrap.append(logList);
-  section.append(header, cardsRow, argumentContainer, logWrap);
-  return { section, progress, cards, logList };
+  const typing = buildTypingIndicator();
+  const announcer = el('p', {
+    className: 'sr-only',
+    attrs: { role: 'status', 'aria-live': 'polite' },
+  });
+  logScroll.append(logList, typing);
+  section.append(header, paperTrail.element, cardsRow, argumentContainer, logScroll, announcer);
+  return { section, progress, cards, logScroll, logList, typing, announcer };
 }
 
-/** Resets Agent room DOM and counters for a fresh crew run. */
-function resetRoom(
-  section: HTMLElement,
-  progress: HTMLElement,
-  cards: Readonly<Record<AgentName, AgentCardDom>>,
-  logList: HTMLOListElement,
-  state: RoomState,
-): void {
-  section.classList.remove('is-hidden');
-  section.setAttribute('aria-busy', 'true');
-  clear(logList);
+function isNearBottom(node: HTMLElement): boolean {
+  return node.scrollHeight - node.scrollTop - node.clientHeight <= SCROLL_STICKY_PX;
+}
+
+function resetRoom(shell: RoomShell, state: RoomState): void {
+  shell.section.classList.remove('is-hidden');
+  shell.section.setAttribute('aria-busy', 'true');
+  shell.typing.classList.remove('is-hidden');
+  clear(shell.logList);
+  shell.announcer.textContent = 'Planning crew started.';
   state.rejections = 0;
   state.workstreams.schedule = '…';
   state.workstreams.budget = '…';
   state.workstreams.checklist = '…';
-  progress.textContent = formatProgressLine(state.workstreams);
-  setCardWorking(cards.mastermind, true, 'Thinking…');
-  setCardWorking(cards.workhorse, false, 'Waiting for brief…');
-  setCardWorking(cards['devils-advocate'], false, 'Waiting for drafts…');
+  shell.progress.textContent = formatProgressLine(state.workstreams);
+  setCardWorking(shell.cards.mastermind, true, 'Thinking…');
+  setCardWorking(shell.cards.workhorse, false, 'Waiting for brief…');
+  setCardWorking(shell.cards['devils-advocate'], false, 'Waiting for drafts…');
+}
+
+function finishRoom(shell: RoomShell, state: RoomState): void {
+  shell.section.setAttribute('aria-busy', 'false');
+  shell.typing.classList.add('is-hidden');
+  setCardWorking(shell.cards.mastermind, false, 'Done');
+  setCardWorking(shell.cards.workhorse, false, 'Done');
+  const daDone =
+    state.rejections > 0 ? `Done · sent back ${String(state.rejections)}` : 'Done · 0 rejections';
+  setCardWorking(shell.cards['devils-advocate'], false, daDone);
+  shell.announcer.textContent = 'Event plan ready.';
 }
 
 /**
- * Creates the live Agent room section with agent cards, argument view, and log.
+ * Creates the live Agent room section with paper trail, agent cards,
+ * argument view, and speech-bubble log.
  *
  * @returns Handle with `section`, `reset()`, `pushEvent()`, and `finish()`.
  */
 export function createAgentRoom(): AgentRoomHandle {
+  const paperTrail = createPaperTrail();
   const argumentView = createArgumentView();
-  const { section, progress, cards, logList } = buildRoomShell(argumentView.container);
+  const shell = buildRoomShell(paperTrail, argumentView.container);
   const state: RoomState = {
     workstreams: { schedule: '…', budget: '…', checklist: '…' },
     rejections: 0,
   };
   return {
-    section,
+    section: shell.section,
     reset() {
+      paperTrail.reset();
       argumentView.reset();
-      resetRoom(section, progress, cards, logList, state);
+      resetRoom(shell, state);
     },
     pushEvent(event: AgentEvent) {
+      const shouldFollow = isNearBottom(shell.logScroll);
+      paperTrail.update(event);
       updateWorkstreamProgress(state, event);
-      progress.textContent = formatProgressLine(state.workstreams);
-      updateAgentCards(cards, state, event);
+      shell.progress.textContent = formatProgressLine(state.workstreams);
+      updateAgentCards(shell.cards, state, event);
       argumentView.pushEvent(event);
-      logList.append(buildLogEntry(event));
+      shell.logList.append(buildLogEntry(event));
+      if (ANNOUNCED_KINDS.has(event.kind)) shell.announcer.textContent = event.message;
+      if (shouldFollow) shell.logScroll.scrollTop = shell.logScroll.scrollHeight;
     },
     finish() {
-      section.setAttribute('aria-busy', 'false');
-      setCardWorking(cards.mastermind, false, 'Done');
-      setCardWorking(cards.workhorse, false, 'Done');
-      const daDone =
-        state.rejections > 0
-          ? `Done · sent back ${String(state.rejections)}`
-          : 'Done · 0 rejections';
-      setCardWorking(cards['devils-advocate'], false, daDone);
+      paperTrail.finish();
+      finishRoom(shell, state);
     },
   };
 }

@@ -31,9 +31,14 @@ export function buildAgentCard(agent: AgentName): AgentCardDom {
   const top = el('div', { className: 'agent-card-top' });
   const avatar = el('span', {
     className: `agent-avatar agent-avatar-${meta.cssKey}`,
-    text: meta.monogram,
     attrs: { 'aria-hidden': 'true' },
   });
+  avatar.append(
+    el('img', {
+      className: 'agent-avatar-img',
+      attrs: { src: meta.avatar, alt: '', width: '40', height: '40' },
+    }),
+  );
   const titleWrap = el('div', { className: 'agent-card-title' });
   titleWrap.append(
     el('h3', { className: 'agent-name', text: meta.name }),

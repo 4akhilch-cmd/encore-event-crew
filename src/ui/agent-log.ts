@@ -1,6 +1,6 @@
 /**
  * @module ui/agent-log
- * Pure DOM builders for chronological Agent room log entries, stamps, and
+ * Pure DOM builders for speech-bubble Agent room log entries, stamps, and
  * rejection issue lists. Uses `textContent` only.
  */
 import type { AgentEvent, AgentEventKind, Issue } from '../core/types';
@@ -10,9 +10,9 @@ import { el } from './dom';
 const STAMP_MAP: Readonly<
   Partial<Record<AgentEventKind, { readonly className: string; readonly label: string }>>
 > = {
-  reject: { className: 'stamp stamp-reject', label: 'SENT BACK' },
-  approve: { className: 'stamp stamp-approve', label: 'APPROVED' },
-  repair: { className: 'stamp stamp-repair', label: 'REPAIRED BY RULES' },
+  reject: { className: 'stamp stamp-reject stamp-animated', label: 'SENT BACK' },
+  approve: { className: 'stamp stamp-approve stamp-animated', label: '✓ APPROVED' },
+  repair: { className: 'stamp stamp-repair stamp-animated', label: 'REPAIRED BY RULES' },
   fallback: { className: 'stamp stamp-fallback', label: 'OFFLINE RULES' },
 };
 
@@ -40,19 +40,26 @@ export function buildIssueList(issues: readonly Issue[]): HTMLElement {
 }
 
 /**
- * Builds one `<li>` entry for the Agent room chronological activity log.
+ * Builds one speech-bubble `<li>` entry for the Agent room activity log.
  * @param event Emitted `AgentEvent`.
  * @returns Rendered list item element.
  */
 export function buildLogEntry(event: AgentEvent): HTMLElement {
   const meta = AGENT_META[event.agent];
-  const item = el('li', { className: `log-entry log-kind-${event.kind}` });
+  const item = el('li', {
+    className: `log-entry bubble bubble-${meta.cssKey} log-kind-${event.kind}`,
+  });
   const avatar = el('span', {
     className: `agent-avatar agent-avatar-sm agent-avatar-${meta.cssKey}`,
-    text: meta.monogram,
     attrs: { 'aria-hidden': 'true' },
   });
-  const body = el('div', { className: 'log-body' });
+  avatar.append(
+    el('img', {
+      className: 'agent-avatar-img',
+      attrs: { src: meta.avatar, alt: '', width: '36', height: '36' },
+    }),
+  );
+  const body = el('div', { className: 'log-body bubble-card' });
   const metaRow = el('div', { className: 'log-meta' });
   metaRow.append(el('span', { className: `log-agent log-agent-${meta.cssKey}`, text: meta.name }));
   if (event.workstream) {

@@ -118,7 +118,7 @@ body {
   box-shadow: var(--shadow-card-sm);
 }
 
-.log-entry {
+.log-entry:not(.bubble) {
   border: 0;
   border-bottom: 1px dashed var(--rule-line);
   background: transparent;
@@ -223,15 +223,17 @@ body {
 }
 
 .stamp-approve {
-  background: var(--paper);
-  color: var(--ink);
-  border-color: var(--ink);
+  background: var(--green-tint);
+  color: var(--green-ink);
+  border-color: var(--green-ink);
   transform: rotate(2deg);
 }
 
 .stamp-repair {
+  background: var(--blue-tint);
   color: var(--blue-ink);
   border-color: var(--blue-ink);
+  border-style: dashed;
 }
 
 @media (max-width: 720px) {

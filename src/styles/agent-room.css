@@ -1,12 +1,12 @@
-/* ── Agent room ───────────────────────────────────────────────────────────── */
+/* ── Agent room: paper trail, avatar cards, speech bubbles & typing dots ──── */
 .room-header {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
   gap: var(--space-2) var(--space-4);
   padding-bottom: var(--space-3);
-  margin-bottom: var(--space-5);
+  margin-bottom: var(--space-4);
   border-bottom: 1px solid var(--border);
 }
 
@@ -14,14 +14,127 @@
   margin-bottom: 0;
 }
 
+.room-header-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
 .progress-line {
   margin: 0;
   font-family: var(--font-mono);
-  font-size: 0.8rem;
+  font-size: var(--text-xs);
   font-weight: 500;
   color: var(--muted);
 }
 
+/* ── Paper trail progress bar ─────────────────────────────────────────────── */
+.paper-trail {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3) var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  margin-bottom: var(--space-5);
+  background: var(--paper);
+  border: 2px solid var(--card-border-color);
+  box-shadow: var(--shadow-card-sm);
+}
+
+.paper-trail-steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.paper-trail-step {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+}
+
+.paper-trail-step:not(:last-child)::after {
+  content: '→';
+  margin-inline-start: 4px;
+  color: var(--rule-line);
+}
+
+.paper-trail-dot {
+  display: inline-grid;
+  place-items: center;
+  width: 1.3rem;
+  height: 1.3rem;
+  border: 1.5px solid var(--card-border-color);
+  background: var(--paper-card);
+  color: var(--muted);
+  font-size: 0.7rem;
+}
+
+.paper-trail-step.is-done .paper-trail-dot {
+  background: var(--green-tint);
+  border-color: var(--green-ink);
+  color: var(--green-ink);
+}
+
+.paper-trail-step.is-active {
+  color: var(--ink);
+}
+
+.paper-trail-step.is-active .paper-trail-dot {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--on-ink);
+}
+
+.paper-trail-rounds {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.round-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  border: 1.5px solid var(--card-border-color);
+  background: var(--paper-card);
+  color: var(--text-secondary);
+}
+
+.round-badge.is-rejected {
+  border-color: var(--pen);
+  background: var(--pen-tint);
+  color: var(--pen-text);
+}
+
+.round-badge.is-approved {
+  border-color: var(--green-ink);
+  background: var(--green-tint);
+  color: var(--green-ink);
+}
+
+.round-badge.is-repaired {
+  border-color: var(--blue-ink);
+  background: var(--blue-tint);
+  color: var(--blue-ink);
+}
+
+/* ── Agent cards ──────────────────────────────────────────────────────────── */
 .agent-cards {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -30,9 +143,9 @@
 }
 
 .agent-card {
-  background: var(--bg);
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius-md);
+  background: var(--paper-card);
+  border: 2px solid var(--card-border-color);
+  box-shadow: var(--shadow-card-sm);
   padding: var(--space-4);
   display: flex;
   flex-direction: column;
@@ -41,7 +154,7 @@
 
 .agent-card.is-working {
   border-color: var(--border-bright);
-  background: var(--surface-raised);
+  background: var(--paper);
 }
 
 .agent-card-top {
@@ -50,46 +163,40 @@
   gap: var(--space-3);
 }
 
-/* Monochrome monogram badges: distinguished by letter (M / W / D) & crisp framing */
 .agent-avatar {
   flex: none;
-  width: 2.25rem;
-  height: 2.25rem;
-  border-radius: var(--radius-sm);
+  width: 2.6rem;
+  height: 2.6rem;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-family: var(--font-mono);
-  font-weight: 600;
-  font-size: 0.95rem;
-  background: var(--bg);
-  color: var(--text);
-  border: 1px solid var(--border-bright);
+  background: var(--paper);
+  border: 2px solid var(--card-border-color);
+  overflow: hidden;
 }
 
 .agent-avatar-sm {
-  width: 1.85rem;
-  height: 1.85rem;
-  font-size: 0.78rem;
-  margin-top: 0.1rem;
+  width: 2.25rem;
+  height: 2.25rem;
+  margin-top: 0.15rem;
+}
+
+.agent-avatar-img {
+  width: 100%;
+  height: 100%;
+  display: block;
 }
 
 .agent-avatar-mastermind {
-  background: var(--inv-bg);
-  color: var(--inv-text);
-  border: 1px solid var(--inv-bg);
+  border-color: var(--blue-ink);
 }
 
 .agent-avatar-workhorse {
-  background: var(--surface-raised);
-  color: var(--text);
-  border: 1px solid var(--border-bright);
+  border-color: var(--card-border-color);
 }
 
 .agent-avatar-advocate {
-  background: var(--bg);
-  color: var(--text);
-  border: 2px solid var(--border-bright);
+  border-color: var(--pen);
 }
 
 .agent-card-title {
@@ -100,7 +207,7 @@
 .agent-name {
   margin: 0;
   font-family: var(--font-display);
-  font-size: 1rem;
+  font-size: var(--text-base);
   font-weight: 800;
   letter-spacing: -0.02em;
   line-height: 1.2;
@@ -118,15 +225,20 @@
 }
 
 .agent-pulse {
-  width: 0.5rem;
-  height: 0.5rem;
+  width: 0.55rem;
+  height: 0.55rem;
   background: var(--text);
   opacity: 0.25;
 }
 
 .agent-card.is-working .agent-pulse {
   opacity: 1;
-  animation: pulse-dot 1.2s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .agent-card.is-working .agent-pulse {
+    animation: pulse-dot 1.2s ease-in-out infinite;
+  }
 }
 
 @keyframes pulse-dot {
@@ -142,50 +254,95 @@
 .agent-status {
   margin: 0;
   padding-top: var(--space-2);
-  border-top: 1px solid var(--border);
+  border-top: 1px dashed var(--rule-line);
   font-family: var(--font-mono);
-  font-size: 0.8rem;
+  font-size: var(--text-xs);
   font-weight: 500;
   color: var(--text-secondary);
 }
 
-/* ── Chronological activity log ───────────────────────────────────────────── */
+/* ── Speech-bubble activity log ───────────────────────────────────────────── */
+.agent-log-scroll {
+  max-height: 28rem;
+  overflow-y: auto;
+  padding: var(--space-3) var(--space-2) var(--space-2);
+  background: var(--paper);
+  border: 2px solid var(--card-border-color);
+}
+
 .agent-log {
   list-style: none;
   margin: 0;
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
+  gap: var(--space-4);
 }
 
-.log-entry {
+.log-entry.bubble {
   display: flex;
   align-items: flex-start;
   gap: var(--space-3);
-  padding: var(--space-3) var(--space-4);
-  background: var(--bg);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
+  padding: 0 var(--space-2);
+  border: 0;
+  background: transparent;
 }
 
-.log-kind-reject {
-  border-color: var(--border-bright);
-  border-left-width: 3px;
-}
-
-.log-kind-approve {
-  border-color: var(--border-strong);
-}
-
-.log-kind-repair {
-  border-color: var(--border-strong);
-  border-style: dashed;
-}
-
-.log-body {
+.bubble-card {
+  position: relative;
   min-width: 0;
   flex: 1;
+  padding: var(--space-3) var(--space-4);
+  background: var(--paper-card);
+  border: 2px solid var(--card-border-color);
+  box-shadow: var(--shadow-card-sm);
+}
+
+/* Washi tape on each speech bubble */
+.bubble-card::before {
+  content: '';
+  position: absolute;
+  top: -0.45rem;
+  right: 1rem;
+  width: 2.75rem;
+  height: 0.85rem;
+  background: var(--tape);
+  transform: rotate(3deg);
+  pointer-events: none;
+}
+
+.bubble-mastermind .bubble-card {
+  border-left: 4px solid var(--blue-ink);
+}
+
+.bubble-advocate .bubble-card {
+  border-left: 4px solid var(--pen);
+}
+
+.log-kind-reject .bubble-card {
+  background: var(--pen-tint);
+  border-color: var(--pen);
+}
+
+.log-kind-reject .log-message {
+  text-decoration: line-through;
+  text-decoration-color: var(--pen);
+  text-decoration-thickness: 2px;
+  color: var(--ink);
+}
+
+.log-kind-approve .bubble-card {
+  border-left: 4px solid var(--green-ink);
+}
+
+.log-kind-repair .bubble-card {
+  border-style: dashed;
+  border-left: 4px solid var(--blue-ink);
+}
+
+.log-entry.is-speaking .bubble-card {
+  background: var(--highlighter-soft);
+  box-shadow: 4px 4px 0 var(--blue-ink);
 }
 
 .log-meta {
@@ -198,16 +355,26 @@
 
 .log-agent {
   font-family: var(--font-display);
-  font-size: 0.92rem;
+  font-size: var(--text-sm);
   font-weight: 800;
   letter-spacing: -0.01em;
   color: var(--text);
 }
 
+.log-agent-mastermind {
+  color: var(--blue-ink);
+}
+
+.log-agent-advocate {
+  color: var(--pen-text);
+}
+
 .log-message {
   margin: 0;
-  font-size: 0.94rem;
+  font-size: var(--text-sm);
+  line-height: 1.48;
   color: var(--text-secondary);
+  max-width: 68ch;
 }
 
 .issue-list {
@@ -224,12 +391,100 @@
 }
 
 .issue-error {
-  color: var(--text);
-  font-weight: 600;
+  color: var(--pen-text);
+  font-weight: 700;
+}
+
+/* ── Typing indicator (three ink dots) ────────────────────────────────────── */
+.typing-indicator {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: var(--space-3) var(--space-2) var(--space-1);
+  padding: var(--space-2) var(--space-3);
+  background: var(--paper-card);
+  border: 1.5px dashed var(--card-border-color);
+}
+
+.typing-label {
+  font-family: var(--font-hand);
+  font-size: var(--text-sm);
+  color: var(--muted);
+  margin-inline-end: 4px;
+}
+
+.typing-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--ink);
+  opacity: 0.4;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .log-entry.bubble {
+    animation: bubble-in 240ms var(--ease-out) both;
+  }
+
+  .stamp-animated {
+    animation: stamp-thump 280ms var(--ease-out) both;
+  }
+
+  .typing-dot {
+    animation: ink-dot 1s ease-in-out infinite;
+  }
+
+  .typing-dot:nth-of-type(3) {
+    animation-delay: 160ms;
+  }
+
+  .typing-dot:nth-of-type(4) {
+    animation-delay: 320ms;
+  }
+}
+
+@keyframes bubble-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes stamp-thump {
+  from {
+    opacity: 0;
+    transform: scale(1.38) rotate(-7deg);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) rotate(-2deg);
+  }
+}
+
+@keyframes ink-dot {
+  0%,
+  80%,
+  100% {
+    opacity: 0.25;
+    transform: translateY(0);
+  }
+  40% {
+    opacity: 1;
+    transform: translateY(-3px);
+  }
 }
 
 @media (max-width: 820px) {
   .agent-cards {
     grid-template-columns: 1fr;
+  }
+
+  .paper-trail {
+    flex-direction: column;
+    align-items: flex-start;
   }
 }

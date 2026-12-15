@@ -47,6 +47,7 @@ export interface AgentMeta {
   readonly monogram: string;
   readonly role: string;
   readonly cssKey: 'mastermind' | 'workhorse' | 'advocate';
+  readonly avatar: string;
 }
 
 /** Lookup table of agent display names, monograms, roles, and CSS theme keys. */
@@ -56,18 +57,21 @@ export const AGENT_META: Readonly<Record<AgentName, AgentMeta>> = {
     monogram: 'M',
     role: 'Breaks down & assigns',
     cssKey: 'mastermind',
+    avatar: '/agents/mastermind.svg',
   },
   workhorse: {
     name: 'Workhorse',
     monogram: 'W',
     role: 'Drafts & revises',
     cssKey: 'workhorse',
+    avatar: '/agents/workhorse.svg',
   },
   'devils-advocate': {
     name: "Devil's Advocate",
     monogram: 'D',
     role: 'Audits & sends back',
     cssKey: 'advocate',
+    avatar: '/agents/advocate.svg',
   },
 };
 
