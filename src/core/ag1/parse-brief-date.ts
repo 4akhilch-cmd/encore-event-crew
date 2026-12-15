@@ -54,8 +54,18 @@ const WEEKDAYS: Readonly<Record<string, number>> = {
   thursday: 4,
   fri: 5,
   friday: 5,
+  shukravaar: 5,
   sat: 6,
   saturday: 6,
+  shanivaar: 6,
+  shanivar: 6,
+  sun: 0,
+  ravivaar: 0,
+  itvaar: 0,
+  somvaar: 1,
+  mangalvaar: 2,
+  budhvaar: 3,
+  guruvaar: 4,
 };
 
 const DAYS_PER_WEEK = 7;
@@ -146,6 +156,18 @@ function parseNamedMonthDate(text: string, today: string): ExtractedField<string
   return null;
 }
 
+function parseTareekhDate(text: string, today: string): ExtractedField<string> | null {
+  const tareekh = /\b(\d{1,2})\s*(?:tareekh|tarikh)\b/i.exec(text);
+  if (!tareekh?.[1]) return null;
+  const day = Number(tareekh[1]);
+  const todayMonth = Number(today.slice(5, 7));
+  const todayDay = Number(today.slice(8, 10));
+  const targetMonth = day >= todayDay ? todayMonth : (todayMonth % 12) + 1;
+  const year = targetMonth < todayMonth ? Number(today.slice(0, 4)) + 1 : Number(today.slice(0, 4));
+  const iso = buildIso(year, targetMonth, day);
+  return iso && withinAllowedRange(iso, today) ? { value: iso, heard: tareekh[0] } : null;
+}
+
 function parseRelativeDate(text: string, today: string): ExtractedField<string> | null {
   const relMatch = /\bin\s+(\d{1,2})\s+(day|days|week|weeks|month|months)\b/i.exec(text);
   if (relMatch?.[2]) {
@@ -160,7 +182,7 @@ function parseRelativeDate(text: string, today: string): ExtractedField<string> 
     if (withinAllowedRange(iso, today)) return { value: iso, heard: relMatch[0] };
   }
   const wkMatch =
-    /\b(next|this)\s+(sun(?:day)?|mon(?:day)?|tue(?:s|sday)?|wed(?:nesday)?|thu(?:r|rs|rsday)?|fri(?:day)?|sat(?:urday)?)\b/i.exec(
+    /\b(next|this|agle|is|on)\s+(sun(?:day)?|mon(?:day)?|tue(?:s|sday)?|wed(?:nesday)?|thu(?:r|rs|rsday)?|fri(?:day)?|sat(?:urday)?|ravivaar|itvaar|somvaar|mangalvaar|budhvaar|guruvaar|shukravaar|shanivaar|shanivar)\b/i.exec(
       text,
     );
   if (wkMatch?.[2]) {
@@ -169,11 +191,12 @@ function parseRelativeDate(text: string, today: string): ExtractedField<string> 
       const [y, m, d] = today.split('-').map(Number);
       const currentDow = new Date(Date.UTC(y ?? 2026, (m ?? 1) - 1, d ?? 1)).getUTCDay();
       let delta = (targetDay - currentDow + DAYS_PER_WEEK) % DAYS_PER_WEEK;
-      if (delta === 0 || wkMatch[1]?.toLowerCase() === 'next') delta += DAYS_PER_WEEK;
+      const prefix = wkMatch[1]?.toLowerCase();
+      if (delta === 0 || prefix === 'next' || prefix === 'agle') delta += DAYS_PER_WEEK;
       return { value: addDays(today, delta), heard: wkMatch[0] };
     }
   }
-  return null;
+  return parseTareekhDate(text, today);
 }
 
 /**

@@ -360,6 +360,112 @@ describe('core/ag1/parse-brief (25+ English and Hinglish sentences)', () => {
         budget: 25_000,
       },
     },
+    {
+      name: 'Hinglish agle shanivaar and dhai sau log',
+      text: 'Shaadi in Jaipur agle shanivaar, dhai sau log, do lakh budget',
+      expected: {
+        eventType: 'wedding',
+        city: 'Jaipur',
+        eventDate: '2026-12-26',
+        guests: 250,
+        budget: 200_000,
+      },
+    },
+    {
+      name: 'Hinglish 15 tareekh and dedh lakh',
+      text: 'Janamdin party 15 tareekh ko Pune mein, ek sau log, dedh lakh',
+      expected: {
+        eventType: 'birthday',
+        eventDate: '2027-01-15',
+        city: 'Pune',
+        guests: 100,
+        budget: 150_000,
+      },
+    },
+    {
+      name: 'Office party on Friday 1.5 lakh',
+      text: 'Office party for 80 people on Friday, budget 1.5 lakh',
+      expected: {
+        eventType: 'corporate',
+        guests: 80,
+        eventDate: '2026-12-18',
+        budget: 150_000,
+      },
+    },
+    {
+      name: 'Hinglish agle ravivaar and paanch sau log',
+      text: 'Fest in Delhi agle ravivaar, paanch sau log, 5 lakh',
+      expected: {
+        eventType: 'party',
+        city: 'Delhi',
+        eventDate: '2026-12-27',
+        guests: 500,
+        budget: 500_000,
+      },
+    },
+    {
+      name: 'Hinglish is somvaar and teen sau logon',
+      text: 'Meetup is somvaar in Bengaluru, teen sau logon, 3 lakh',
+      expected: {
+        eventType: 'meetup',
+        eventDate: '2026-12-21',
+        city: 'Bengaluru',
+        guests: 300,
+        budget: 300_000,
+      },
+    },
+    {
+      name: 'Hinglish mangalvaar and 25 tareekh',
+      text: 'Birthday 25 tareekh ko, 60 log, 40k',
+      expected: {
+        eventType: 'birthday',
+        eventDate: '2026-12-25',
+        guests: 60,
+        budget: 40_000,
+      },
+    },
+    {
+      name: 'Hinglish budhvaar and char sau guests',
+      text: 'Corporate offsite next budhvaar in Mumbai, char sau guests, 7 lakh',
+      expected: {
+        eventType: 'corporate',
+        eventDate: '2026-12-23',
+        city: 'Mumbai',
+        guests: 400,
+        budget: 700_000,
+      },
+    },
+    {
+      name: 'Hinglish guruvaar and do sau log',
+      text: 'Wedding sangeet agle guruvaar, do sau log, 6 lakh',
+      expected: {
+        eventType: 'wedding',
+        eventDate: '2026-12-24',
+        guests: 200,
+        budget: 600_000,
+      },
+    },
+    {
+      name: 'Hinglish shukravaar and saat sau mehman',
+      text: 'Vivah reception agle shukravaar in Lucknow, saat sau mehman, 9 lakh',
+      expected: {
+        eventType: 'wedding',
+        eventDate: '2026-12-25',
+        city: 'Lucknow',
+        guests: 700,
+        budget: 900_000,
+      },
+    },
+    {
+      name: 'Hinglish shanivar spelling and 20 tarikh',
+      text: 'Party 20 tarikh ko, 120 log, 1.8 lakh',
+      expected: {
+        eventType: 'party',
+        eventDate: '2026-12-20',
+        guests: 120,
+        budget: 180_000,
+      },
+    },
   ];
 
   for (const tc of cases) {

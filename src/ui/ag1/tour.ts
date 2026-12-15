@@ -127,6 +127,21 @@ interface TourNav {
   readonly onClose: () => void;
 }
 
+function makeTourButton(
+  label: string,
+  cls: string,
+  disabled: boolean,
+  onClick: () => void,
+): HTMLElement {
+  const btn = el('button', {
+    className: `btn ${cls}`,
+    text: label,
+    attrs: { type: 'button', ...(disabled ? { disabled: '' } : {}) },
+  });
+  btn.addEventListener('click', onClick);
+  return btn;
+}
+
 function buildStepContent(
   popover: HTMLElement,
   live: HTMLElement,
@@ -144,34 +159,37 @@ function buildStepContent(
       text: `${String(nav.idx + 1)} / ${String(nav.total)}`,
     }),
   );
-  const backBtn = el('button', {
-    className: 'btn btn-secondary',
-    text: 'Back',
-    attrs: { type: 'button', ...(nav.idx === 0 ? { disabled: '' } : {}) },
-  });
-  const nextBtn = el('button', {
-    className: 'btn btn-primary',
-    text: nav.idx === nav.total - 1 ? 'Done' : 'Next',
-    attrs: { type: 'button' },
-  });
-  const skipBtn = el('button', {
-    className: 'btn btn-secondary',
-    text: 'Skip',
-    attrs: { type: 'button' },
-  });
-  backBtn.addEventListener('click', () => {
-    if (nav.idx > 0) nav.onMove(nav.idx - 1);
-  });
-  nextBtn.addEventListener('click', () => {
-    if (nav.idx < nav.total - 1) nav.onMove(nav.idx + 1);
-    else nav.onClose();
-  });
-  skipBtn.addEventListener('click', nav.onClose);
+  const nextBtn = makeTourButton(
+    nav.idx === nav.total - 1 ? 'Done' : 'Next',
+    'btn-primary',
+    false,
+    () => {
+      if (nav.idx < nav.total - 1) nav.onMove(nav.idx + 1);
+      else nav.onClose();
+    },
+  );
   const actions = el('div', { className: 'ag1-tour-actions' });
-  actions.append(backBtn, nextBtn, skipBtn);
+  actions.append(
+    makeTourButton('Back', 'btn-secondary', nav.idx === 0, () => {
+      if (nav.idx > 0) nav.onMove(nav.idx - 1);
+    }),
+    nextBtn,
+    makeTourButton('Skip', 'btn-secondary', false, nav.onClose),
+  );
   live.textContent = `Step ${String(nav.idx + 1)} of ${String(nav.total)}: ${step.title}. ${step.body}`;
   popover.append(head, el('p', { className: 'ag1-tour-body', text: step.body }), actions, live);
   nextBtn.focus();
+}
+
+function createTourDialog(): { readonly popover: HTMLElement; readonly live: HTMLElement } {
+  document.querySelector('#ag1-tour-popover')?.remove();
+  const popover = el('aside', {
+    className: 'ag1-tour-popover',
+    id: 'ag1-tour-popover',
+    attrs: { role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Guided tour' },
+  });
+  const live = el('div', { className: 'sr-only', attrs: { 'aria-live': 'polite' } });
+  return { popover, live };
 }
 
 /**
@@ -184,13 +202,7 @@ export function startTour(trigger?: HTMLElement | null): () => void {
   const returnFocusTo =
     trigger ?? (document.activeElement instanceof HTMLElement ? document.activeElement : null);
   let idx = 0;
-  document.querySelector('#ag1-tour-popover')?.remove();
-  const popover = el('aside', {
-    className: 'ag1-tour-popover',
-    id: 'ag1-tour-popover',
-    attrs: { role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Guided tour' },
-  });
-  const live = el('div', { className: 'sr-only', attrs: { 'aria-live': 'polite' } });
+  const { popover, live } = createTourDialog();
 
   const close = (): void => {
     clearHighlights();

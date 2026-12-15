@@ -901,3 +901,53 @@
   border: 2px solid var(--border-strong);
   background: var(--paper-sunken);
 }
+
+/* ── R5: Ask the crew example chips, staggered chip animation, big diff ──── */
+.ag1-example-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  margin-block-end: var(--space-2);
+}
+
+.ag1-example-chip {
+  padding: 4px var(--space-2);
+  border: 1px solid var(--border-strong);
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 0.78rem;
+  cursor: pointer;
+}
+
+.ag1-example-chip:hover {
+  background: var(--highlighter-soft);
+}
+
+@keyframes ag1-chip-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.ag1-heard-chip {
+  animation: ag1-chip-in 220ms var(--ease-out) both;
+  animation-delay: var(--chip-delay, 0ms);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ag1-heard-chip {
+    animation: none;
+  }
+}
+
+.ag1-whatif-big-diff {
+  margin: 0 0 var(--space-1);
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: var(--pen-text);
+}

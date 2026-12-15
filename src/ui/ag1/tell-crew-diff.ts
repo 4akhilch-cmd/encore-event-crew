@@ -6,7 +6,7 @@
 import type { ParsedBriefKey } from '../../core/ag1/parse-brief';
 import type { WhatIfResult } from '../../core/ag1/what-if';
 import type { EventInput } from '../../core/types';
-import { el } from '../dom';
+import { el, setCssVar } from '../dom';
 import { formatRupees } from '../format';
 
 /** Metadata for one filled field chip. */
@@ -36,18 +36,19 @@ export function buildHeardChips(chips: readonly FilledChip[]): HTMLElement {
     className: 'ag1-heard-list',
     attrs: { 'aria-label': 'Extracted event fields' },
   });
-  for (const chip of chips) {
+  chips.forEach((chip, idx) => {
     const li = el('li', { className: `ag1-heard-chip ag1-origin-${chip.origin}` });
+    setCssVar(li, '--chip-delay', `${String(idx * 90)}ms`);
     li.append(
       el('span', { className: 'ag1-chip-label', text: `${FIELD_LABELS[chip.key]}:` }),
-      el('span', { className: 'ag1-chip-val', text: `heard "${chip.heard}"` }),
+      el('span', { className: 'ag1-chip-val', text: `heard: "${chip.heard}"` }),
       el('span', {
         className: 'ag1-chip-badge',
         text: chip.origin === 'ai' ? 'AI' : 'Rules',
       }),
     );
     wrap.append(li);
-  }
+  });
   return wrap;
 }
 
@@ -97,9 +98,13 @@ export function buildWhatIfCard(
   card.append(el('p', { className: 'ag1-whatif-answer', text: explanation }));
   if (!result.understood) return card;
 
+  const bigDiff = el('p', {
+    className: 'ag1-whatif-big-diff mono',
+    text: `${String(result.guestsBefore)} → ${String(result.guestsAfter)} guests · ${formatRupees(result.budgetBefore)} → ${formatRupees(result.budgetAfter)}`,
+  });
   const summary = el('p', {
     className: 'ag1-whatif-meta mono',
-    text: `Guests: ${String(result.guestsBefore)} → ${String(result.guestsAfter)} · Budget: ${formatRupees(result.budgetBefore)} → ${formatRupees(result.budgetAfter)} · Rule alerts: ${String(result.issuesAfter.length)}`,
+    text: `Rule alerts after change: ${String(result.issuesAfter.length)}`,
   });
   const btn = el('button', {
     className: 'btn btn-primary ag1-replan-btn',
@@ -109,6 +114,6 @@ export function buildWhatIfCard(
   btn.addEventListener('click', () => {
     onReplan(result.nextInput);
   });
-  card.append(summary, buildDiffTable(result), btn);
+  card.append(bigDiff, summary, buildDiffTable(result), btn);
   return card;
 }

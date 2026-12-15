@@ -112,7 +112,7 @@ function extractGuests(text: string): ExtractedField<number> | null {
     if (n >= EVENT.minGuests && n <= EVENT.maxGuests) return { value: n, heard: numMatch[0] };
   }
   const hundredMatch =
-    /\b(?:around\s+|about\s+)?(\d{1,2}|one|two|three|four|five|six|seven|eight|nine|ten)\s+hundred(?:\s+(?:log|people|guests?|pax))?\b/i.exec(
+    /\b(?:around\s+|about\s+)?(\d{1,2}|ek|one|dedh|do|two|dhai|teen|three|char|four|paanch|panch|five|chhe|six|saat|seven|aath|eight|nau|nine|das|ten)\s+(?:hundred|sau)(?:\s+(?:log|logon|people|guests?|pax|mehman))?\b/i.exec(
       text,
     );
   if (hundredMatch?.[1]) {

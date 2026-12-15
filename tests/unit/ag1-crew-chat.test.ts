@@ -204,7 +204,7 @@ describe('ui/ag1/tell-crew', () => {
     await vi.waitFor(() => {
       expect(applied).toHaveBeenCalledTimes(1);
     });
-    expect(box.textContent).toContain('heard "Hyderabad"');
+    expect(box.textContent).toContain('heard: "Hyderabad"');
 
     setActivePlan(SAMPLE_PLAN);
     expect(box.textContent).toContain('Ask the crew');

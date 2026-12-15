@@ -73,6 +73,24 @@ interface CardCallbacks {
   readonly onDelete: (rec: SavedPlanRecord) => void;
 }
 
+function makeCardBtn(
+  label: string,
+  cls: string,
+  onClick: () => void,
+  pressed?: boolean,
+): HTMLElement {
+  const btn = el('button', {
+    className: `btn ${cls}`,
+    text: label,
+    attrs: {
+      type: 'button',
+      ...(pressed !== undefined ? { 'aria-pressed': String(pressed) } : {}),
+    },
+  });
+  btn.addEventListener('click', onClick);
+  return btn;
+}
+
 function buildSavedCard(rec: SavedPlanRecord, cbs: CardCallbacks): HTMLElement {
   const card = el('article', { className: 'ag1-audit-card ag1-saved-card' });
   const head = el('div', { className: 'ag1-solo-col-head' });
@@ -88,54 +106,33 @@ function buildSavedCard(rec: SavedPlanRecord, cbs: CardCallbacks): HTMLElement {
     hour: '2-digit',
     minute: '2-digit',
   });
-
-  const openBtn = el('button', {
-    className: 'btn btn-primary',
-    text: 'Open',
-    attrs: { type: 'button' },
-  });
-  const renBtn = el('button', {
-    className: 'btn btn-secondary',
-    text: 'Rename',
-    attrs: { type: 'button' },
-  });
-  const dupBtn = el('button', {
-    className: 'btn btn-secondary',
-    text: 'Duplicate',
-    attrs: { type: 'button' },
-  });
-  const delBtn = el('button', {
-    className: 'btn btn-secondary',
-    text: 'Delete',
-    attrs: { type: 'button' },
-  });
-  const cmpBtn = el('button', {
-    className: 'btn btn-secondary',
-    text: cbs.isSelected ? '✓ Compare' : 'Compare',
-    attrs: { type: 'button', 'aria-pressed': String(cbs.isSelected) },
-  });
-
-  openBtn.addEventListener('click', () => {
-    openSavedRecord(rec);
-  });
-  renBtn.addEventListener('click', () => {
-    const next = typeof window.prompt === 'function' ? window.prompt('Plan name:', rec.name) : null;
-    if (next) {
-      renameSavedPlan(rec.id, next);
-      cbs.onRefresh();
-    }
-  });
-  dupBtn.addEventListener('click', () => {
-    duplicateSavedPlan(rec.id);
-    cbs.onRefresh();
-  });
-  delBtn.addEventListener('click', () => {
-    cbs.onDelete(rec);
-  });
-  cmpBtn.addEventListener('click', cbs.onToggleCompare);
-
   const actions = el('div', { className: 'ag1-saved-actions' });
-  actions.append(openBtn, cmpBtn, renBtn, dupBtn, delBtn);
+  actions.append(
+    makeCardBtn('Open', 'btn-primary', () => {
+      openSavedRecord(rec);
+    }),
+    makeCardBtn(
+      cbs.isSelected ? '✓ Compare' : 'Compare',
+      'btn-secondary',
+      cbs.onToggleCompare,
+      cbs.isSelected,
+    ),
+    makeCardBtn('Rename', 'btn-secondary', () => {
+      const next =
+        typeof window.prompt === 'function' ? window.prompt('Plan name:', rec.name) : null;
+      if (next) {
+        renameSavedPlan(rec.id, next);
+        cbs.onRefresh();
+      }
+    }),
+    makeCardBtn('Duplicate', 'btn-secondary', () => {
+      duplicateSavedPlan(rec.id);
+      cbs.onRefresh();
+    }),
+    makeCardBtn('Delete', 'btn-secondary', () => {
+      cbs.onDelete(rec);
+    }),
+  );
   card.append(
     head,
     el('p', { className: 'ag1-saved-name', text: rec.name }),
@@ -143,6 +140,62 @@ function buildSavedCard(rec: SavedPlanRecord, cbs: CardCallbacks): HTMLElement {
     actions,
   );
   return card;
+}
+
+interface PlansState {
+  readonly selectedIds: string[];
+  lastDeleted: SavedPlanRecord | null;
+}
+
+function renderPlansView(panel: HTMLElement, state: PlansState): void {
+  clear(panel);
+  const records = loadSavedPlans();
+  panel.append(
+    el('h3', {
+      className: 'ag1-judge-title',
+      text: `Saved Plans (${String(records.length)} / 20)`,
+    }),
+  );
+  if (state.lastDeleted) {
+    const undoBar = el('div', { className: 'ag1-edit-toolbar', attrs: { role: 'status' } });
+    undoBar.append(
+      el('span', { text: `Deleted ${state.lastDeleted.id}` }),
+      makeCardBtn('Undo delete', 'btn-secondary', () => {
+        if (state.lastDeleted) restoreSavedPlan(state.lastDeleted);
+        state.lastDeleted = null;
+        renderPlansView(panel, state);
+      }),
+    );
+    panel.append(undoBar);
+  }
+  const grid = el('div', { className: 'ag1-audit-grid' });
+  for (const rec of records) {
+    grid.append(
+      buildSavedCard(rec, {
+        isSelected: state.selectedIds.includes(rec.id),
+        onToggleCompare: () => {
+          const idx = state.selectedIds.indexOf(rec.id);
+          if (idx >= 0) state.selectedIds.splice(idx, 1);
+          else {
+            if (state.selectedIds.length >= 2) state.selectedIds.shift();
+            state.selectedIds.push(rec.id);
+          }
+          renderPlansView(panel, state);
+        },
+        onRefresh: () => renderPlansView(panel, state),
+        onDelete: (target) => {
+          state.lastDeleted = deleteSavedPlan(target.id);
+          renderPlansView(panel, state);
+        },
+      }),
+    );
+  }
+  panel.append(grid);
+  if (state.selectedIds.length === 2) {
+    const a = records.find((r) => r.id === state.selectedIds[0]);
+    const b = records.find((r) => r.id === state.selectedIds[1]);
+    if (a && b) panel.append(buildCompareView(a, b));
+  }
 }
 
 /**
@@ -153,64 +206,7 @@ function buildSavedCard(rec: SavedPlanRecord, cbs: CardCallbacks): HTMLElement {
 export function buildMyPlansPanel(plan: FinalPlan): HTMLElement {
   saveFinishedPlan(plan);
   const panel = el('div', { className: 'ag1-saved-panel' });
-  const selectedIds: string[] = [];
-  let lastDeleted: SavedPlanRecord | null = null;
-
-  const render = (): void => {
-    clear(panel);
-    const records = loadSavedPlans();
-    panel.append(
-      el('h3', {
-        className: 'ag1-judge-title',
-        text: `Saved Plans (${String(records.length)} / 20)`,
-      }),
-    );
-    if (lastDeleted) {
-      const undoBar = el('div', { className: 'ag1-edit-toolbar', attrs: { role: 'status' } });
-      const undoBtn = el('button', {
-        className: 'btn btn-secondary',
-        text: 'Undo delete',
-        attrs: { type: 'button' },
-      });
-      undoBtn.addEventListener('click', () => {
-        if (lastDeleted) restoreSavedPlan(lastDeleted);
-        lastDeleted = null;
-        render();
-      });
-      undoBar.append(el('span', { text: `Deleted ${lastDeleted.id}` }), undoBtn);
-      panel.append(undoBar);
-    }
-    const grid = el('div', { className: 'ag1-audit-grid' });
-    for (const rec of records) {
-      grid.append(
-        buildSavedCard(rec, {
-          isSelected: selectedIds.includes(rec.id),
-          onToggleCompare: () => {
-            const idx = selectedIds.indexOf(rec.id);
-            if (idx >= 0) selectedIds.splice(idx, 1);
-            else {
-              if (selectedIds.length >= 2) selectedIds.shift();
-              selectedIds.push(rec.id);
-            }
-            render();
-          },
-          onRefresh: render,
-          onDelete: (target) => {
-            lastDeleted = deleteSavedPlan(target.id);
-            render();
-          },
-        }),
-      );
-    }
-    panel.append(grid);
-    if (selectedIds.length === 2) {
-      const a = records.find((r) => r.id === selectedIds[0]);
-      const b = records.find((r) => r.id === selectedIds[1]);
-      if (a && b) panel.append(buildCompareView(a, b));
-    }
-  };
-
-  render();
+  renderPlansView(panel, { selectedIds: [], lastDeleted: null });
   return panel;
 }
 

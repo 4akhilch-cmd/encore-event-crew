@@ -227,6 +227,33 @@ function applyCrewBoxMode(
   speakBtn.classList.toggle('is-hidden', plan === null);
 }
 
+const EXAMPLE_CHIPS: readonly string[] = [
+  'Mere bhai ki shaadi, 300 log, 8 lakh, 14 Feb, Hyderabad garden',
+  'Office party for 80 people on Friday, budget 1.5 lakh',
+  'What if 50 more guests?',
+  'What if it rains?',
+];
+
+function buildExampleChips(textarea: HTMLTextAreaElement): HTMLElement {
+  const wrap = el('div', {
+    className: 'ag1-example-chips',
+    attrs: { 'aria-label': 'Example prompts' },
+  });
+  for (const text of EXAMPLE_CHIPS) {
+    const chip = el('button', {
+      className: 'ag1-example-chip',
+      text,
+      attrs: { type: 'button' },
+    });
+    chip.addEventListener('click', () => {
+      textarea.value = text;
+      textarea.focus();
+    });
+    wrap.append(chip);
+  }
+  return wrap;
+}
+
 /**
  * Creates the "Tell the crew" / "Ask the crew" box mounted above the event form.
  * @param bridge Form callbacks for populating and highlighting parsed fields.
@@ -272,6 +299,6 @@ export function createTellCrewBox(bridge: TellCrewFormBridge): HTMLElement {
     });
   });
 
-  box.append(heading, label, textarea, controls, output);
+  box.append(heading, buildExampleChips(textarea), label, textarea, controls, output);
   return box;
 }
