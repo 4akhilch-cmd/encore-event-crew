@@ -116,7 +116,7 @@ export function buildBudgetDonut(lines: readonly BudgetLine[]): {
 function buildHealthAndBudgetTiles(plan: FinalPlan): readonly CockpitKpi[] {
   const health = evaluatePlanHealth(plan);
   const mc = runBudgetMonteCarlo(plan.budget, plan.input.budget);
-  const probPct = Math.round(mc.probWithinBudget);
+  const probPct = Math.round(mc.probWithinBudget * PERCENT_SCALE);
   return [
     {
       id: 'health',

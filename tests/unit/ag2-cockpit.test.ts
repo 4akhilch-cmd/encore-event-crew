@@ -83,6 +83,9 @@ describe('ui/ag2/cockpit', () => {
       'vendors',
     ]);
     expect(data.tiles.find((t) => t.id === 'vendors')?.valueText).toBe('1 / 4');
+    const odds = data.tiles.find((t) => t.id === 'budget-odds')?.numericTarget ?? -1;
+    expect(odds).toBeGreaterThan(1); // a percentage (0-100), not a 0-1 fraction
+    expect(odds).toBeLessThanOrEqual(100);
     expect(data.tiles.find((t) => t.id === 'countdown')?.extraItems).toHaveLength(3);
     expect(data.donutSlices).toHaveLength(4);
     expect(data.donutGradient).toContain('conic-gradient(');
