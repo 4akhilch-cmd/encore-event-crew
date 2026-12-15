@@ -104,6 +104,7 @@ export const EVENT = {
   maxGuests: 10_000,
   maxYearsAhead: 3,
   maxNotesChars: 300,
+  maxCityChars: 60,
   maxTextChars: 160,
   maxScheduleItems: 20,
   maxBudgetLines: 12,
@@ -172,4 +173,27 @@ export const BASELINE_TIMING = {
 export const REPAIR_CONFIG = {
   reservedBudgetSlots: 2,
   defaultSlotWeight: 1,
+} as const;
+
+/** Twelve major Indian cities offered as autocomplete suggestions and parser targets. */
+export const INDIAN_CITIES = [
+  'Hyderabad',
+  'Bengaluru',
+  'Mumbai',
+  'Delhi',
+  'Chennai',
+  'Kolkata',
+  'Pune',
+  'Ahmedabad',
+  'Jaipur',
+  'Kochi',
+  'Chandigarh',
+  'Lucknow',
+] as const;
+
+/** Optional-field defaults for the one-click example preset. */
+export const EXAMPLE_EXTRAS = {
+  city: 'Hyderabad',
+  venue: 'outdoor' as const,
+  startTime: '18:00',
 } as const;

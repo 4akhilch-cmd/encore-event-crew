@@ -131,14 +131,63 @@ describe('ui/form-validate', () => {
     expect(res.errors.guests).toBeTruthy();
     expect(res.errors.notes).toBeTruthy();
   });
+
+  it('validates optional city, venue, and startTime fields', () => {
+    const ok = validateEventForm(
+      {
+        eventType: 'wedding',
+        eventDate: '2027-02-22',
+        budget: '600000',
+        guests: '150',
+        notes: '',
+        city: '  Hyderabad  ',
+        venue: 'outdoor',
+        startTime: '18:00',
+      },
+      '2026-12-09',
+    );
+    expect(ok.errors).toEqual({});
+    expect(ok.input?.city).toBe('Hyderabad');
+    expect(ok.input?.venue).toBe('outdoor');
+    expect(ok.input?.startTime).toBe('18:00');
+
+    const bad = validateEventForm(
+      {
+        eventType: 'wedding',
+        eventDate: '2027-02-22',
+        budget: '600000',
+        guests: '150',
+        notes: '',
+        city: 'Hyd_99',
+        venue: 'garden',
+        startTime: '99:99',
+      },
+      '2026-12-09',
+    );
+    expect(bad.input).toBeNull();
+    expect(bad.errors.city).toBeTruthy();
+    expect(bad.errors.venue).toBeTruthy();
+    expect(bad.errors.startTime).toBeTruthy();
+  });
 });
 
 describe('ui/share', () => {
-  it('round-trips valid EventInput including Unicode notes via #plan= hash', () => {
-    const inputWithUnicode: EventInput = { ...SAMPLE_INPUT, notes: 'Sangeet ₹6L — 150 guests' };
-    const hash = encodePlanHash(inputWithUnicode);
+  it('round-trips valid EventInput including Unicode notes and optional fields via #plan= hash', () => {
+    const inputWithExtras: EventInput = {
+      ...SAMPLE_INPUT,
+      notes: 'Sangeet ₹6L — 150 guests',
+      city: 'Hyderabad',
+      venue: 'outdoor',
+      startTime: '18:00',
+    };
+    const hash = encodePlanHash(inputWithExtras);
     expect(hash.startsWith('#plan=')).toBe(true);
-    expect(decodePlanHash(hash, '2026-12-09')).toEqual(inputWithUnicode);
+    expect(decodePlanHash(hash, '2026-12-09')).toEqual(inputWithExtras);
+  });
+
+  it('still loads legacy #plan= links without city, venue, or startTime', () => {
+    const legacyHash = encodePlanHash(SAMPLE_INPUT);
+    expect(decodePlanHash(legacyHash, '2026-12-09')).toEqual(SAMPLE_INPUT);
   });
 
   it('returns null for missing, malformed, or out-of-bounds share hashes', () => {

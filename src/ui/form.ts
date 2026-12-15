@@ -3,7 +3,7 @@
  * Interactive event-input form section with inline accessible validation,
  * live notes counter, one-click example preset, and share-link hydration.
  */
-import { EVENT } from '../config';
+import { EVENT, EXAMPLE_EXTRAS } from '../config';
 import type { EventInput } from '../core/types';
 import { UI } from './constants';
 import { el } from './dom';
@@ -21,12 +21,25 @@ export interface EventFormHandle {
   setValues(input: EventInput): void;
 }
 
+function readSelectedVenue(radios: readonly HTMLInputElement[]): string {
+  return radios.find((r) => r.checked)?.value ?? '';
+}
+
+function setSelectedVenue(radios: readonly HTMLInputElement[], value: string): void {
+  for (const radio of radios) {
+    radio.checked = radio.value === value;
+  }
+}
+
 function readRawForm(fields: FormFields): RawEventForm {
   return {
     eventType: fields.eventType.value,
     eventDate: fields.eventDate.value,
     budget: fields.budget.value,
     guests: fields.guests.value,
+    city: fields.city.value,
+    venue: readSelectedVenue(fields.venueRadios),
+    startTime: fields.startTime.value,
     notes: fields.notes.value,
   };
 }
@@ -37,6 +50,9 @@ function populateFormValues(fields: FormFields, input: EventInput): void {
   fields.eventDate.value = input.eventDate;
   fields.budget.value = String(input.budget);
   fields.guests.value = String(input.guests);
+  fields.city.value = input.city ?? '';
+  setSelectedVenue(fields.venueRadios, input.venue ?? '');
+  fields.startTime.value = input.startTime ?? '';
   fields.notes.value = notes;
   fields.counter.textContent = `${String(notes.length)} / ${String(EVENT.maxNotesChars)}`;
 }
@@ -47,6 +63,9 @@ function buildExampleInput(today: string): EventInput {
     eventDate: addDaysIso(today, UI.exampleDaysAhead),
     budget: UI.exampleBudget,
     guests: UI.exampleGuests,
+    city: EXAMPLE_EXTRAS.city,
+    venue: EXAMPLE_EXTRAS.venue,
+    startTime: EXAMPLE_EXTRAS.startTime,
     notes: UI.exampleNotes,
     today,
   };
@@ -58,6 +77,9 @@ function applyErrors(fields: FormFields, errors: FormErrors): void {
     ['eventDate', fields.eventDate],
     ['budget', fields.budget],
     ['guests', fields.guests],
+    ['city', fields.city],
+    ['venue', fields.venueRadios[0] ?? fields.city],
+    ['startTime', fields.startTime],
     ['notes', fields.notes],
   ];
   let firstInvalid: HTMLElement | null = null;

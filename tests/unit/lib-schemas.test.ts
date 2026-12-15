@@ -82,6 +82,26 @@ describe('lib/schemas EventInputSchema', () => {
         .success,
     ).toBe(false);
   });
+
+  it('validates optional city, venue, and startTime fields', () => {
+    expect(
+      EventInputSchema.safeParse({
+        ...validInput,
+        city: 'Hyderabad',
+        venue: 'outdoor',
+        startTime: '18:00',
+      }).success,
+    ).toBe(true);
+    expect(EventInputSchema.safeParse({ ...validInput, city: 'New Delhi' }).success).toBe(true);
+    expect(EventInputSchema.safeParse({ ...validInput, city: 'Hyd123!' }).success).toBe(false);
+    expect(
+      EventInputSchema.safeParse({ ...validInput, city: 'a'.repeat(EVENT.maxCityChars + 1) })
+        .success,
+    ).toBe(false);
+    expect(EventInputSchema.safeParse({ ...validInput, venue: 'rooftop' }).success).toBe(false);
+    expect(EventInputSchema.safeParse({ ...validInput, startTime: '25:00' }).success).toBe(false);
+    expect(EventInputSchema.safeParse({ ...validInput, startTime: '7pm' }).success).toBe(false);
+  });
 });
 
 describe('lib/schemas request and model schemas', () => {

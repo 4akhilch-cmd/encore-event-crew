@@ -4,6 +4,7 @@
  * Every input has an explicit `<label>` and `aria-describedby` error slot.
  */
 import { EVENT } from '../config';
+import { buildOptionalEventFields } from './ag1/form-optional-fields';
 import { EVENT_TYPES, UI } from './constants';
 import { el } from './dom';
 import type { FormErrors } from './form-validate';
@@ -15,6 +16,9 @@ export interface FormFields {
   readonly eventDate: HTMLInputElement;
   readonly budget: HTMLInputElement;
   readonly guests: HTMLInputElement;
+  readonly city: HTMLInputElement;
+  readonly venueRadios: readonly HTMLInputElement[];
+  readonly startTime: HTMLInputElement;
   readonly notes: HTMLTextAreaElement;
   readonly counter: HTMLElement;
   readonly submitBtn: HTMLButtonElement;
@@ -136,6 +140,42 @@ function buildDateField() {
   });
 }
 
+function buildCoreFields() {
+  const typeField = buildSelectField();
+  const dateField = buildDateField();
+  const { budgetField, guestsField } = buildNumericInputs();
+  const notesField = buildNotesField();
+  return { typeField, dateField, budgetField, guestsField, notesField };
+}
+
+function assembleFormFields(
+  core: ReturnType<typeof buildCoreFields>,
+  opt: ReturnType<typeof buildOptionalEventFields>,
+  actions: ReturnType<typeof buildActionRow>,
+): FormFields {
+  return {
+    eventType: core.typeField.select,
+    eventDate: core.dateField.input,
+    budget: core.budgetField.input,
+    guests: core.guestsField.input,
+    city: opt.city,
+    venueRadios: opt.venueRadios,
+    startTime: opt.startTime,
+    notes: core.notesField.textarea,
+    counter: core.notesField.counter,
+    submitBtn: actions.submitBtn,
+    exampleBtn: actions.exampleBtn,
+    errors: {
+      eventType: core.typeField.errorEl,
+      eventDate: core.dateField.errorEl,
+      budget: core.budgetField.errorEl,
+      guests: core.guestsField.errorEl,
+      ...opt.errors,
+      notes: core.notesField.errorEl,
+    },
+  };
+}
+
 /**
  * Builds the complete event form element tree and returns typed field handles.
  * @returns The `<form>` element and `FormFields` references.
@@ -146,31 +186,17 @@ export function buildFormElements(): {
 } {
   const form = el('form', { className: 'planner-form', attrs: { novalidate: '' } });
   const grid = el('div', { className: 'form-grid' });
-  const typeField = buildSelectField();
-  const dateField = buildDateField();
-  const { budgetField, guestsField } = buildNumericInputs();
-  const notesField = buildNotesField();
-  grid.append(typeField.wrap, dateField.wrap, budgetField.wrap, guestsField.wrap, notesField.wrap);
-  const { actions, submitBtn, exampleBtn } = buildActionRow();
-  form.append(grid, actions);
-  return {
-    form,
-    fields: {
-      eventType: typeField.select,
-      eventDate: dateField.input,
-      budget: budgetField.input,
-      guests: guestsField.input,
-      notes: notesField.textarea,
-      counter: notesField.counter,
-      submitBtn,
-      exampleBtn,
-      errors: {
-        eventType: typeField.errorEl,
-        eventDate: dateField.errorEl,
-        budget: budgetField.errorEl,
-        guests: guestsField.errorEl,
-        notes: notesField.errorEl,
-      },
-    },
-  };
+  const core = buildCoreFields();
+  const opt = buildOptionalEventFields();
+  grid.append(
+    core.typeField.wrap,
+    core.dateField.wrap,
+    core.budgetField.wrap,
+    core.guestsField.wrap,
+    ...opt.wraps,
+    core.notesField.wrap,
+  );
+  const actions = buildActionRow();
+  form.append(grid, actions.actions);
+  return { form, fields: assembleFormFields(core, opt, actions) };
 }

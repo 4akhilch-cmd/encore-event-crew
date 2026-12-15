@@ -4,9 +4,12 @@
  * Shared by both the interactive form and shareable URL-hash hydration.
  */
 import { EVENT } from '../config';
-import type { EventInput, EventType } from '../core/types';
+import type { EventInput, EventType, VenueType } from '../core/types';
 import { EVENT_TYPES } from './constants';
 import { addYearsIso, formatRupees } from './format';
+
+const CITY_PATTERN = /^[A-Za-z ]+$/;
+const TIME_24H_PATTERN = /^([01]\d|2[0-3]):[0-5]\d$/;
 
 /** Field-level validation errors keyed by form field name. */
 export interface FormErrors {
@@ -15,6 +18,9 @@ export interface FormErrors {
   readonly budget?: string;
   readonly guests?: string;
   readonly notes?: string;
+  readonly city?: string;
+  readonly venue?: string;
+  readonly startTime?: string;
 }
 
 /** Raw string values collected from the event form controls. */
@@ -24,6 +30,9 @@ export interface RawEventForm {
   readonly budget: string;
   readonly guests: string;
   readonly notes: string;
+  readonly city?: string;
+  readonly venue?: string;
+  readonly startTime?: string;
 }
 
 interface NumericCheck {
@@ -89,6 +98,43 @@ function checkNumbers(raw: RawEventForm): {
 }
 
 /**
+ * Type guard verifying whether a string is a supported `VenueType`.
+ * @param value Candidate venue string.
+ * @returns True if `value` is `'indoor'` or `'outdoor'`.
+ */
+export function isVenueType(value: string): value is VenueType {
+  return value === 'indoor' || value === 'outdoor';
+}
+
+interface OptionalExtras {
+  readonly city?: string;
+  readonly venue?: VenueType;
+  readonly startTime?: string;
+}
+
+function validateOptionalExtras(raw: RawEventForm, errors: Record<string, string>): OptionalExtras {
+  const city = (raw.city ?? '').trim();
+  const venueRaw = (raw.venue ?? '').trim();
+  const startTime = (raw.startTime ?? '').trim();
+  if (city.length > EVENT.maxCityChars) {
+    errors['city'] = `City must be ${String(EVENT.maxCityChars)} characters or fewer.`;
+  } else if (city && !CITY_PATTERN.test(city)) {
+    errors['city'] = 'City must contain letters and spaces only.';
+  }
+  if (venueRaw && !isVenueType(venueRaw)) {
+    errors['venue'] = 'Choose indoor or outdoor.';
+  }
+  if (startTime && !TIME_24H_PATTERN.test(startTime)) {
+    errors['startTime'] = 'Enter a 24-hour time (HH:MM).';
+  }
+  return {
+    ...(city ? { city } : {}),
+    ...(isVenueType(venueRaw) ? { venue: venueRaw } : {}),
+    ...(startTime ? { startTime } : {}),
+  };
+}
+
+/**
  * Validates raw event form values against `EVENT` limits.
  * @param raw Raw form string fields.
  * @param today Client local ISO date (`YYYY-MM-DD`).
@@ -110,6 +156,7 @@ export function validateEventForm(
   if (notes.length > EVENT.maxNotesChars) {
     errors['notes'] = `Notes must be ${String(EVENT.maxNotesChars)} characters or fewer.`;
   }
+  const extras = validateOptionalExtras(raw, errors);
   if (!validType || Object.keys(errors).length > 0) return { input: null, errors };
   return {
     input: {
@@ -119,6 +166,7 @@ export function validateEventForm(
       guests: guests.value,
       today,
       ...(notes ? { notes } : {}),
+      ...extras,
     },
     errors: {},
   };

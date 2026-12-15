@@ -1,0 +1,64 @@
+/*
+ * AG1 Tools & Form Enhancements — Sketchbook theme (light & dark via tokens.css)
+ */
+
+/* ── F0: Venue segmented radio ───────────────────────────────────────────── */
+.ag1-venue-fieldset {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-inline-size: 0;
+}
+
+.ag1-venue-segment {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border: 2px solid var(--border-strong);
+  background: var(--paper);
+}
+
+.ag1-venue-item {
+  position: relative;
+  display: flex;
+}
+
+.ag1-venue-item + .ag1-venue-item {
+  border-inline-start: 2px solid var(--border-strong);
+}
+
+.ag1-venue-radio {
+  position: absolute;
+  opacity: 0;
+  inline-size: 1px;
+  block-size: 1px;
+  margin: 0;
+}
+
+.ag1-venue-opt {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-block-size: var(--target-min);
+  padding: var(--space-2);
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--ink);
+  cursor: pointer;
+  text-align: center;
+  user-select: none;
+}
+
+.ag1-venue-opt:hover {
+  background: var(--highlighter-soft);
+}
+
+.ag1-venue-radio:checked + .ag1-venue-opt {
+  background: var(--ink);
+  color: var(--on-ink);
+}
+
+.ag1-venue-radio:focus-visible + .ag1-venue-opt {
+  outline: var(--focus-ring);
+  outline-offset: -3px;
+}

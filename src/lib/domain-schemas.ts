@@ -29,6 +29,15 @@ export const EventTypeSchema = z.enum([
   'other',
 ]);
 
+/** Allowed venue settings. */
+export const VenueTypeSchema = z.enum(['indoor', 'outdoor']);
+
+/** City pattern: ASCII letters and spaces only. */
+const CITY_PATTERN = /^[A-Za-z ]+$/;
+
+/** 24-hour HH:MM time pattern. */
+const TIME_24H_PATTERN = /^([01]\d|2[0-3]):[0-5]\d$/;
+
 /** Validated event input submitted by the client. */
 export const EventInputSchema = z
   .strictObject({
@@ -37,6 +46,19 @@ export const EventInputSchema = z
     budget: z.number().int().min(EVENT.minBudget).max(EVENT.maxBudget),
     guests: z.number().int().min(EVENT.minGuests).max(EVENT.maxGuests),
     notes: z.string().trim().max(EVENT.maxNotesChars).optional(),
+    city: z
+      .string()
+      .trim()
+      .min(1)
+      .max(EVENT.maxCityChars)
+      .regex(CITY_PATTERN, 'City must contain letters and spaces only')
+      .optional(),
+    venue: VenueTypeSchema.optional(),
+    startTime: z
+      .string()
+      .trim()
+      .regex(TIME_24H_PATTERN, 'Start time must be HH:MM (24h)')
+      .optional(),
     today: IsoDateSchema,
   })
   .refine(

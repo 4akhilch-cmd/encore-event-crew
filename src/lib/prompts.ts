@@ -69,6 +69,12 @@ function formatEventFacts(input: EventInput): string {
     `Guests: ${String(input.guests)}`,
     `Total budget: ₹${String(input.budget)} (₹${String(budgetPerGuest)} per guest)`,
   ];
+  const settingParts = [
+    input.city ? `City: ${input.city}` : '',
+    input.venue ? `Venue: ${input.venue}` : '',
+    input.startTime ? `Start time: ${input.startTime}` : '',
+  ].filter(Boolean);
+  if (settingParts.length > 0) lines.push(settingParts.join(' | '));
   const notes = input.notes?.trim() ?? '';
   if (notes.length > 0) {
     lines.push(`User notes:\n${wrapUserInput(notes, EVENT.maxNotesChars)}`);

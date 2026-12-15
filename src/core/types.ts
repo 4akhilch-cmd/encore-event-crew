@@ -9,7 +9,10 @@
 export type EventType =
   'wedding' | 'birthday' | 'conference' | 'corporate' | 'party' | 'meetup' | 'other';
 
-/** The four required user inputs (+ optional notes and the client's date). */
+/** Whether the event venue is indoor or outdoor. */
+export type VenueType = 'indoor' | 'outdoor';
+
+/** The four required user inputs (+ optional details and the client's date). */
 export interface EventInput {
   readonly eventType: EventType;
   /** Event date, ISO `YYYY-MM-DD`. */
@@ -18,6 +21,12 @@ export interface EventInput {
   readonly budget: number;
   readonly guests: number;
   readonly notes?: string;
+  /** Optional city name (letters and spaces, max 60 chars). */
+  readonly city?: string;
+  /** Optional indoor/outdoor venue preference. */
+  readonly venue?: VenueType;
+  /** Optional 24-hour start time (`HH:MM`). */
+  readonly startTime?: string;
   /** "Today" as `YYYY-MM-DD` (client local date, clamped on the server). */
   readonly today: string;
 }

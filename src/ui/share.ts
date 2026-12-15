@@ -49,6 +49,9 @@ export function encodePlanHash(input: EventInput): string {
     budget: input.budget,
     guests: input.guests,
     ...(input.notes ? { notes: input.notes } : {}),
+    ...(input.city ? { city: input.city } : {}),
+    ...(input.venue ? { venue: input.venue } : {}),
+    ...(input.startTime ? { startTime: input.startTime } : {}),
   };
   return `${UI.shareHashPrefix}${toBase64Url(JSON.stringify(payload))}`;
 }
@@ -77,6 +80,9 @@ export function decodePlanHash(hash: string, today: string): EventInput | null {
       budget: typeof parsed['budget'] === 'number' ? String(parsed['budget']) : '',
       guests: typeof parsed['guests'] === 'number' ? String(parsed['guests']) : '',
       notes: typeof parsed['notes'] === 'string' ? parsed['notes'] : '',
+      city: typeof parsed['city'] === 'string' ? parsed['city'] : '',
+      venue: typeof parsed['venue'] === 'string' ? parsed['venue'] : '',
+      startTime: typeof parsed['startTime'] === 'string' ? parsed['startTime'] : '',
     },
     today,
   );
