@@ -21,9 +21,9 @@ export function readStoredTheme(storage: Pick<Storage, 'getItem'> | undefined): 
   }
 }
 
-/** Resolves the theme in effect: the pinned one, else the system preference. */
-export function resolveTheme(stored: Theme | null, prefersDark: boolean): Theme {
-  return stored ?? (prefersDark ? 'dark' : 'light');
+/** Resolves the theme in effect: the stored choice wins, else Sketchbook Light by default. */
+export function resolveTheme(stored: Theme | null): Theme {
+  return stored ?? 'light';
 }
 
 /** Returns the opposite theme. */
@@ -37,8 +37,7 @@ export function nextTheme(current: Theme): Theme {
  */
 export function createThemeToggle(): HTMLButtonElement {
   const storage = typeof localStorage === 'undefined' ? undefined : localStorage;
-  const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-  let current = resolveTheme(readStoredTheme(storage), prefersDark);
+  let current = resolveTheme(readStoredTheme(storage));
   const button = el('button', {
     className: 'btn theme-toggle',
     attrs: { type: 'button' },

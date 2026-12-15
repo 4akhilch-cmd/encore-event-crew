@@ -73,7 +73,7 @@
 }
 
 :root {
-  color-scheme: light dark;
+  color-scheme: light;
 
   /* Sketchbook surface & ink palette */
   --paper: light-dark(#f5f0e3, #101522);
@@ -94,7 +94,8 @@
   --green-tint: light-dark(#e3f6ea, #122d26);
   --highlighter-soft: light-dark(rgb(255 225 74 / 64%), rgb(255 225 74 / 18%));
   --highlighter-bar: light-dark(rgb(255 216 58 / 80%), rgb(255 216 58 / 45%));
-  --tape: light-dark(rgb(236 222 170 / 82%), rgb(232 206 128 / 28%));
+  --tape: light-dark(rgb(236 222 170 / 82%), rgb(232 206 128 / 36%));
+  --pen-glow: light-dark(transparent, rgb(255 107 99 / 34%));
   --tape-pink: light-dark(rgb(245 198 194 / 75%), rgb(255 133 126 / 24%));
   --tape-blue: light-dark(rgb(198 216 248 / 75%), rgb(138 180 255 / 24%));
   --rule-line: light-dark(rgb(18 18 18 / 20%), rgb(200 214 245 / 20%));

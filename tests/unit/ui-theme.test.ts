@@ -21,10 +21,10 @@ describe('theme helpers', () => {
     expect(readStoredTheme(blocked)).toBeNull();
   });
 
-  it('prefers the pinned theme over the system preference', () => {
-    expect(resolveTheme('light', true)).toBe('light');
-    expect(resolveTheme(null, true)).toBe('dark');
-    expect(resolveTheme(null, false)).toBe('light');
+  it('defaults first visit to light and honours stored theme choice', () => {
+    expect(resolveTheme('dark')).toBe('dark');
+    expect(resolveTheme('light')).toBe('light');
+    expect(resolveTheme(null)).toBe('light');
   });
 
   it('toggles between light and dark', () => {

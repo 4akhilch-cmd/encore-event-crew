@@ -4,16 +4,41 @@
  * with offset shadows, highlighter hovers, and the Devil's Advocate's red pen.
  */
 
-/* ── Paper ────────────────────────────────────────────────────────────────── */
+/* ── Paper (light dot-grid + grain; dark notebook-at-night ruled lines) ───── */
 body {
   background-color: var(--paper);
   background-image:
+    url('/textures/paper-grain.svg'),
     radial-gradient(1200px 720px at 50% 35%, transparent 58%, var(--paper-vignette) 100%),
     radial-gradient(circle, var(--paper-dot) 1px, transparent 1.4px);
   background-size:
+    120px 120px,
     100% 100%,
     24px 24px;
   background-attachment: fixed;
+}
+
+html[data-theme='dark'] body {
+  background-image:
+    url('/textures/paper-grain.svg'),
+    repeating-linear-gradient(
+      to bottom,
+      transparent 0,
+      transparent 27px,
+      rgb(138 180 255 / 8%) 28px
+    ),
+    radial-gradient(1200px 720px at 50% 35%, transparent 52%, var(--paper-vignette) 100%);
+  background-size:
+    120px 120px,
+    100% 28px,
+    100% 100%;
+}
+
+html[data-theme='dark'] .brand-mark,
+html[data-theme='dark'] .stamp-reject {
+  box-shadow:
+    var(--shadow-card-sm),
+    0 0 12px var(--pen-glow);
 }
 
 ::selection {
