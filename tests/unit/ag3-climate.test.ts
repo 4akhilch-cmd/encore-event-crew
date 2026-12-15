@@ -8,6 +8,7 @@ import {
   type ClimateResponse,
 } from '../../src/core/ag3/climate';
 import {
+  createCachedGetEndpoint,
   fetchValidatedJson,
   guardGetRequest,
   readQueryParam,
@@ -136,6 +137,44 @@ describe('lib/ag3/fetch-helpers', () => {
         errorMessage: 'timed out',
       }),
     ).rejects.toThrow('timed out');
+  });
+
+  it('handles non-UpstreamError fallback and default fetchFn in createCachedGetEndpoint', async () => {
+    const prevFetch = globalThis.fetch;
+    try {
+      globalThis.fetch = vi.fn(() =>
+        Promise.resolve(new Response(JSON.stringify({ ok: true }), { status: 200 })),
+      );
+      const okEndpoint = createCachedGetEndpoint({
+        cacheTtlMs: 5000,
+        invalidQueryMessage: 'bad',
+        fallbackErrorMessage: 'fallback err',
+        parseQuery: () => ({ id: '1' }),
+        cacheKey: (q) => q.id,
+        load: async (_q, fn) => {
+          const r = await fn('https://example.test/ok');
+          return (await r.json()) as { ok: boolean };
+        },
+      });
+      const okOut = makeFakeResponse();
+      await okEndpoint({ method: 'GET', headers: {} }, okOut.res);
+      expect(okOut.res.statusCode).toBe(200);
+
+      const errEndpoint = createCachedGetEndpoint({
+        cacheTtlMs: 5000,
+        invalidQueryMessage: 'bad',
+        fallbackErrorMessage: 'fallback err',
+        parseQuery: () => ({ id: '2' }),
+        cacheKey: (q) => q.id,
+        load: () => Promise.reject(new Error('unexpected boom')),
+      });
+      const errOut = makeFakeResponse();
+      await errEndpoint({ method: 'GET', headers: {} }, errOut.res);
+      expect(errOut.res.statusCode).toBe(502);
+      expect(errOut.json()).toEqual({ error: 'fallback err' });
+    } finally {
+      globalThis.fetch = prevFetch;
+    }
   });
 });
 

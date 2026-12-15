@@ -37,6 +37,9 @@ describe('core/ag3/drills', () => {
     const drills = buildPlanBDrills(plan);
     expect(drills.find((d) => d.id === 'extra-guests')?.mostLikely).toBe(true);
     expect(drills.find((d) => d.id === 'heavy-rain')?.message).toContain('your city');
+
+    const emptyBudget = buildPlanBDrills({ ...plan, budget: [] });
+    expect(emptyBudget.find((d) => d.id === 'vendor-cancels')?.moneyToMove).toBeGreaterThan(0);
   });
 });
 

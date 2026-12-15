@@ -54,7 +54,7 @@ function encodeDataCodewords(bytes: Uint8Array, spec: QrVersionSpec): number[] {
   const codewords: number[] = [];
   for (let i = 0; i < bits.length; i += 8) {
     let byte = 0;
-    for (let j = 0; j < 8; j += 1) byte = (byte << 1) | (bits[i + j] ?? 0);
+    for (let j = 0; j < 8; j += 1) byte = (byte << 1) | Number(bits[i + j]);
     codewords.push(byte);
   }
   let toggle = true;
@@ -200,7 +200,7 @@ function placeDataBits(
         if (isFunc[row]?.[col]) continue;
         const bit =
           bitIdx < totalBits
-            ? (((codewords[bitIdx >>> 3] ?? 0) >>> (7 - (bitIdx & 7))) & 1) !== 0
+            ? ((Number(codewords[bitIdx >>> 3]) >>> (7 - (bitIdx & 7))) & 1) !== 0
             : false;
         bitIdx += 1;
         const gRow = grid[row];
@@ -218,7 +218,7 @@ function scoreMatrix(grid: readonly (readonly boolean[])[]): number {
   for (let r = 0; r < size; r += 1) {
     let run = 1;
     for (let c = 0; c < size; c += 1) {
-      const cur = grid[r]?.[c] ?? false;
+      const cur = Boolean(grid[r]?.[c]);
       if (cur) dark += 1;
       if (c > 0 && cur === grid[r]?.[c - 1]) {
         run += 1;
