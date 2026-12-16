@@ -1,13 +1,16 @@
 /**
  * @module ui/hero
- * Masthead, split hero with animated argument vignette, primary/demo CTAs,
- * trust strip, and landing narrative sections.
+ * Encore Utsav masthead and split hero: genda-phool toran, Diwali string lights,
+ * occasion chips, Baloo 2 headline with marigold underline, CTAs, trust row,
+ * and floating argument preview card over a gold rangoli mandala.
  */
 import { APP } from '../config';
 import { startDemo } from './ag1/demo';
 import { buildHeroVignette } from './ag2/hero-vignette';
 import { buildLandingStory } from './ag2/landing-story';
 import { el } from './dom';
+import { buildStringLights, buildToran } from './festive';
+import { buildIcon, type IconName } from './icons';
 import { createThemeToggle } from './theme';
 
 /** One step of the crew explainer shown under the headline. */
@@ -24,7 +27,7 @@ export const HERO_STEPS: readonly HeroStep[] = [
     badge: 'M',
     badgeClass: 'agent-avatar-mastermind',
     title: 'Mastermind',
-    body: 'Breaks your event into schedule, budget and checklist briefs.',
+    body: 'Breaks your celebration into schedule, budget and checklist briefs.',
   },
   {
     badge: 'W',
@@ -36,8 +39,22 @@ export const HERO_STEPS: readonly HeroStep[] = [
     badge: 'D',
     badgeClass: 'agent-avatar-advocate',
     title: "Devil's Advocate",
-    body: 'Checks every rupee and date in red pen. Wrong work goes back.',
+    body: 'Checks every rupee and date against hard rules. Wrong work goes back.',
   },
+];
+
+const HERO_OCCASIONS: readonly { readonly label: string; readonly icon: IconName }[] = [
+  { label: 'Shaadi', icon: 'rings' },
+  { label: 'Sangeet', icon: 'music' },
+  { label: 'Birthday', icon: 'cake' },
+  { label: 'Office party', icon: 'briefcase' },
+  { label: 'Pooja', icon: 'sparkles' },
+];
+
+const TRUST_ITEMS: readonly { readonly label: string; readonly icon: IconName }[] = [
+  { label: 'Every rupee checked by rules', icon: 'rupee' },
+  { label: 'No sign-up', icon: 'shield-check' },
+  { label: 'Free', icon: 'sparkles' },
 ];
 
 function buildBrandBar(): HTMLElement {
@@ -45,10 +62,20 @@ function buildBrandBar(): HTMLElement {
   bar.append(
     el('span', { className: 'brand-mark', text: 'E', attrs: { 'aria-hidden': 'true' } }),
     el('span', { className: 'brand-name', text: APP.name }),
-    el('span', { className: 'brand-tag', text: 'Multi-Agent Event Planner' }),
+    el('span', { className: 'brand-tag', text: 'AI Celebration Crew' }),
     createThemeToggle(),
   );
   return bar;
+}
+
+function buildOccasionRow(): HTMLElement {
+  const row = el('div', { className: 'hero-occasion-row', attrs: { 'aria-hidden': 'true' } });
+  for (const item of HERO_OCCASIONS) {
+    const chip = el('span', { className: 'chip hero-occasion-chip' });
+    chip.append(buildIcon(item.icon, 14), document.createTextNode(item.label));
+    row.append(chip);
+  }
+  return row;
 }
 
 function buildHeadline(): HTMLHeadingElement {
@@ -93,26 +120,32 @@ function buildHeroCtas(): HTMLElement {
   return row;
 }
 
-/** Builds the page header: brand bar, split hero with vignette, CTAs, and trust strip. */
+function buildTrustRow(): HTMLElement {
+  const row = el('ul', { className: 'hero-trust-list' });
+  for (const item of TRUST_ITEMS) {
+    const li = el('li', { className: 'hero-trust-item' });
+    li.append(buildIcon(item.icon, 16), el('span', { text: item.label }));
+    row.append(li);
+  }
+  return row;
+}
+
+/** Builds the page header: toran garland, brand bar, split hero with vignette, CTAs, and trust row. */
 export function buildHero(): HTMLElement {
   const header = el('header', { className: 'hero' });
+  const toranWrap = el('div', { className: 'festive-toran-wrap' });
+  toranWrap.append(buildToran(), buildStringLights());
+
   const grid = el('div', { className: 'hero-grid' });
   const copy = el('div', { className: 'hero-copy' });
   const sub = el('p', {
     className: 'hero-subtitle',
-    text: 'Enter your event type, date, budget and guest count. Three AI agents build your schedule, budget split and checklist — and check each other in red pen before you see it.',
+    text: 'Share your celebration, date, budget, and guest count. Three AI planners draft your schedule, exact-sum rupee budget, and checklist — and send bad drafts back before you see them.',
   });
-  const note = el('p', {
-    className: 'hero-note',
-    text: 'One of them is paid to doubt the other two.',
-  });
-  const trust = el('p', {
-    className: 'hero-trust',
-    text: 'Rules check every rupee · Works offline · No sign-up · Open source',
-  });
-  copy.append(buildHeadline(), sub, note, buildHeroCtas(), trust);
+  copy.append(buildOccasionRow(), buildHeadline(), sub, buildHeroCtas(), buildTrustRow());
   grid.append(copy, buildHeroVignette());
-  header.append(buildBrandBar(), grid);
+  header.append(toranWrap, buildBrandBar(), grid);
+
   const top = el('div', { className: 'landing-top' });
   top.append(header, buildLandingStory());
   return top;

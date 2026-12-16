@@ -1,12 +1,14 @@
 /**
  * @module ui/ag2/hero-vignette
- * Live animated "argument vignette" in the hero: Mastermind, Workhorse, and
- * Devil's Advocate pass a mini plan card whose draft total genuinely exceeds
- * the ₹6,00,000 cap (₹6,42,000), gets circled in red + stamped SENT BACK,
- * rewritten to ₹6,00,000 (incl. 6% reserve), and stamped APPROVED.
+ * Live animated Utsav preview card in the hero: sits on a gold rangoli mandala,
+ * displays the three 44px circular agent avatars, highlights the ₹42,000 overrun
+ * with a sindoor pill ("₹42,000 over → sent back"), rewrites to ₹6,00,000,
+ * and shows an Approved check pill.
  */
 import { el } from '../dom';
+import { buildRangoliMandala } from '../festive';
 import { formatRupees } from '../format';
+import { type AgentKey, buildAgentAvatar, buildIcon } from '../icons';
 
 /** One budget line displayed in the hero argument vignette. */
 export interface VignetteLine {
@@ -32,32 +34,33 @@ export const VIGNETTE_DATA: {
 };
 
 const AGENT_BADGES: readonly {
-  readonly code: string;
+  readonly id: AgentKey;
   readonly name: string;
   readonly role: string;
   readonly cls: string;
 }[] = [
-  { code: 'M', name: 'Mastermind', role: 'Blue ink', cls: 'vignette-agent-mastermind' },
-  { code: 'W', name: 'Workhorse', role: 'Pencil', cls: 'vignette-agent-workhorse' },
-  { code: 'D', name: "Devil's Advocate", role: 'Red pen', cls: 'vignette-agent-advocate' },
+  { id: 'mastermind', name: 'Mastermind', role: 'Plans', cls: 'vignette-agent-mastermind' },
+  { id: 'workhorse', name: 'Workhorse', role: 'Drafts', cls: 'vignette-agent-workhorse' },
+  { id: 'advocate', name: "Devil's Advocate", role: 'Audits', cls: 'vignette-agent-advocate' },
 ];
 
 function buildAgentStrip(): HTMLElement {
   const row = el('div', { className: 'vignette-agents', attrs: { 'aria-hidden': 'true' } });
   for (const agent of AGENT_BADGES) {
     const chip = el('div', { className: `vignette-agent ${agent.cls}` });
-    chip.append(
-      el('span', { className: 'vignette-monogram', text: agent.code }),
+    const meta = el('div', { className: 'vignette-agent-meta' });
+    meta.append(
       el('span', { className: 'vignette-agent-name', text: agent.name }),
-      el('span', { className: 'vignette-agent-ink', text: agent.role }),
+      el('span', { className: 'vignette-agent-role', text: agent.role }),
     );
+    chip.append(buildAgentAvatar(agent.id, 18), meta);
     row.append(chip);
   }
   return row;
 }
 
 function buildSwappingValue(oldAmount: number, newAmount: number): HTMLElement {
-  const wrap = el('span', { className: 'vignette-val-swap mono' });
+  const wrap = el('span', { className: 'vignette-val-swap' });
   wrap.append(
     el('span', { className: 'vignette-val-old', text: formatRupees(oldAmount) }),
     el('span', { className: 'vignette-val-new', text: formatRupees(newAmount) }),
@@ -75,7 +78,7 @@ function buildVignetteLinesList(draftTotal: number, finalTotal: number): HTMLULi
       el('span', { text: line.label }),
       line.argued
         ? buildSwappingValue(line.draftAmount, line.finalAmount)
-        : el('span', { className: 'mono', text: formatRupees(line.finalAmount) }),
+        : el('span', { className: 'vignette-val-fixed', text: formatRupees(line.finalAmount) }),
     );
     list.append(li);
   }
@@ -96,23 +99,22 @@ function buildMiniPlanCard(): HTMLElement {
       className: 'vignette-card-title',
       text: `Wedding · ${String(VIGNETTE_DATA.guests)} guests · ${formatRupees(VIGNETTE_DATA.cap)} cap`,
     }),
-    el('span', { className: 'vignette-card-round', text: 'Budget draft' }),
+    el('span', { className: 'chip vignette-card-round', text: 'Budget audit' }),
   );
-  const note = el('p', {
-    className: 'vignette-margin-note',
-    text: `${formatRupees(overrun)} over cap — sent back!`,
-  });
   const stamps = el('div', { className: 'vignette-stamps', attrs: { 'aria-hidden': 'true' } });
-  stamps.append(
-    el('span', { className: 'stamp stamp-reject vignette-stamp-reject', text: 'SENT BACK' }),
-    el('span', { className: 'stamp stamp-approve vignette-stamp-approve', text: 'APPROVED' }),
-  );
-  card.append(header, buildVignetteLinesList(draftTotal, finalTotal), note, stamps);
+  const rejectPill = el('span', {
+    className: 'stamp stamp-reject vignette-stamp-reject',
+    text: `${formatRupees(overrun)} over → sent back`,
+  });
+  const approvePill = el('span', { className: 'stamp stamp-approve vignette-stamp-approve' });
+  approvePill.append(buildIcon('check', 14), el('span', { text: 'Approved' }));
+  stamps.append(rejectPill, approvePill);
+  card.append(header, buildVignetteLinesList(draftTotal, finalTotal), stamps);
   return card;
 }
 
 /**
- * Builds the live hero argument vignette with a pause/resume toggle.
+ * Builds the live hero argument preview card with a pause/resume toggle over a rangoli mandala.
  * @returns Vignette container element.
  */
 export function buildHeroVignette(): HTMLElement {
@@ -121,7 +123,7 @@ export function buildHeroVignette(): HTMLElement {
     attrs: { 'aria-label': 'Live preview of the three agents arguing over a budget' },
   });
   const topBar = el('div', { className: 'vignette-topbar' });
-  topBar.append(el('span', { className: 'vignette-eyebrow', text: 'Live margin check · 8s loop' }));
+  topBar.append(el('span', { className: 'vignette-eyebrow', text: 'Live budget audit · 8s loop' }));
   const pauseBtn = el('button', {
     className: 'vignette-pause-btn',
     text: 'Pause',
@@ -137,6 +139,13 @@ export function buildHeroVignette(): HTMLElement {
     );
   });
   topBar.append(pauseBtn);
-  wrap.append(topBar, buildAgentStrip(), buildMiniPlanCard());
+  const stage = el('div', { className: 'vignette-stage' });
+  stage.append(
+    buildRangoliMandala('vignette-mandala'),
+    topBar,
+    buildAgentStrip(),
+    buildMiniPlanCard(),
+  );
+  wrap.append(stage);
   return wrap;
 }
