@@ -390,6 +390,93 @@
   font-weight: 700;
 }
 
+/* ── M5: Arch-framed Verdict Banner with 3D Sindoor Wax Seal ("शुभ") ──────── */
+.verdict-strip {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--space-2);
+  padding: var(--space-4) var(--space-5);
+  border-radius: 32px 32px 18px 18px;
+  border: 2px solid var(--gold-ornament);
+  background: var(--mehendi-tint);
+  box-shadow: var(--shadow-md);
+}
+
+.verdict-mandala {
+  position: absolute;
+  inset-inline-end: -36px;
+  inset-block-start: -44px;
+  width: 170px;
+  height: 170px;
+  opacity: 0.14;
+  pointer-events: none;
+}
+
+.verdict-avatars,
+.verdict-text,
+.verdict-badge-row {
+  position: relative;
+  z-index: 1;
+}
+
+.verdict-avatars .utsav-avatar {
+  margin-inline-end: -8px;
+  border-color: var(--surface);
+}
+
+.verdict-avatars .utsav-avatar:last-child {
+  margin-inline-end: 0;
+}
+
+.verdict-badge-row {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.verdict-diyas {
+  display: none;
+  flex: none;
+}
+
+html[data-theme='dark'] .verdict-diyas {
+  display: inline-block;
+}
+
+.verdict-wax-seal {
+  width: 68px;
+  height: 68px;
+  flex: none;
+  filter: drop-shadow(0 8px 14px rgb(100 10 10 / 35%));
+  transform: rotate(-4deg);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .verdict-wax-seal {
+    animation: mela-wax-drop 340ms var(--ease-out) both;
+  }
+}
+
+@keyframes mela-wax-drop {
+  0% {
+    opacity: 0;
+    transform: translateY(-22px) scale(1.5) rotate(-14deg);
+  }
+  70% {
+    opacity: 1;
+    transform: translateY(2px) scale(0.94) rotate(-3deg);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1) rotate(-4deg);
+  }
+}
+
 /* ── Mobile & Tablet: collapse rail into sticky group switcher ────────────── */
 @media (max-width: 1023px) {
   .results-app-grid {

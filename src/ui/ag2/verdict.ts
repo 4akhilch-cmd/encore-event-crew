@@ -6,7 +6,7 @@
  */
 import type { AgentEvent, FinalPlan } from '../../core/types';
 import { el } from '../dom';
-import { buildDiyas, buildRangoliMandala } from '../festive';
+import { buildDiyas, buildRangoliMandala, buildWaxSeal } from '../festive';
 import { formatRupees } from '../format';
 import { type AgentKey, buildAgentAvatar, buildIcon } from '../icons';
 import { parseRupeeDiffSegments } from './rupee-diff';
@@ -95,7 +95,7 @@ export function buildCrewVerdictStrip(plan: FinalPlan): HTMLElement {
   const badgeRow = el('div', { className: 'verdict-badge-row' });
   const stamp = el('span', { className: 'stamp stamp-approve verdict-stamp' });
   stamp.append(buildIcon('check', 15), el('span', { text: 'Approved' }));
-  badgeRow.append(buildDiyas('verdict-diyas'), stamp);
+  badgeRow.append(buildDiyas('verdict-diyas'), stamp, buildWaxSeal('verdict-wax-seal'));
   strip.append(buildRangoliMandala('verdict-mandala'), avatars, text, badgeRow);
   return strip;
 }
