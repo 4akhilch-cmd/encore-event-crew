@@ -6,8 +6,13 @@
  * 3. Occasion marquee in huge Rozha One poster type on a full-bleed peacock wall
  */
 import { el } from '../dom';
-import { attachPointerTilt, buildTruckArtBorder } from '../festive';
-import { buildIcon, type IconName, occasionIconName } from '../icons';
+import {
+  attachPointerTilt,
+  buildJaaliCorners,
+  buildLotusBullet,
+  buildLotusDivider,
+} from '../festive';
+import { buildIcon, type IconName } from '../icons';
 
 interface StoryStep {
   readonly num: string;
@@ -34,7 +39,7 @@ const STORY_STEPS: readonly StoryStep[] = [
   {
     num: '02',
     title: 'Watch them argue',
-    body: "Karigar builds in parallel while Mausi, the critic, audits every line against hard rules.",
+    body: 'Karigar builds in parallel while Mausi, the critic, audits every line against hard rules.',
     icon: 'magnifier',
     accentClass: 'story-card-marigold',
   },
@@ -124,21 +129,21 @@ function buildStorySection(): HTMLElement {
 
 function buildOccasionsMarquee(): HTMLElement {
   const section = el('section', {
-    className: 'occasions-section wall-peacock full-bleed',
+    className: 'occasions-section',
     attrs: { 'aria-label': 'Supported occasions' },
   });
   const strip = el('div', { className: 'occasion-marquee', attrs: { tabindex: '0' } });
   const track = el('ul', { className: 'occasion-track' });
   for (const occasion of OCCASIONS) {
     const pill = el('li', { className: 'occasion-pill' });
-    pill.append(buildIcon(occasionIconName(occasion), 22), el('span', { text: occasion }));
+    pill.append(buildLotusBullet(), el('span', { text: occasion }));
     track.append(pill);
   }
   const clone = track.cloneNode(true) as HTMLUListElement;
   clone.classList.add('occasion-track-clone');
   clone.setAttribute('aria-hidden', 'true');
   strip.append(track, clone);
-  section.append(strip, buildTruckArtBorder('mela-wall-truck'));
+  section.append(strip);
   return section;
 }
 
@@ -156,18 +161,19 @@ function buildCrewChecksSection(): HTMLElement {
     const item = el('li', {
       className: isHero ? 'check-card check-card-hero arch' : 'check-card',
     });
+    if (isHero) item.append(buildJaaliCorners());
     const iconBadge = el('span', {
       className: 'check-icon-badge',
       attrs: { 'aria-hidden': 'true' },
     });
-    iconBadge.appendChild(buildIcon(check.icon, isHero ? 26 : 20));
+    iconBadge.appendChild(isHero ? buildIcon(check.icon, 24) : buildLotusBullet());
     const textWrap = el('div', { className: 'check-copy' });
     textWrap.append(
       el('h3', { className: 'check-title', text: check.title }),
       el('p', { className: 'check-body', text: check.body }),
     );
     item.append(iconBadge, textWrap);
-    attachPointerTilt(item, 5);
+    attachPointerTilt(item, 4);
     grid.append(item);
   });
   section.append(grid);
@@ -175,12 +181,17 @@ function buildCrewChecksSection(): HTMLElement {
 }
 
 /**
- * Builds the Mela colour-blocked landing sections: rani wall 3-arch steps,
- * cream asymmetric bento rule checks, and peacock wall Rozha One occasion marquee.
+ * Builds the Quiet Luxury Mela landing: one deep-rani wall for "How it works",
+ * cream asymmetric bento for rule checks, lotus hairline dividers, and ivory occasion strip.
  * @returns Container element mounted below the hero.
  */
 export function buildLandingStory(): HTMLElement {
   const wrap = el('div', { className: 'landing-story' });
-  wrap.append(buildStorySection(), buildCrewChecksSection(), buildOccasionsMarquee());
+  wrap.append(
+    buildStorySection(),
+    buildCrewChecksSection(),
+    buildLotusDivider(),
+    buildOccasionsMarquee(),
+  );
   return wrap;
 }

@@ -466,36 +466,29 @@
   display: none;
 }
 
-/* ── Agent 44px circular avatars ──────────────────────────────────────────── */
+/* ── Quiet Luxury Agent Avatars: ivory circle + coloured ring ONLY ────────── */
 .utsav-avatar {
   display: inline-grid;
   place-items: center;
-  width: 44px;
-  height: 44px;
+  width: 40px;
+  height: 40px;
   border-radius: 50%;
   flex: none;
-  border: 2px solid transparent;
+  background: var(--surface);
+  color: var(--text);
+  border: 2px solid var(--gold-ornament);
 }
 
 .utsav-avatar-mastermind {
-  background: var(--peacock);
-  color: var(--on-peacock);
-  border-color: var(--peacock-tint);
-  box-shadow: 0 0 0 3px var(--peacock-tint);
+  border-color: var(--peacock);
 }
 
 .utsav-avatar-workhorse {
-  background: var(--marigold);
-  color: var(--on-marigold);
-  border-color: var(--marigold-tint);
-  box-shadow: 0 0 0 3px var(--marigold-tint);
+  border-color: var(--marigold);
 }
 
 .utsav-avatar-advocate {
-  background: var(--sindoor);
-  color: var(--on-sindoor);
-  border-color: var(--sindoor-tint);
-  box-shadow: 0 0 0 3px var(--sindoor-tint);
+  border-color: var(--sindoor);
 }
 
 @media (max-width: 640px) {

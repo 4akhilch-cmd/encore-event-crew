@@ -8,9 +8,8 @@ import { APP } from '../config';
 import { startDemo } from './ag1/demo';
 import { buildHeroVignette } from './ag2/hero-vignette';
 import { buildLandingStory } from './ag2/landing-story';
-import { attachHeadlineFill } from './ag2/mela-motion';
 import { el } from './dom';
-import { buildStringLights, buildToran, buildTruckArtBorder } from './festive';
+import { buildLotusDivider, buildStringLights, buildToranLine } from './festive';
 import { buildIcon, type IconName } from './icons';
 import { createThemeToggle } from './theme';
 
@@ -80,13 +79,12 @@ function buildOccasionRow(): HTMLElement {
 }
 
 function buildHeadline(): HTMLHeadingElement {
-  const h1 = el('h1', { className: 'hero-title hero-title-fill' });
+  const h1 = el('h1', { className: 'hero-title' });
   h1.append(
     document.createTextNode('Plan the event. Let the agents '),
     el('span', { className: 'hero-argue', text: 'argue' }),
     document.createTextNode(' about it.'),
   );
-  attachHeadlineFill(h1);
   return h1;
 }
 
@@ -142,7 +140,7 @@ function buildTrustRow(): HTMLElement {
 export function buildHero(): HTMLElement {
   const header = el('header', { className: 'hero full-bleed' });
   const toranWrap = el('div', { className: 'festive-toran-wrap' });
-  toranWrap.append(buildToran(), buildStringLights());
+  toranWrap.append(buildToranLine(), buildStringLights());
 
   const watermark = el('span', {
     className: 'hero-devanagari-bg',
@@ -161,7 +159,7 @@ export function buildHero(): HTMLElement {
   copy.append(buildOccasionRow(), buildHeadline(), sub, buildHeroCtas(), buildTrustRow());
   grid.append(copy, buildHeroVignette());
   inner.append(buildBrandBar(), grid);
-  header.append(toranWrap, watermark, srTwin, inner, buildTruckArtBorder('hero-truck-strip'));
+  header.append(toranWrap, watermark, srTwin, inner, buildLotusDivider('hero-lotus-divider'));
 
   const top = el('div', { className: 'landing-top' });
   top.append(header, buildLandingStory());
