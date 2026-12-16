@@ -50,7 +50,7 @@ function buildQuoteButton(plan: FinalPlan, line: MarketLineCheck): HTMLElement {
   });
   btn.addEventListener('click', () => {
     const msg = buildVendorQuoteMessage(plan, line);
-    if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
+    if (typeof navigator !== 'undefined' && typeof navigator.clipboard.writeText === 'function') {
       void navigator.clipboard.writeText(msg).catch(() => undefined);
     }
     btn.textContent = 'Copied!';
