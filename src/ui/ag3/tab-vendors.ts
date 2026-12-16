@@ -6,6 +6,7 @@
  */
 import {
   budgetAmountForCategory,
+  buildGoogleMapsUrl,
   summarizeQuotes,
   VENDOR_CATEGORIES,
   type QuoteLineStatus,
@@ -28,17 +29,17 @@ import {
   writeLocalJson,
 } from './shared';
 
-async function fetchVendors(
-  city: string,
-  category: VendorCategory,
-): Promise<readonly VendorPlace[]> {
+async function fetchVendors(city: string, category: VendorCategory): Promise<VendorsResponse> {
   const url = `/api/vendors?city=${encodeURIComponent(city)}&category=${encodeURIComponent(category)}`;
   const res = await fetch(url);
   const body = (await res.json()) as Partial<VendorsResponse> & { readonly error?: string };
   if (!res.ok || !Array.isArray(body.vendors)) {
     throw new Error(body.error ?? 'Could not load nearby vendors.');
   }
-  return body.vendors as readonly VendorPlace[];
+  return {
+    vendors: body.vendors as readonly VendorPlace[],
+    ...(Array.isArray(body.unmatchedTerms) ? { unmatchedTerms: body.unmatchedTerms } : {}),
+  };
 }
 
 function buildVendorCard(
@@ -57,6 +58,11 @@ function buildVendorCard(
   const actions = el('div', { className: 'ag3-btn-row' });
   actions.append(
     buildExternalLink('Open on map', place.osmUrl, 'btn btn-secondary btn-compact'),
+    buildExternalLink(
+      'Open in Google Maps',
+      buildGoogleMapsUrl(place),
+      'btn btn-secondary btn-compact',
+    ),
     buildExternalLink('Request quote', buildWhatsAppUrl(enquiry), 'btn btn-primary btn-compact'),
   );
   card.append(
@@ -195,9 +201,17 @@ function loadVendorResults(options: {
     el('p', { className: 'ag3-muted', text: `Searching ${options.category}s in ${options.city}…` }),
   );
   void fetchVendors(options.city, options.category)
-    .then((places) => {
+    .then(({ vendors: places, unmatchedTerms }) => {
       if (!options.isCurrent()) return;
       clear(options.host);
+      if (unmatchedTerms && unmatchedTerms.length > 0) {
+        options.host.append(
+          el('p', {
+            className: 'ag3-muted',
+            text: `No OpenStreetMap matches for "${unmatchedTerms.join('", "')}" in ${options.city}.`,
+          }),
+        );
+      }
       if (places.length === 0) {
         options.host.append(...buildNoVendorsState(options.category, options.city));
         return;

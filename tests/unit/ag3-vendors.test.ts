@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { createVendorsHandler } from '../../api/vendors';
 import {
   budgetAmountForCategory,
+  buildGoogleMapsUrl,
   summarizeQuotes,
   type VendorsResponse,
 } from '../../src/core/ag3/vendors';
@@ -18,6 +19,9 @@ describe('core/ag3/vendors', () => {
     const plan = makeFixturePlan();
     expect(budgetAmountForCategory(plan, 'caterer')).toBe(180000);
     expect(budgetAmountForCategory(plan, 'wedding planner')).toBe(100000);
+    expect(buildGoogleMapsUrl({ lat: 17.44, lon: 78.35 })).toBe(
+      'https://www.google.com/maps/search/?api=1&query=17.44%2C78.35',
+    );
 
     const summary = summarizeQuotes(plan.budget, {
       'Catering & Food': 195000,
@@ -160,6 +164,19 @@ describe('api/vendors', () => {
       failed.res,
     );
     expect(failed.res.statusCode).toBe(502);
+
+    // Unmatched phrasings are reported as hints
+    const emptyHandler = createVendorsHandler({
+      fetchFn: () => Promise.resolve(new Response(JSON.stringify([]), { status: 200 })),
+      sleep: () => Promise.resolve(),
+    });
+    const emptyOut = makeFakeResponse();
+    await emptyHandler(
+      { method: 'GET', headers: {}, url: '/api/vendors?city=SmallTown&category=DJ' } as never,
+      emptyOut.res,
+    );
+    expect(emptyOut.res.statusCode).toBe(200);
+    expect((emptyOut.json() as VendorsResponse).unmatchedTerms).toEqual(['DJ', 'sound system']);
   });
 });
 
@@ -181,6 +198,7 @@ describe('ui/ag3/tab-vendors', () => {
                   osmUrl: 'https://www.openstreetmap.org/?mlat=17.44&mlon=78.35#map=17/17.44/78.35',
                 },
               ],
+              unmatchedTerms: ['catering'],
             }),
             { status: 200 },
           ),
@@ -189,6 +207,8 @@ describe('ui/ag3/tab-vendors', () => {
       const panel = buildVendorsPanel(makeFixturePlan()) as unknown as FakeElement;
       await new Promise((r) => setTimeout(r, 10));
       expect(panel.textContent).toContain('Deccan Caterers');
+      expect(panel.textContent).toContain('Open in Google Maps');
+      expect(panel.textContent).toContain('No OpenStreetMap matches for "catering"');
       expect(panel.textContent).toContain('OpenStreetMap contributors');
       expect(panel.textContent).toContain('Quote tracker');
       expect(panel.textContent).toContain('Crew estimate');

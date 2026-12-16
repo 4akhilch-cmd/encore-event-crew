@@ -30,6 +30,17 @@ export interface VendorPlace {
 /** Response shape returned by `/api/vendors`. */
 export interface VendorsResponse {
   readonly vendors: readonly VendorPlace[];
+  readonly unmatchedTerms?: readonly string[];
+}
+
+/**
+ * Builds a Google Maps pin URL for a vendor place.
+ *
+ * @param place - Vendor coordinates.
+ * @returns Encoded Google Maps search URL.
+ */
+export function buildGoogleMapsUrl(place: Pick<VendorPlace, 'lat' | 'lon'>): string {
+  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${String(place.lat)},${String(place.lon)}`)}`;
 }
 
 /** One budget line enriched with optional user-entered vendor quote. */

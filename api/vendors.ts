@@ -133,6 +133,27 @@ async function queryNominatim(
   });
 }
 
+async function searchCategoryPhrasings(
+  category: VendorCategory,
+  city: string,
+  throttle: () => Promise<void>,
+  fetchFn: FetchFn,
+): Promise<VendorsResponse> {
+  const raw: z.infer<typeof NominatimResponseSchema> = [];
+  const unmatchedTerms: string[] = [];
+  for (const term of SEARCH_TERMS[category]) {
+    await throttle();
+    const batch = await queryNominatim(term, city, fetchFn);
+    if (batch.length === 0) unmatchedTerms.push(term);
+    raw.push(...batch);
+    if (mapNominatimItems(raw, city).length >= ENOUGH_VENDORS) break;
+  }
+  return {
+    vendors: mapNominatimItems(raw, city),
+    ...(unmatchedTerms.length > 0 ? { unmatchedTerms } : {}),
+  };
+}
+
 /**
  * Creates the `/api/vendors` HTTP handler with a global 1 req/s Nominatim queue.
  *
@@ -165,15 +186,7 @@ export function createVendorsHandler(deps: VendorsHandlerDeps = {}): ApiHandler 
         return res.success ? res.data : null;
       },
       cacheKey: (q) => `${q.city.toLowerCase()}|${q.category}`,
-      load: async (q, fetchFn) => {
-        const raw: z.infer<typeof NominatimResponseSchema> = [];
-        for (const term of SEARCH_TERMS[q.category]) {
-          await throttle();
-          raw.push(...(await queryNominatim(term, q.city, fetchFn)));
-          if (mapNominatimItems(raw, q.city).length >= ENOUGH_VENDORS) break;
-        }
-        return { vendors: mapNominatimItems(raw, q.city) };
-      },
+      load: (q, fetchFn) => searchCategoryPhrasings(q.category, q.city, throttle, fetchFn),
     },
     deps,
   );
