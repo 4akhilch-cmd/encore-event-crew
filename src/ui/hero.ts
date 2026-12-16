@@ -1,15 +1,15 @@
 /**
  * @module ui/hero
- * Encore Utsav masthead and split hero: genda-phool toran, Diwali string lights,
- * occasion chips, Baloo 2 headline with marigold underline, CTAs, trust row,
- * and floating argument preview card over a gold rangoli mandala.
+ * Encore Mela full-bleed 55/45 hero: genda-phool toran, Jaipur Night string lights,
+ * faint "उत्सव" Devanagari backdrop, huge Rozha One poster headline, signboard CTAs,
+ * 3D invitation-card stack inside a cusped marigold arch, and truck-art bottom border.
  */
 import { APP } from '../config';
 import { startDemo } from './ag1/demo';
 import { buildHeroVignette } from './ag2/hero-vignette';
 import { buildLandingStory } from './ag2/landing-story';
 import { el } from './dom';
-import { buildStringLights, buildToran } from './festive';
+import { buildStringLights, buildToran, buildTruckArtBorder } from './festive';
 import { buildIcon, type IconName } from './icons';
 import { createThemeToggle } from './theme';
 
@@ -130,12 +130,20 @@ function buildTrustRow(): HTMLElement {
   return row;
 }
 
-/** Builds the page header: toran garland, brand bar, split hero with vignette, CTAs, and trust row. */
+/** Builds the full-bleed Mela hero header and colour-blocked landing sections. */
 export function buildHero(): HTMLElement {
-  const header = el('header', { className: 'hero' });
+  const header = el('header', { className: 'hero full-bleed' });
   const toranWrap = el('div', { className: 'festive-toran-wrap' });
   toranWrap.append(buildToran(), buildStringLights());
 
+  const watermark = el('span', {
+    className: 'hero-devanagari-bg',
+    text: 'उत्सव',
+    attrs: { 'aria-hidden': 'true' },
+  });
+  const srTwin = el('span', { className: 'sr-only', text: 'Utsav celebration planner' });
+
+  const inner = el('div', { className: 'wall-inner hero-inner' });
   const grid = el('div', { className: 'hero-grid' });
   const copy = el('div', { className: 'hero-copy' });
   const sub = el('p', {
@@ -144,7 +152,8 @@ export function buildHero(): HTMLElement {
   });
   copy.append(buildOccasionRow(), buildHeadline(), sub, buildHeroCtas(), buildTrustRow());
   grid.append(copy, buildHeroVignette());
-  header.append(toranWrap, buildBrandBar(), grid);
+  inner.append(buildBrandBar(), grid);
+  header.append(toranWrap, watermark, srTwin, inner, buildTruckArtBorder('hero-truck-strip'));
 
   const top = el('div', { className: 'landing-top' });
   top.append(header, buildLandingStory());

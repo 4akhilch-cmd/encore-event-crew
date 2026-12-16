@@ -1,9 +1,41 @@
-/* ── S2: Encore Utsav Hero split layout, marigold underline, rangoli preview card ── */
+/* ── M1: Encore Mela full-bleed 55/45 Hero, Devanagari backdrop, 3D card stack ── */
+.hero {
+  background: var(--hero-wall);
+  overflow: hidden;
+}
+
+.hero-inner {
+  position: relative;
+  z-index: 2;
+  padding-bottom: var(--space-7);
+}
+
+.hero-devanagari-bg {
+  position: absolute;
+  inset-inline-start: -0.04em;
+  inset-block-start: 0.15em;
+  font-family: var(--font-poster);
+  font-size: clamp(7.5rem, 20vw, 17.5rem);
+  line-height: 0.9;
+  color: var(--gold-ornament);
+  opacity: 0.08;
+  pointer-events: none;
+  user-select: none;
+  z-index: 0;
+}
+
+.hero-truck-strip {
+  position: relative;
+  z-index: 3;
+  height: 22px;
+}
+
 .hero-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.98fr);
+  grid-template-columns: minmax(0, 1.22fr) minmax(0, 1fr);
   gap: var(--space-6);
   align-items: center;
+  padding-top: var(--space-3);
 }
 
 .hero-copy {
@@ -18,8 +50,8 @@
 }
 
 .hero-occasion-chip {
-  background: var(--primary-tint);
-  border-color: transparent;
+  background: var(--surface);
+  border-color: var(--border-strong);
   color: var(--text);
 }
 
@@ -27,7 +59,7 @@
   color: var(--primary);
 }
 
-/* Hand-tied marigold string underline on "argue" */
+/* "argue" in rani on a painted marigold brush-stroke bar below baseline */
 .hero-argue {
   position: relative;
   display: inline-block;
@@ -38,17 +70,13 @@
 .hero-argue::after {
   content: '';
   position: absolute;
-  left: -0.04em;
-  right: -0.04em;
-  bottom: 0.02em;
+  left: -0.05em;
+  right: -0.05em;
+  bottom: -0.06em;
   height: 0.16em;
-  border-radius: var(--radius-pill);
-  background: repeating-linear-gradient(
-    90deg,
-    var(--marigold) 0 10px,
-    #ea580c 10px 14px,
-    var(--gold) 14px 22px
-  );
+  border-radius: 6px;
+  background: linear-gradient(90deg, var(--marigold), #ea580c, var(--marigold));
+  transform: rotate(-1.2deg);
   pointer-events: none;
   z-index: -1;
 }
@@ -61,21 +89,6 @@
   margin-top: var(--space-5);
 }
 
-/* Marigold -> rani gradient border ring on the hero primary CTA */
-.hero-cta-primary {
-  padding: var(--space-3) var(--space-6);
-  font-size: var(--text-base);
-  box-shadow:
-    0 0 0 3px var(--surface),
-    0 0 0 5px var(--marigold),
-    var(--shadow-md);
-}
-
-.hero-cta-demo {
-  padding: var(--space-3) var(--space-5);
-  font-size: var(--text-sm);
-}
-
 .hero-trust-list {
   display: flex;
   flex-wrap: wrap;
@@ -83,7 +96,7 @@
   list-style: none;
   margin: var(--space-5) 0 0;
   padding: var(--space-3) 0 0;
-  border-top: 1px solid var(--border);
+  border-top: 1px solid var(--border-strong);
 }
 
 .hero-trust-item {
@@ -91,7 +104,7 @@
   align-items: center;
   gap: 6px;
   font-size: var(--text-xs);
-  font-weight: 600;
+  font-weight: 700;
   color: var(--text-secondary);
 }
 
@@ -99,37 +112,92 @@
   color: var(--peacock);
 }
 
-/* ── Floating white preview card on a gold rangoli mandala ────────────────── */
+/* ── Right: Cusped Marigold Arch + Drifting Petals + 3D Invitation Stack ──── */
 .hero-vignette {
   position: relative;
   min-width: 0;
+  padding: var(--space-6) var(--space-4) var(--space-4);
 }
 
-.vignette-stage {
-  position: relative;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-md);
-  padding: var(--space-5);
+.mela-hero-arch {
+  position: absolute;
+  inset: 0 var(--space-2) 0 var(--space-2);
+  background: var(--hero-arch-fill);
   overflow: hidden;
+  z-index: 0;
+}
+
+.mela-petal-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0.65;
+  pointer-events: none;
 }
 
 .vignette-mandala {
   position: absolute;
-  inset-inline-end: -52px;
-  inset-block-start: -46px;
-  width: 240px;
-  height: 240px;
-  opacity: 0.13;
+  inset-inline-start: 50%;
+  inset-block-start: -30px;
+  transform: translateX(-50%);
+  width: 300px;
+  height: 300px;
+  opacity: 0.22;
   pointer-events: none;
 }
 
-.vignette-topbar,
-.vignette-agents,
-.vignette-card {
+/* 3D fanning stack of three invitation cards */
+.mela-card-stack {
   position: relative;
-  z-index: 1;
+  z-index: 2;
+  transform-style: preserve-3d;
+}
+
+.mela-stack-back {
+  position: absolute;
+  inset: 10px 8px 6px;
+  border-radius: var(--radius-md);
+  background: var(--surface-raised);
+  border: 1.5px solid var(--gold-ornament);
+  box-shadow: var(--shadow-sm);
+  padding: var(--space-3) var(--space-4);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  pointer-events: none;
+}
+
+.mela-stack-schedule {
+  transform: translate(-14px, -12px) rotate(-4.5deg);
+  background: var(--surface-raised);
+}
+
+.mela-stack-checklist {
+  transform: translate(14px, -8px) rotate(4deg);
+  background: var(--surface);
+}
+
+.mela-stack-tag {
+  font-family: var(--font-display);
+  font-size: var(--text-xs);
+  font-weight: 800;
+  color: var(--primary);
+}
+
+.mela-stack-sub {
+  font-size: 0.72rem;
+  color: var(--muted);
+}
+
+.vignette-stage {
+  position: relative;
+  z-index: 3;
+  background: var(--surface);
+  border: 2px solid var(--gold-ornament);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-md);
+  padding: var(--space-4);
 }
 
 .vignette-topbar {
@@ -141,8 +209,9 @@
 }
 
 .vignette-eyebrow {
+  font-family: var(--font-display);
   font-size: var(--text-xs);
-  font-weight: 700;
+  font-weight: 800;
   color: var(--primary);
 }
 
@@ -150,13 +219,13 @@
   min-height: 36px;
   min-width: 60px;
   padding: 4px 12px;
-  font-family: var(--font-sans);
+  font-family: var(--font-display);
   font-size: var(--text-xs);
-  font-weight: 700;
+  font-weight: 800;
   background: var(--surface-raised);
   color: var(--text);
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius-pill);
+  border: 1.5px solid var(--border-strong);
+  border-radius: 10px;
   cursor: pointer;
 }
 
@@ -178,10 +247,10 @@
   flex-direction: column;
   align-items: center;
   text-align: center;
-  gap: 6px;
+  gap: 5px;
   padding: var(--space-2);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  border-radius: 12px;
   background: var(--surface-raised);
   font-size: var(--text-xs);
 }
@@ -199,15 +268,15 @@
 }
 
 .vignette-agent-role {
-  font-size: 0.75rem;
+  font-size: 0.74rem;
   color: var(--muted);
 }
 
 .vignette-card {
   background: var(--surface-raised);
   border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  padding: var(--space-4);
+  border-radius: 14px;
+  padding: var(--space-3);
 }
 
 .vignette-card-head {
@@ -233,7 +302,7 @@
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 5px;
 }
 
 .vignette-line {
@@ -241,8 +310,8 @@
   justify-content: space-between;
   align-items: center;
   gap: var(--space-2);
-  padding: 6px 8px;
-  border-radius: 10px;
+  padding: 5px 8px;
+  border-radius: 8px;
   font-size: var(--text-xs);
   color: var(--text-secondary);
 }
@@ -258,9 +327,9 @@
 
 .vignette-total-row {
   margin-top: 4px;
-  padding-top: 8px;
+  padding-top: 7px;
   border-top: 1px solid var(--border-strong);
-  font-weight: 700;
+  font-weight: 800;
   color: var(--text);
   background: var(--surface);
 }
@@ -269,7 +338,7 @@
   position: relative;
   display: inline-grid;
   justify-items: end;
-  font-weight: 700;
+  font-weight: 800;
 }
 
 .vignette-val-old,
@@ -277,7 +346,6 @@
   grid-area: 1 / 1;
 }
 
-/* Reduced-motion & default final state */
 .vignette-val-old {
   visibility: hidden;
   text-decoration: line-through;
@@ -307,6 +375,14 @@
   .hero-argue::after {
     clip-path: inset(0 100% 0 0);
     animation: argue-draw 550ms var(--ease-out) 180ms forwards;
+  }
+
+  .mela-stack-schedule {
+    animation: mela-fan-left 6s ease-in-out infinite alternate;
+  }
+
+  .mela-stack-checklist {
+    animation: mela-fan-right 6s ease-in-out infinite alternate;
   }
 
   .hero-vignette .vignette-agent-mastermind {
@@ -354,6 +430,24 @@
   }
 }
 
+@keyframes mela-fan-left {
+  from {
+    transform: translate(-12px, -10px) rotate(-4deg);
+  }
+  to {
+    transform: translate(-18px, -16px) rotate(-6deg);
+  }
+}
+
+@keyframes mela-fan-right {
+  from {
+    transform: translate(12px, -6px) rotate(3.5deg);
+  }
+  to {
+    transform: translate(18px, -12px) rotate(5.5deg);
+  }
+}
+
 @keyframes v-agent-m {
   0%,
   16% {
@@ -362,7 +456,7 @@
   }
   18%,
   100% {
-    border-color: var(--border);
+    border-color: var(--border-strong);
     transform: translateY(0);
   }
 }
@@ -374,7 +468,7 @@
   54%,
   75%,
   100% {
-    border-color: var(--border);
+    border-color: var(--border-strong);
     transform: translateY(0);
   }
   18%,
@@ -391,7 +485,7 @@
   33%,
   58%,
   100% {
-    border-color: var(--border);
+    border-color: var(--border-strong);
     transform: translateY(0);
   }
   36%,
@@ -477,7 +571,7 @@
   }
 }
 
-@media (max-width: 920px) {
+@media (max-width: 960px) {
   .hero-grid {
     grid-template-columns: 1fr;
     gap: var(--space-5);
@@ -485,6 +579,14 @@
 }
 
 @media (max-width: 480px) {
+  .hero-vignette {
+    padding: var(--space-5) var(--space-2) var(--space-3);
+  }
+
+  .mela-stack-back {
+    display: none;
+  }
+
   .vignette-agents {
     grid-template-columns: 1fr;
   }

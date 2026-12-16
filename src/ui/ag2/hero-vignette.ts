@@ -1,12 +1,11 @@
 /**
  * @module ui/ag2/hero-vignette
- * Live animated Utsav preview card in the hero: sits on a gold rangoli mandala,
- * displays the three 44px circular agent avatars, highlights the ₹42,000 overrun
- * with a sindoor pill ("₹42,000 over → sent back"), rewrites to ₹6,00,000,
- * and shows an Approved check pill.
+ * Encore Mela 3D hero showcase: a cusped marigold Mughal arch with drifting
+ * petals canvas behind a 3D fanning stack of three invitation cards (Schedule,
+ * Checklist, and the live Budget audit card on top with ₹42,000 overrun → Approved).
  */
 import { el } from '../dom';
-import { buildRangoliMandala } from '../festive';
+import { attachPointerTilt, buildRangoliMandala, startDriftingPetals } from '../festive';
 import { formatRupees } from '../format';
 import { type AgentKey, buildAgentAvatar, buildIcon } from '../icons';
 
@@ -113,8 +112,34 @@ function buildMiniPlanCard(): HTMLElement {
   return card;
 }
 
+function buildBackCard(cls: string, label: string, sub: string): HTMLElement {
+  const card = el('div', {
+    className: `mela-stack-back ${cls}`,
+    attrs: { 'aria-hidden': 'true' },
+  });
+  card.append(
+    el('span', { className: 'mela-stack-tag', text: label }),
+    el('span', { className: 'mela-stack-sub', text: sub }),
+  );
+  return card;
+}
+
+function buildArchBackdrop(): HTMLElement {
+  const archBackdrop = el('div', {
+    className: 'mela-hero-arch arch-cusped',
+    attrs: { 'aria-hidden': 'true' },
+  });
+  const petalCanvas = el('canvas', {
+    className: 'mela-petal-canvas',
+    attrs: { width: '560', height: '420', 'aria-hidden': 'true' },
+  });
+  archBackdrop.append(buildRangoliMandala('vignette-mandala'), petalCanvas);
+  startDriftingPetals(petalCanvas);
+  return archBackdrop;
+}
+
 /**
- * Builds the live hero argument preview card with a pause/resume toggle over a rangoli mandala.
+ * Builds the Mela 3D hero invitation-card stack inside a cusped marigold arch with drifting petals.
  * @returns Vignette container element.
  */
 export function buildHeroVignette(): HTMLElement {
@@ -139,13 +164,15 @@ export function buildHeroVignette(): HTMLElement {
     );
   });
   topBar.append(pauseBtn);
-  const stage = el('div', { className: 'vignette-stage' });
-  stage.append(
-    buildRangoliMandala('vignette-mandala'),
-    topBar,
-    buildAgentStrip(),
-    buildMiniPlanCard(),
+  const stack = el('div', { className: 'mela-card-stack' });
+  const frontCard = el('div', { className: 'vignette-stage' });
+  frontCard.append(topBar, buildAgentStrip(), buildMiniPlanCard());
+  stack.append(
+    buildBackCard('mela-stack-schedule', 'Schedule', 'Haldi · Sangeet · Pheras'),
+    buildBackCard('mela-stack-checklist', 'Checklist', '18 dated tasks · Plan B'),
+    frontCard,
   );
-  wrap.append(stage);
+  attachPointerTilt(stack, 5);
+  wrap.append(buildArchBackdrop(), stack);
   return wrap;
 }
