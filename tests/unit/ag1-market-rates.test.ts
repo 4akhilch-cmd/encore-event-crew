@@ -1,11 +1,15 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 import {
+  BUDGET_BELOW_MARKET_RULE,
   checkBudgetAgainstMarket,
   mapBudgetCategory,
   MARKET_RATES,
   MarketRateRowSchema,
 } from '../../src/core/ag1/market-rates';
+import { evaluateRule } from '../../src/core/check-rule-engine';
 import type { FinalPlan } from '../../src/core/types';
+import { buildMarketCheckCard } from '../../src/ui/ag1/market-check';
+import { installFakeDom } from './ag1-dom-helper';
 
 const BASE_PLAN: FinalPlan = {
   input: {
@@ -80,5 +84,47 @@ describe('core/ag1/market-rates', () => {
     });
     expect(fallbackCity.cityUsed).toBe('Default India');
     expect(fallbackCity.lines[0]?.status).toBe('below');
+  });
+
+  it('triggers BUDGET_BELOW_MARKET warning only when >30% below city published low', () => {
+    const warn = evaluateRule(BUDGET_BELOW_MARKET_RULE, BASE_PLAN.input, [
+      { category: 'Decor', amount: 8_000, note: 'Too low' },
+    ]);
+    expect(warn?.code).toBe('BUDGET_BELOW_MARKET');
+    expect(warn?.severity).toBe('warning');
+
+    const ok = evaluateRule(BUDGET_BELOW_MARKET_RULE, BASE_PLAN.input, [
+      { category: 'Decor', amount: 14_000, note: 'Within 30% of 15k' },
+      { category: 'Contingency', amount: 50_000, note: 'Reserve' },
+    ]);
+    expect(ok).toBeNull();
+  });
+});
+
+describe('ui/ag1/market-check', () => {
+  let restoreDom: (() => void) | null = null;
+
+  afterEach(() => {
+    restoreDom?.();
+    restoreDom = null;
+  });
+
+  it('renders all 4 status badges, below-market warning sentence, and https source links', () => {
+    restoreDom = installFakeDom();
+    const card = buildMarketCheckCard(BASE_PLAN);
+    expect(card.textContent).toContain('Market check (Hyderabad)');
+    expect(card.textContent).toContain('Within range');
+    expect(card.textContent).toContain('Below market');
+    expect(card.textContent).toContain('Above market');
+    expect(card.textContent).toContain('No published rate');
+    expect(card.textContent).toContain('Below the published range: confirm what is included.');
+
+    const links = card.querySelectorAll('a');
+    expect(links.length).toBeGreaterThanOrEqual(4);
+    for (const link of links) {
+      expect(link.getAttribute('href')?.startsWith('https://')).toBe(true);
+      expect(link.getAttribute('rel')).toBe('noopener noreferrer');
+      expect(link.getAttribute('target')).toBe('_blank');
+    }
   });
 });

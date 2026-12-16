@@ -6,8 +6,9 @@
  * are intentionally omitted (`no-data`).
  */
 import { z } from 'zod';
+import { defineRule, type RuleSpec } from '../check-rule-engine';
 import { formatInr, normaliseKey } from '../text-utils';
-import type { FinalPlan } from '../types';
+import type { BudgetLine, EventInput, FinalPlan } from '../types';
 
 /** Supported market-rate budget categories. */
 export type MarketCategory = 'catering' | 'venue' | 'decor' | 'photography' | 'dj' | 'permits';
@@ -25,10 +26,7 @@ export const MarketRateRowSchema = z.strictObject({
   low: z.number().int().positive(),
   high: z.number().int().positive(),
   unit: z.enum(['per plate', 'per event', 'per day']),
-  sourceUrl: z
-    .string()
-    .url()
-    .refine((u) => u.startsWith('https://'), 'sourceUrl must use https://'),
+  sourceUrl: z.url().refine((u) => u.startsWith('https://'), 'sourceUrl must use https://'),
   sourceName: z.string().trim().min(1),
   checkedOn: z.literal('2026-12-16'),
 });
@@ -209,7 +207,8 @@ export function findMarketRateRow(
  * @returns Per-line market check statuses and checked-total summary.
  */
 export function checkBudgetAgainstMarket(plan: FinalPlan): MarketCheckReport {
-  const cityUsed = plan.input.city?.trim() || 'Default India';
+  const trimmedCity = plan.input.city?.trim() ?? '';
+  const cityUsed = trimmedCity.length > 0 ? trimmedCity : 'Default India';
   const guests = Math.max(1, plan.input.guests);
   let checkedTotal = 0;
   let totalBudget = 0;
@@ -249,3 +248,28 @@ export function checkBudgetAgainstMarket(plan: FinalPlan): MarketCheckReport {
     lines,
   };
 }
+
+const BELOW_MARKET_RATIO = 0.7;
+
+/**
+ * Devil's Advocate warning rule flagging any budget line more than 30% below
+ * the published market low for its city.
+ */
+export const BUDGET_BELOW_MARKET_RULE: RuleSpec<readonly BudgetLine[]> = defineRule(
+  'BUDGET_BELOW_MARKET',
+  'warning',
+  'budget',
+  (input: EventInput, lines: readonly BudgetLine[]): string | null => {
+    const guests = Math.max(1, input.guests);
+    for (const line of lines) {
+      const cat = mapBudgetCategory(line.category);
+      const row = cat ? findMarketRateRow(input.city, cat) : null;
+      if (!row) continue;
+      const scaledLow = row.low * (row.unit === 'per plate' ? guests : 1);
+      if (line.amount < scaledLow * BELOW_MARKET_RATIO) {
+        return `${line.category} (₹${formatInr(line.amount)}) is >30% below published ${row.city} low (₹${formatInr(scaledLow)}).`;
+      }
+    }
+    return null;
+  },
+);
