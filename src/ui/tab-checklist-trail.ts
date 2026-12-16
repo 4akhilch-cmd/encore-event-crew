@@ -7,7 +7,7 @@ import { formatDateLong, isIsoDate } from '../core/dates';
 import type { AgentEvent, ChecklistItem, FinalPlan } from '../core/types';
 import { buildIssueList } from './agent-log';
 import { UI, WORKSTREAM_LABELS } from './constants';
-import { el } from './dom';
+import { el, setCssVar } from './dom';
 import { hashEventInput } from './format';
 import { classifyChecklistDue } from './insights';
 
@@ -86,10 +86,21 @@ export function buildChecklistPanel(plan: FinalPlan): HTMLElement {
   const storageKey = `${UI.checklistStoragePrefix}${hashEventInput(plan.input)}`;
   const checked = loadCheckedIds(storageKey);
   const total = plan.checklist.length;
+  const header = el('div', { className: 'checklist-progress-card' });
   const progress = el('p', { className: 'checklist-progress', attrs: { 'aria-live': 'polite' } });
+  const track = el('div', {
+    className: 'checklist-progress-track',
+    attrs: { 'aria-hidden': 'true' },
+  });
+  const fill = el('div', { className: 'checklist-progress-fill' });
+  track.append(fill);
+  header.append(progress, track);
+
   const updateProgress = (): void => {
     const done = plan.checklist.filter((item) => checked.has(item.id)).length;
-    progress.textContent = `${String(done)} / ${String(total)} done`;
+    const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+    progress.textContent = `${String(done)} / ${String(total)} · ${String(done)} of ${String(total)} done`;
+    setCssVar(fill, '--progress-pct', `${String(pct)}%`);
   };
   updateProgress();
   const list = el('ul', { className: 'checklist-list' });
@@ -103,7 +114,7 @@ export function buildChecklistPanel(plan: FinalPlan): HTMLElement {
       }),
     );
   });
-  wrap.append(progress, list);
+  wrap.append(header, list);
   return wrap;
 }
 
