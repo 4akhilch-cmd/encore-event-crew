@@ -1,11 +1,12 @@
 /**
  * @module ui/ag2/landing-story
- * Encore Utsav landing sections: "How it works" 3 numbered steps with icons
- * and occasion accent colours, block-print dividers, slow marquee of occasion
- * pills with icons, and the 3x2 "What the crew checks" feature grid.
+ * Encore Mela colour-blocked landing sections:
+ * 1. "How it works" on a full-bleed rani pink Jaipur wall with 3 Mughal arch tiles (01/02/03)
+ * 2. "What the crew checks" on a cream section as an asymmetric bento (tall marigold arch + 5 tiles)
+ * 3. Occasion marquee in huge Rozha One poster type on a full-bleed peacock wall
  */
 import { el } from '../dom';
-import { buildBlockPrintBorder } from '../festive';
+import { attachPointerTilt, buildTruckArtBorder } from '../festive';
 import { buildIcon, type IconName, occasionIconName } from '../icons';
 
 interface StoryStep {
@@ -46,7 +47,7 @@ const STORY_STEPS: readonly StoryStep[] = [
   },
 ];
 
-/** Occasions displayed on the celebration marquee strip. */
+/** Occasions displayed on the peacock-wall marquee strip. */
 export const OCCASIONS: readonly string[] = [
   'Wedding',
   'Haldi',
@@ -63,7 +64,7 @@ export const OCCASIONS: readonly string[] = [
 const CREW_CHECKS: readonly CheckCard[] = [
   {
     title: 'Budget adds up to the rupee',
-    body: 'Every category sum is verified deterministically against your exact cap.',
+    body: 'Every category sum is verified deterministically against your exact cap — zero hallucinated totals.',
     icon: 'rupee',
   },
   {
@@ -94,50 +95,50 @@ const CREW_CHECKS: readonly CheckCard[] = [
 ];
 
 function buildStoryStepCard(step: StoryStep): HTMLElement {
-  const card = el('li', { className: `story-card ${step.accentClass}` });
-  const head = el('div', { className: 'story-card-head' });
+  const card = el('li', { className: `story-card arch ${step.accentClass}` });
   const iconWrap = el('span', { className: 'story-icon-badge', attrs: { 'aria-hidden': 'true' } });
   iconWrap.appendChild(buildIcon(step.icon, 22));
-  head.append(el('span', { className: 'story-num', text: step.num }), iconWrap);
+  const num = el('span', { className: 'story-num', text: step.num });
   const title = el('h3', { className: 'story-card-title', text: step.title });
   const body = el('p', { className: 'story-card-body', text: step.body });
-  card.append(head, title, body);
+  card.append(iconWrap, num, title, body);
+  attachPointerTilt(card, 5);
   return card;
 }
 
 function buildStorySection(): HTMLElement {
   const section = el('section', {
-    className: 'story-section',
+    className: 'story-section wall-rani full-bleed',
     attrs: { 'aria-labelledby': 'story-heading' },
   });
-  section.append(
-    el('h2', { className: 'section-eyebrow', id: 'story-heading', text: 'How it works' }),
-  );
+  const inner = el('div', { className: 'wall-inner' });
+  inner.append(el('h2', { className: 'wall-heading', id: 'story-heading', text: 'How it works' }));
   const track = el('ol', { className: 'story-panels' });
   for (const step of STORY_STEPS) {
     track.append(buildStoryStepCard(step));
   }
-  section.append(track);
+  inner.append(track);
+  section.append(inner);
   return section;
 }
 
 function buildOccasionsMarquee(): HTMLElement {
   const section = el('section', {
-    className: 'occasions-section',
+    className: 'occasions-section wall-peacock full-bleed',
     attrs: { 'aria-label': 'Supported occasions' },
   });
   const strip = el('div', { className: 'occasion-marquee', attrs: { tabindex: '0' } });
   const track = el('ul', { className: 'occasion-track' });
   for (const occasion of OCCASIONS) {
     const pill = el('li', { className: 'occasion-pill' });
-    pill.append(buildIcon(occasionIconName(occasion), 16), el('span', { text: occasion }));
+    pill.append(buildIcon(occasionIconName(occasion), 22), el('span', { text: occasion }));
     track.append(pill);
   }
   const clone = track.cloneNode(true) as HTMLUListElement;
   clone.classList.add('occasion-track-clone');
   clone.setAttribute('aria-hidden', 'true');
   strip.append(track, clone);
-  section.append(strip);
+  section.append(strip, buildTruckArtBorder('mela-wall-truck'));
   return section;
 }
 
@@ -147,41 +148,39 @@ function buildCrewChecksSection(): HTMLElement {
     attrs: { 'aria-labelledby': 'checks-heading' },
   });
   section.append(
-    el('h2', { className: 'section-eyebrow', id: 'checks-heading', text: 'What the crew checks' }),
+    el('h2', { className: 'checks-heading', id: 'checks-heading', text: 'What the crew checks' }),
   );
   const grid = el('ul', { className: 'checks-grid' });
-  for (const check of CREW_CHECKS) {
-    const item = el('li', { className: 'check-card' });
+  CREW_CHECKS.forEach((check, idx) => {
+    const isHero = idx === 0;
+    const item = el('li', {
+      className: isHero ? 'check-card check-card-hero arch' : 'check-card',
+    });
     const iconBadge = el('span', {
       className: 'check-icon-badge',
       attrs: { 'aria-hidden': 'true' },
     });
-    iconBadge.appendChild(buildIcon(check.icon, 20));
+    iconBadge.appendChild(buildIcon(check.icon, isHero ? 26 : 20));
     const textWrap = el('div', { className: 'check-copy' });
     textWrap.append(
       el('h3', { className: 'check-title', text: check.title }),
       el('p', { className: 'check-body', text: check.body }),
     );
     item.append(iconBadge, textWrap);
+    attachPointerTilt(item, 5);
     grid.append(item);
-  }
+  });
   section.append(grid);
   return section;
 }
 
 /**
- * Builds the Utsav landing narrative: 3 numbered steps, block-print dividers,
- * occasion pill marquee, and the 3x2 "What the crew checks" feature grid.
+ * Builds the Mela colour-blocked landing sections: rani wall 3-arch steps,
+ * cream asymmetric bento rule checks, and peacock wall Rozha One occasion marquee.
  * @returns Container element mounted below the hero.
  */
 export function buildLandingStory(): HTMLElement {
   const wrap = el('div', { className: 'landing-story' });
-  wrap.append(
-    buildStorySection(),
-    buildBlockPrintBorder(),
-    buildOccasionsMarquee(),
-    buildBlockPrintBorder(),
-    buildCrewChecksSection(),
-  );
+  wrap.append(buildStorySection(), buildCrewChecksSection(), buildOccasionsMarquee());
   return wrap;
 }

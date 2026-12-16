@@ -1,31 +1,48 @@
-/* ── S3: Encore Utsav landing — 3 steps, occasion pill marquee, 3x2 rule cards ── */
+/* ── M2: Encore Mela colour-blocked landing walls, Mughal arches & bento ─── */
 .landing-story {
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
+  gap: 0;
   margin-bottom: var(--space-6);
 }
 
-.section-eyebrow {
-  margin: 0 0 var(--space-4);
+/* ── Full-bleed Rani Pink Jaipur Wall: "How it works" ─────────────────────── */
+.wall-rani {
+  background: var(--wall-rani);
+  padding: var(--space-7) 0;
+  color: var(--wall-on-dark);
 }
 
-/* ── 3 Numbered celebration steps & 3x2 rule cards grid ─────────────────────── */
-.story-panels,
-.checks-grid {
+.wall-heading {
+  margin: 0 0 var(--space-5);
+  font-family: var(--font-poster);
+  font-size: var(--text-2xl);
+  font-weight: 400;
+  line-height: 1;
+  color: var(--wall-on-dark);
+  text-align: center;
+}
+
+.story-panels {
   list-style: none;
   margin: 0;
   padding: 0;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--space-4);
+  gap: var(--space-5);
 }
 
 .story-card {
   display: flex;
   flex-direction: column;
+  align-items: center;
+  text-align: center;
   gap: var(--space-3);
-  border-top: 4px solid var(--step-accent, var(--primary));
+  padding: var(--space-7) var(--space-5) var(--space-5);
+  background: var(--surface);
+  color: var(--text);
+  border: 2px solid var(--gold-ornament);
+  box-shadow: var(--shadow-md);
 }
 
 .story-card-rani {
@@ -34,8 +51,7 @@
 }
 
 .story-card-marigold {
-  --step-accent: var(--marigold);
-  --step-num-color: light-dark(#9a5b00, #ffb938);
+  --step-accent: var(--marigold-text);
   --step-tint: var(--marigold-tint);
 }
 
@@ -44,27 +60,20 @@
   --step-tint: var(--peacock-tint);
 }
 
-.story-card-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-2);
-}
-
 .story-num {
-  font-family: var(--font-display);
-  font-size: var(--text-xl);
-  font-weight: 800;
-  line-height: 1;
-  color: var(--step-num-color, var(--step-accent, var(--primary)));
+  font-family: var(--font-poster);
+  font-size: clamp(2.6rem, 4vw, 3.6rem);
+  font-weight: 400;
+  line-height: 0.9;
+  color: var(--step-accent, var(--primary));
 }
 
 .story-icon-badge,
 .check-icon-badge {
   display: inline-grid;
   place-items: center;
-  width: 42px;
-  height: 42px;
+  width: 48px;
+  height: 48px;
   border-radius: 50%;
   flex: none;
 }
@@ -72,6 +81,7 @@
 .story-icon-badge {
   background: var(--step-tint, var(--primary-tint));
   color: var(--text);
+  border: 1.5px solid var(--gold-ornament);
 }
 
 .story-card-title {
@@ -80,7 +90,7 @@
   font-size: var(--text-md);
   font-weight: 800;
   color: var(--text);
-  line-height: 1.2;
+  line-height: 1.18;
 }
 
 .story-card-body {
@@ -90,12 +100,107 @@
   color: var(--text-secondary);
 }
 
-/* ── Slow marquee of occasion pills with icons ────────────────────────────── */
+/* ── Cream Asymmetric Bento: "What the crew checks" ───────────────────────── */
+.checks-section {
+  padding: var(--space-7) 0;
+}
+
+.checks-heading {
+  margin: 0 0 var(--space-5);
+  font-family: var(--font-poster);
+  font-size: var(--text-2xl);
+  font-weight: 400;
+  line-height: 1;
+  color: var(--text);
+}
+
+.checks-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+
+.check-card {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-5);
+}
+
+/* Tall Marigold Arch Hero Tile in Asymmetric Bento */
+.check-card-hero {
+  grid-row: span 2;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: var(--space-7) var(--space-5) var(--space-5);
+  background: var(--wall-marigold);
+  border: 2px solid var(--gold-ornament);
+  box-shadow: var(--shadow-md);
+}
+
+.check-card-hero .check-icon-badge {
+  width: 60px;
+  height: 60px;
+  background: var(--surface);
+  color: var(--primary);
+  border: 2px solid var(--gold-ornament);
+}
+
+.check-card-hero .check-title {
+  font-family: var(--font-poster);
+  font-size: var(--text-lg);
+  font-weight: 400;
+  color: var(--wall-on-marigold);
+}
+
+.check-card-hero .check-body {
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--wall-on-marigold);
+}
+
+.check-icon-badge {
+  background: var(--peacock-tint);
+  color: var(--peacock);
+}
+
+.check-copy {
+  min-width: 0;
+}
+
+.check-title {
+  margin: 0 0 6px;
+  font-family: var(--font-display);
+  font-size: var(--text-base);
+  font-weight: 800;
+  color: var(--text);
+  line-height: 1.25;
+}
+
+.check-body {
+  margin: 0;
+  font-size: var(--text-xs);
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+
+/* ── Full-bleed Peacock Wall: Huge Rozha One Occasion Marquee ─────────────── */
+.wall-peacock {
+  background: var(--wall-peacock);
+  color: var(--wall-on-dark);
+  padding-top: var(--space-4);
+}
+
 .occasion-marquee {
   position: relative;
   display: flex;
   overflow: hidden;
-  padding: var(--space-2) 0;
+  padding: var(--space-3) 0 var(--space-4);
 }
 
 .occasion-track {
@@ -105,33 +210,33 @@
   display: flex;
   flex-shrink: 0;
   align-items: center;
-  gap: var(--space-3);
-  padding-inline: var(--space-2);
+  gap: var(--space-6);
+  padding-inline: var(--space-4);
 }
 
 .occasion-pill {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  padding: 10px 18px;
-  border-radius: var(--radius-pill);
-  background: var(--surface);
-  border: 1px solid var(--border);
-  box-shadow: var(--shadow-sm);
-  font-family: var(--font-display);
-  font-size: var(--text-sm);
-  font-weight: 700;
-  color: var(--text);
+  gap: 12px;
+  font-family: var(--font-poster);
+  font-size: clamp(2rem, 4.4vw, 3.3rem);
+  font-weight: 400;
+  line-height: 1;
+  color: var(--wall-on-dark);
   white-space: nowrap;
 }
 
 .occasion-pill .ui-icon {
-  color: var(--primary);
+  color: #ffb23f;
+}
+
+.mela-wall-truck {
+  height: 20px;
 }
 
 @media (prefers-reduced-motion: no-preference) {
   .occasion-track {
-    animation: occasion-scroll 34s linear infinite;
+    animation: occasion-scroll 30s linear infinite;
   }
 
   .occasion-marquee:hover .occasion-track,
@@ -149,6 +254,7 @@
   .occasion-track {
     flex-wrap: wrap;
     justify-content: center;
+    gap: var(--space-3) var(--space-5);
   }
 
   .occasion-track-clone {
@@ -165,38 +271,6 @@
   }
 }
 
-/* ── What the crew checks (3x2 grid) ──────────────────────────────────────── */
-.check-card {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--space-3);
-}
-
-.check-icon-badge {
-  background: var(--peacock-tint);
-  color: var(--peacock);
-}
-
-.check-copy {
-  min-width: 0;
-}
-
-.check-title {
-  margin: 0 0 4px;
-  font-family: var(--font-display);
-  font-size: var(--text-base);
-  font-weight: 800;
-  color: var(--text);
-  line-height: 1.25;
-}
-
-.check-body {
-  margin: 0;
-  font-size: var(--text-xs);
-  line-height: 1.5;
-  color: var(--text-secondary);
-}
-
 @media (max-width: 900px) {
   .story-panels {
     grid-template-columns: 1fr;
@@ -204,6 +278,12 @@
 
   .checks-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .check-card-hero {
+    grid-row: auto;
+    grid-column: 1 / -1;
+    border-radius: var(--radius-lg);
   }
 }
 
