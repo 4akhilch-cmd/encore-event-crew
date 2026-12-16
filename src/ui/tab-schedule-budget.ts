@@ -9,6 +9,7 @@ import { PHASE_LABELS, PHASE_ORDER, UI } from './constants';
 import { el, scrollRegion, setCssVar } from './dom';
 import { formatRupees } from './format';
 import { type BudgetInsights, computeBudgetInsights } from './insights';
+import { buildMarketCheckCard } from './ag1/market-check';
 
 function safeFormatDate(iso: string): string {
   return isIsoDate(iso) ? formatDateLong(iso) : iso;
@@ -144,6 +145,7 @@ export function buildBudgetPanel(plan: FinalPlan): HTMLElement {
     buildInsightStrip(insights),
     buildBudgetBars(plan.budget, insights.total),
     buildBudgetTable(plan.budget, insights.total),
+    buildMarketCheckCard(plan),
   );
   return wrap;
 }
