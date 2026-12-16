@@ -148,15 +148,15 @@
 
 .mela-skyline-wrap {
   position: absolute;
-  inset-inline: -32px;
-  inset-block-end: -10px;
-  height: 220px;
+  inset-inline: -36px;
+  inset-block-end: -6px;
+  height: 250px;
   color: var(--gold-ornament);
-  opacity: 0.14;
+  opacity: 0.16;
   pointer-events: none;
   z-index: 1;
   transform: translateY(var(--skyline-y, 0px));
-  mask-image: linear-gradient(to top, #000 58%, transparent 100%);
+  mask-image: linear-gradient(to top, #000 62%, transparent 100%);
 }
 
 html[data-theme='dark'] .mela-skyline-wrap {

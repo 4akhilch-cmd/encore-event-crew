@@ -139,6 +139,10 @@
   width: 100%;
 }
 
+.city-chip-extra.is-hidden {
+  display: none;
+}
+
 .city-chip,
 .city-more-btn {
   min-height: 36px;

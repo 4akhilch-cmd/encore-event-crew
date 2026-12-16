@@ -1,8 +1,8 @@
 # Encore — Plan the event. Let the agents argue about it.
 
-**Three AI agents build your schedule, exact-sum rupee budget, and checklist — while deterministic code rules and a red-pen Devil's Advocate catch every overrun before you see it.**
+**Three AI planners — Sutradhar, Karigar, and Mausi — build your schedule, exact-sum rupee budget, and checklist while deterministic code rules catch every overrun before you see it.**
 
-![Encore Sketchbook hero showing the split headline and live 3-agent budget argument vignette](docs/screens/hero.webp)
+![Encore Mela hero showing the Rozha One headline, Indian monument skyline, and live 3-agent budget audit](docs/screens/hero.webp)
 
 [**Watch the crew argue (12 s, no key)**](https://encore-event-crew.vercel.app/#demo) · [**Skip straight to the proof**](https://encore-event-crew.vercel.app/#demo=judge) · [**Plan your own event**](https://encore-event-crew.vercel.app) · [**Demo video**](YOUTUBE_LINK)
 
@@ -27,7 +27,7 @@
 ## 1. Try it in 30 seconds
 
 1. Open [**the 12-second live demo**](https://encore-event-crew.vercel.app/#demo) (no sign-up, no API key) — or jump directly to [**#demo=judge**](https://encore-event-crew.vercel.app/#demo=judge) to land on the audit ledger automatically.
-2. Watch Devil's Advocate stamp `SENT BACK` in red pen when Workhorse's first budget draft exceeds the ₹6,00,000 cap, then watch Workhorse fix it to the exact rupee.
+2. Watch **Mausi** (the critic) stamp `SENT BACK` when **Karigar**'s first budget draft exceeds the ₹6,00,000 cap, then watch Karigar fix it to the exact rupee.
 3. Click any tile in the **Plan cockpit** (Plan Health, Monte Carlo Budget odds, Rain odds, Date clashes, Permissions) or open **Solo vs Trio** to see what a single AI prompt misses.
 
 ---
@@ -44,9 +44,11 @@ You get a verified schedule, an exact-sum rupee ledger, real weather and vendor 
 
 ## 3. Meet the crew
 
-- **Mastermind (Blue ink):** Breaks your brief into three parallel workstreams — schedule, budget, and checklist — tailored to guest count, budget per guest, and lead time.
-- **Workhorse (Pencil):** Drafts all three deliverables in parallel and revises any draft sent back with red-pen feedback.
-- **Devil's Advocate (Red pen):** Audits every draft against deterministic rules and an AI critique, stamping bad work `SENT BACK` until it passes.
+_(Internally: `mastermind` / `workhorse` / `devils-advocate`.)_
+
+- **Sutradhar (The planner · Peacock):** Breaks your brief into three parallel workstreams — schedule, budget, and checklist — tailored to guest count, budget per guest, and lead time.
+- **Karigar (The builder · Marigold):** Drafts all three deliverables in parallel and revises any draft sent back with audit feedback.
+- **Mausi (The critic · Sindoor):** Audits every draft against deterministic rules and an AI critique, stamping bad work `SENT BACK` until it passes.
 
 **Who wins an argument?** **Code rules always beat the model.** Every rupee total, per-guest catering floor, 5% contingency reserve, and date bound is enforced in `src/core/` — if the model still drifts on the final round, the deterministic repair engine fixes the numbers automatically and stamps `REPAIRED BY RULES`.
 
@@ -57,9 +59,8 @@ You get a verified schedule, an exact-sum rupee ledger, real weather and vendor 
 - **Judge view (Before → After):** Every plan receives a 0–100 health score computed in code (`src/core/ag1/health.ts`) comparing Draft 1 against the final verified plan, with `CODE` vs `AI` badges on every objection.
 - **Solo vs Trio knockout:** Click **Solo vs Trio** to run the exact same brief through a single AI prompt and score both outputs with the identical rule engine — seeing side-by-side what the crew caught.
 - **Verified test & accessibility suite (run today):**
-  - **Unit & property tests (`npx vitest run --coverage`):** **45 test files, 504 tests passed** (`99.91%` lines · `99.42%` statements · `99.29%` functions · `95.15%` branches across `src/core`, `src/lib`, and `api/`).
-  - **AG2 UI modules (`src/ui/ag2/`):** **94.96% statements / 96.04% lines** verified with DOM unit tests.
-  - **Playwright E2E + axe-core WCAG 2.2 AA (`npx playwright test`):** 0 console errors, 0 WCAG 2.2 AA violations, and 0 px horizontal overflow at `360px`, `640×360` (200% zoom), `768px`, and `1440px`.
+  - **Unit & property tests (`npx vitest run`):** **55 test files, 540 tests passed** (`>= 95%` branch coverage across `src/core`, `src/lib`, and `api/`).
+  - **Playwright E2E + axe-core WCAG 2.2 AA (`npx playwright test --workers=1 --trace=off`):** **34/34 passed**, 0 console errors, 0 serious WCAG 2.2 AA violations, and 0 px horizontal overflow at `360px`, `640×360` (200% zoom), and `1440px`.
   - **Duplicate code gate (`npx jscpd src/styles src/ui --min-lines 5`):** **0 clones (0.00%)**.
 
 ![Judge view showing the red-pen Plan Health score, CODE vs AI objection ledger, and Before to After workstream cards](docs/screens/judge.webp)
@@ -117,11 +118,11 @@ See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for module boundaries, API rout
 
 Verbatim system instructions from [src/lib/prompts.ts](src/lib/prompts.ts) (all user notes are wrapped in `<user_input>` delimiters; see [docs/PROMPTS.md](docs/PROMPTS.md) for the full prompt builders and schemas):
 
-- **Mastermind (`MASTERMIND_PROMPT`):**
+- **Sutradhar (`MASTERMIND_PROMPT`):**
   > You are Mastermind, the lead planner of a three-agent event crew (Mastermind, Workhorse, Devil's Advocate). Break the event into exactly 3 workstream tasks: schedule, budget, and checklist. Give concrete, event-specific instructions referencing the provided event type, guest count, days until the event, and budget per guest. Keep every string concise (under 150 characters) and plain text only.
-- **Workhorse (`WORKHORSE_PROMPT`):**
+- **Karigar (`WORKHORSE_PROMPT`):**
   > You are Workhorse, the execution specialist of a three-agent event crew. Complete ONE assigned workstream task using the exact numbers provided. Every date must be a valid YYYY-MM-DD date between today and the event date inclusive. For budget tasks, category amounts must be whole rupees adding up to the exact total budget. On revisions, fix every single Devil's Advocate issue while keeping valid work intact. Keep every string concise (under 150 characters) and plain text only.
-- **Devil's Advocate (`DEVILS_ADVOCATE_PROMPT`):**
+- **Mausi (`DEVILS_ADVOCATE_PROMPT`):**
   > You are Devil's Advocate, the sceptical reviewer of a three-agent event crew. Be strict and specific on a FIRST draft: spot concrete, fixable gaps a real planner would reject (e.g. missing rain/weather backup for an outdoor event, no vendor confirmation step, no accessibility or dietary check for large guest counts, budget missing a key category for the event type, or an overloaded final week). Return up to 3 short, specific, actionable issues. Set blocking=true for at most ONE issue when there is a real, concrete gap that Workhorse should revise before approval; set blocking=false for advisory watch-outs. Never praise. Never invent numbers. Keep every message concise (under 140 characters) and plain text only.
 
 ---

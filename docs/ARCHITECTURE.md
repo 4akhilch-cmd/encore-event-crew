@@ -36,7 +36,7 @@ New Results tabs and full-page hash views plug in without modifying shared app f
 
 All external network calls run server-side so browser CSP stays `connect-src 'self'`:
 
-- `/api/mastermind`, `/api/workhorse`, `/api/critic`: crew agent endpoints with Zod schemas, rate limiting, and deterministic fallbacks.
+- `/api/mastermind`, `/api/workhorse`, `/api/critic`: crew agent endpoints for **Sutradhar** (planner), **Karigar** (builder), and **Mausi** (critic) — internally `mastermind` / `workhorse` / `devils-advocate` — with Zod schemas, rate limiting, and deterministic fallbacks.
 - `/api/solo`: single-AI comparison for Solo vs Trio.
 - `/api/crew-chat`: natural-language brief extraction and what-if explanation.
 - `/api/climate`: Open-Meteo 10-year historical weather proxy (cached).
