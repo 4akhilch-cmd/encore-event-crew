@@ -13,14 +13,22 @@
   color: var(--wall-on-dark);
 }
 
-.wall-heading {
+.wall-heading,
+.checks-heading {
   margin: 0 0 var(--space-5);
   font-family: var(--font-poster);
   font-size: var(--text-2xl);
   font-weight: 400;
   line-height: 1;
+}
+
+.wall-heading {
   color: var(--wall-on-dark);
   text-align: center;
+}
+
+.checks-heading {
+  color: var(--text);
 }
 
 .story-panels {
@@ -103,15 +111,6 @@
 /* ── Cream Asymmetric Bento: "What the crew checks" ───────────────────────── */
 .checks-section {
   padding: var(--space-7) 0;
-}
-
-.checks-heading {
-  margin: 0 0 var(--space-5);
-  font-family: var(--font-poster);
-  font-size: var(--text-2xl);
-  font-weight: 400;
-  line-height: 1;
-  color: var(--text);
 }
 
 .checks-grid {
