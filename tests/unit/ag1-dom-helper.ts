@@ -92,6 +92,11 @@ export class FakeElement {
     }
   }
 
+  appendChild(node: FakeElement | string): FakeElement | string {
+    this.append(node);
+    return node;
+  }
+
   replaceChildren(...nodes: (FakeElement | string)[]): void {
     this.children.length = 0;
     this._text = '';
