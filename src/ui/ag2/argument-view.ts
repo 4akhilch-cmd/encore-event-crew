@@ -32,7 +32,9 @@ function formatSummaryCounts(threads: readonly ArgumentThread[]): string {
   const fixed = threads.filter((t) => Boolean(t.fixMessage)).length;
   const sentLabel = `${String(sent)} ${sent === 1 ? 'send-back' : 'send-backs'}`;
   const fixedLabel = `${String(fixed)} ${fixed === 1 ? 'fix' : 'fixes'}`;
-  return `${sentLabel} · ${fixedLabel}`;
+  return sent > 0 && fixed === sent
+    ? `${sentLabel} · ${fixedLabel} · resolved`
+    : `${sentLabel} · ${fixedLabel}`;
 }
 
 function buildFixChip(thread: ArgumentThread): HTMLElement {
@@ -93,7 +95,10 @@ export function createRedPenArgumentView(): ArgumentViewHandle {
   const section = el('div', { className: 'arg-panel is-hidden' });
   const details = el('details', { className: 'arg-details' });
   const summary = el('summary', { className: 'arg-summary' });
-  const summaryTitle = el('span', { className: 'arg-summary-title', text: 'Send-backs & fixes' });
+  const summaryTitle = el('h3', {
+    className: 'arg-summary-title',
+    text: 'Live send-backs & fixes',
+  });
   const summaryCounts = el('span', { className: 'arg-summary-counts mono', text: '' });
   summary.append(summaryTitle, summaryCounts);
   const itemsList = el('ol', { className: 'arg-list' });

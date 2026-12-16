@@ -512,7 +512,13 @@
 .log-entry .agent-avatar {
   width: 28px;
   height: 28px;
+  min-width: 28px;
   border-width: 1.5px;
+}
+
+.log-entry .agent-avatar svg {
+  width: 15px;
+  height: 15px;
 }
 
 .chat-avatar-spacer {
@@ -763,6 +769,12 @@
 }
 
 /* ── Compact waiting bar ──────────────────────────────────────────────────── */
+.typing-indicator.is-hidden,
+.waiting-bar.is-hidden,
+.chat-jump-btn.is-hidden {
+  display: none;
+}
+
 .waiting-bar {
   display: flex;
   flex-direction: column;
@@ -918,15 +930,27 @@
     border-top-width: 3px;
   }
 
+  .agent-card-top {
+    flex-direction: column;
+    gap: 3px;
+    text-align: center;
+  }
+
   .agent-card .agent-avatar {
-    width: 32px;
-    height: 32px;
+    width: 34px;
+    height: 34px;
+  }
+
+  .agent-card .agent-avatar svg {
+    width: 18px;
+    height: 18px;
   }
 
   .agent-name {
-    font-size: 0.78rem;
+    font-size: 0.76rem;
   }
 
+  .agent-pulse,
   .agent-role,
   .agent-status-row,
   .paper-trail-label,
