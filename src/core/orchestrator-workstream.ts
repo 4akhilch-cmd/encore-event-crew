@@ -13,6 +13,7 @@ import {
 import { safeCritic, safeWorkhorse, type RunContext } from '../lib/orchestrator-transport';
 import { checkArtifact, hasErrors } from './checks';
 import { repairArtifact } from './repair';
+import { describeRevision } from './revision-diff';
 import type { Artifact, EventInput, Issue, MastermindTask, Workstream } from './types';
 
 interface ReviewInput {
@@ -41,7 +42,9 @@ async function emitRejectAndRevise(
     issues,
   });
   const revised = await safeWorkhorse(input, task, issues, draft, ctx);
-  const revMsg = `Revised the ${ws} to address Devil's Advocate feedback (round ${String(round)}).`;
+  const change = describeRevision(draft, revised);
+  const revMsg =
+    change ?? `Revised the ${ws} to address Devil's Advocate feedback (round ${String(round)}).`;
   ctx.emit({ agent: 'workhorse', kind: 'revise', workstream: ws, round, message: revMsg });
   return revised;
 }
