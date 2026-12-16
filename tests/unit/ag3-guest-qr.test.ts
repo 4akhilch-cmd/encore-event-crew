@@ -55,7 +55,8 @@ describe('ui/ag3/view-guest & Event day QR card', () => {
       const hash = buildGuestHash(plan, generateRunSheet(plan.input));
       const token = hash.slice('#guest='.length);
       const root = new FakeElement('div');
-      expect(GUEST_APP_VIEW.render('bad-token', root as unknown as HTMLElement)).toBe(false);
+      expect(GUEST_APP_VIEW.render('bad-token', root as unknown as HTMLElement)).toBe(true);
+      expect(root.textContent).toContain('invalid or incomplete');
       expect(GUEST_APP_VIEW.render(token, root as unknown as HTMLElement)).toBe(true);
       expect(root.textContent).toContain('GUEST PASS');
       expect(root.textContent).toContain("Riya & Arjun's Wedding");

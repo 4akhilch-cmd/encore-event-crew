@@ -119,7 +119,8 @@ describe('ui/ag3/tab-event-day & view-live', () => {
       const hash = buildLiveHash(plan);
       const token = hash.slice('#live='.length);
       const root = new FakeElement('div');
-      expect(LIVE_APP_VIEW.render('bad-token', root as unknown as HTMLElement)).toBe(false);
+      expect(LIVE_APP_VIEW.render('bad-token', root as unknown as HTMLElement)).toBe(true);
+      expect(root.textContent).toContain('invalid or incomplete');
       expect(LIVE_APP_VIEW.render(token, root as unknown as HTMLElement)).toBe(true);
       expect(root.textContent).toContain("Riya & Arjun's Wedding");
       expect(root.textContent).toContain('Simulate event time');
@@ -138,7 +139,8 @@ describe('ui/ag3/tab-event-day & view-live', () => {
 
       const crewHash = buildCrewHash(plan, 'dj');
       const crewRoot = new FakeElement('div');
-      expect(CREW_APP_VIEW.render('bad', crewRoot as unknown as HTMLElement)).toBe(false);
+      expect(CREW_APP_VIEW.render('bad', crewRoot as unknown as HTMLElement)).toBe(true);
+      expect(crewRoot.textContent).toContain('invalid or incomplete');
       expect(
         CREW_APP_VIEW.render(crewHash.slice('#crew='.length), crewRoot as unknown as HTMLElement),
       ).toBe(true);

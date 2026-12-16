@@ -15,7 +15,12 @@ import {
 import { clear, el } from '../dom';
 import { buildIcs } from '../export';
 import type { AppView } from '../tools/types';
-import { buildExternalLink } from './shared';
+import {
+  buildCopyCurrentLink,
+  buildExternalLink,
+  renderInvalidViewError,
+  setViewTitle,
+} from './shared';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const QUIET_ZONE = 4;
@@ -132,6 +137,14 @@ function buildGuestActions(guest: GuestPayload): HTMLElement {
       ),
     );
   }
+  actions.append(
+    buildCopyCurrentLink('Copy pass link'),
+    el('a', {
+      className: 'btn btn-secondary btn-compact',
+      text: '← Back to planner',
+      attrs: { href: '/' },
+    }),
+  );
   return actions;
 }
 
@@ -163,10 +176,14 @@ function mountGuestView(guest: GuestPayload, root: HTMLElement): void {
   root.append(page);
 }
 
-/** Renders `#guest=<payload>` into `root`; returns false on invalid payload. */
+/** Renders `#guest=<payload>` into `root`, or a friendly error on invalid payload. */
 function renderGuestView(payload: string, root: HTMLElement): boolean {
   const decoded = decodeHashPayload(payload, GuestPayloadSchema);
-  if (!decoded) return false;
+  if (!decoded) {
+    renderInvalidViewError(root, 'Guest pass');
+    return true;
+  }
+  setViewTitle(`${decoded.t} — Guest Pass | Encore`);
   mountGuestView(decoded, root);
   return true;
 }

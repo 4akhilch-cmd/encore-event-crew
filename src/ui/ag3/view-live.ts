@@ -17,7 +17,13 @@ import {
 import { decodeHashPayload, LivePayloadSchema, type LivePayload } from '../../lib/ag3/hash-payload';
 import { clear, el, setCssVar } from '../dom';
 import type { AppView } from '../tools/types';
-import { readLocalJson, writeLocalJson } from './shared';
+import {
+  buildCopyCurrentLink,
+  readLocalJson,
+  renderInvalidViewError,
+  setViewTitle,
+  writeLocalJson,
+} from './shared';
 
 const TICK_MS = 1000;
 const LATE_SHIFT_MIN = 10;
@@ -366,17 +372,16 @@ function buildLiveHeader(title: string): {
   const header = el('header', { className: 'ag3-live-header' });
   const clockEl = el('div', { className: 'ag3-live-clock mono', attrs: { 'aria-live': 'off' } });
   const wakeBadge = el('span', { className: 'ag3-badge mono' });
-  const exitLink = el('a', {
-    className: 'btn btn-secondary btn-compact',
-    text: '← Exit live mode',
-    attrs: { href: '#' },
-  });
-  header.append(
-    el('h1', { className: 'ag3-live-heading', text: title }),
-    clockEl,
-    wakeBadge,
-    exitLink,
+  const nav = el('div', { className: 'ag3-btn-row' });
+  nav.append(
+    buildCopyCurrentLink('Copy live link'),
+    el('a', {
+      className: 'btn btn-secondary btn-compact',
+      text: '← Back to planner',
+      attrs: { href: '/' },
+    }),
   );
+  header.append(el('h1', { className: 'ag3-live-heading', text: title }), clockEl, wakeBadge, nav);
   return { header, clockEl, wakeBadge };
 }
 
@@ -437,10 +442,14 @@ function mountLiveView(payload: LivePayload, root: HTMLElement): void {
   });
 }
 
-/** Renders `#live=<payload>` into `root`; returns false on invalid payload. */
+/** Renders `#live=<payload>` into `root`, or a friendly error on invalid payload. */
 function renderLiveView(payload: string, root: HTMLElement): boolean {
   const decoded = decodeHashPayload(payload, LivePayloadSchema);
-  if (!decoded) return false;
+  if (!decoded) {
+    renderInvalidViewError(root, 'Live mode');
+    return true;
+  }
+  setViewTitle(`${decoded.title} — Live Mode | Encore`);
   mountLiveView(decoded, root);
   return true;
 }

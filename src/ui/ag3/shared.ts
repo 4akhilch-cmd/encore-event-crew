@@ -4,7 +4,7 @@
  * helpers reused across all AG3 tabs and full-page views.
  */
 import type { FinalPlan } from '../../core/types';
-import { el } from '../dom';
+import { clear, el } from '../dom';
 import { hashEventInput } from '../format';
 
 /** Default Indian city when `plan.input.city` is absent. */
@@ -153,6 +153,77 @@ export function buildMessageActions(options: {
   );
   actions.append(copyBtn, waLink, status);
   return actions;
+}
+
+/**
+ * Sets `document.title` safely in both browser and Node unit-test environments.
+ *
+ * @param title - Page title string.
+ */
+export function setViewTitle(title: string): void {
+  if (typeof document !== 'undefined') {
+    document.title = title;
+  }
+}
+
+/**
+ * Creates a `"Copy link"` button + polite status span for shareable full-page views.
+ *
+ * @param label - Button label (default `"Copy link"`).
+ * @returns Container with button and live status feedback.
+ */
+export function buildCopyCurrentLink(label = 'Copy link'): HTMLElement {
+  const wrap = el('span', { className: 'ag3-btn-row' });
+  const status = el('span', {
+    className: 'ag3-muted',
+    attrs: { role: 'status', 'aria-live': 'polite' },
+  });
+  const btn = el('button', {
+    className: 'btn btn-secondary btn-compact',
+    text: label,
+    attrs: { type: 'button' },
+  });
+  btn.addEventListener('click', () => {
+    const href = typeof window !== 'undefined' ? window.location.href : '';
+    copyTextWithStatus(href, status, 'Link copied.');
+  });
+  wrap.append(btn, status);
+  return wrap;
+}
+
+/**
+ * Renders a friendly error page when a shareable `#live=`, `#guest=`, or `#crew=`
+ * link has an invalid or truncated payload, with a back link to the planner.
+ *
+ * @param root - App root container.
+ * @param viewLabel - Human-readable name of the view (e.g. `"Guest pass"`).
+ */
+export function renderInvalidViewError(root: HTMLElement, viewLabel: string): void {
+  setViewTitle(`Invalid ${viewLabel} link — Encore`);
+  const page = el('main', { className: 'ag3-guest-page' });
+  const card = el('article', {
+    className: 'ag3-card ag3-guest-card ag3-error-card',
+    attrs: { role: 'alert' },
+  });
+  card.append(
+    el('span', { className: 'ag3-stamp', text: 'LINK ERROR' }),
+    el('h1', {
+      className: 'ag3-headline',
+      text: `This ${viewLabel} link is invalid or incomplete`,
+    }),
+    el('p', {
+      className: 'ag3-muted',
+      text: 'The shareable link may have been cut off when copied. Ask the host to send a fresh link, or open the Encore planner.',
+    }),
+    el('a', {
+      className: 'btn btn-primary btn-compact',
+      text: '← Back to planner',
+      attrs: { href: '/' },
+    }),
+  );
+  page.append(card);
+  clear(root);
+  root.append(page);
 }
 
 /**

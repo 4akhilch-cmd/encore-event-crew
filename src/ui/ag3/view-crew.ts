@@ -8,7 +8,13 @@ import { formatClockMin, generateRunSheet, type RunSheetItem } from '../../core/
 import { CrewPayloadSchema, decodeHashPayload, type CrewPayload } from '../../lib/ag3/hash-payload';
 import { clear, el } from '../dom';
 import type { AppView } from '../tools/types';
-import { readLocalJson, writeLocalJson } from './shared';
+import {
+  buildCopyCurrentLink,
+  readLocalJson,
+  renderInvalidViewError,
+  setViewTitle,
+  writeLocalJson,
+} from './shared';
 
 interface StoredLive {
   readonly doneIds: readonly string[];
@@ -55,16 +61,27 @@ function renderCrewList(options: {
   options.host.append(list);
 }
 
+function buildCrewFooter(): HTMLElement {
+  const footer = el('div', { className: 'ag3-btn-row' });
+  footer.append(
+    buildCopyCurrentLink('Copy crew link'),
+    el('a', {
+      className: 'btn btn-secondary btn-compact',
+      text: '← Back to planner',
+      attrs: { href: '/' },
+    }),
+  );
+  return footer;
+}
+
 function mountCrewView(payload: CrewPayload, root: HTMLElement): void {
   const storageKey = `encore:ag3:live:${payload.id}`;
   const saved = readLocalJson<StoredLive | null>(storageKey, null);
   const items = saved && saved.items.length > 0 ? saved.items : generateRunSheet(payload);
   const doneIds = new Set<string>(saved?.doneIds ?? []);
-
   const page = el('main', { className: 'ag3-guest-page' });
   const card = el('article', { className: 'ag3-card ag3-guest-card' });
   const listHost = el('div', { attrs: { 'aria-live': 'polite' } });
-
   const render = (): void => {
     renderCrewList({
       host: listHost,
@@ -79,7 +96,6 @@ function mountCrewView(payload: CrewPayload, root: HTMLElement): void {
       },
     });
   };
-
   card.append(
     el('span', { className: 'ag3-stamp', text: `CREW · ${payload.role.toUpperCase()}` }),
     el('h1', { className: 'ag3-headline', text: payload.title }),
@@ -88,6 +104,7 @@ function mountCrewView(payload: CrewPayload, root: HTMLElement): void {
       text: `Your ${payload.role} cues only — tap Done as you complete each step.`,
     }),
     listHost,
+    buildCrewFooter(),
   );
   page.append(card);
   clear(root);
@@ -95,10 +112,14 @@ function mountCrewView(payload: CrewPayload, root: HTMLElement): void {
   render();
 }
 
-/** Renders `#crew=<payload>` into `root`; returns false on invalid payload. */
+/** Renders `#crew=<payload>` into `root`, or a friendly error on invalid payload. */
 function renderCrewView(payload: string, root: HTMLElement): boolean {
   const decoded = decodeHashPayload(payload, CrewPayloadSchema);
-  if (!decoded) return false;
+  if (!decoded) {
+    renderInvalidViewError(root, 'Crew cues');
+    return true;
+  }
+  setViewTitle(`${decoded.title} — ${decoded.role.toUpperCase()} Cues | Encore`);
   mountCrewView(decoded, root);
   return true;
 }
