@@ -11,7 +11,7 @@ import { buildCockpitSection } from './ag2/cockpit';
 import { applyDemoDeepLink } from './ag2/demo-deep-link';
 import { buildCrewVerdictStrip } from './ag2/verdict';
 import { WORKSTREAM_LABELS, WORKSTREAMS } from './constants';
-import { clear, el, revealSection } from './dom';
+import { clear, el, offerJump } from './dom';
 import { buildToran, launchCelebrationBurst } from './festive';
 import { formatEventType, formatRupees } from './format';
 import { buildIcon, occasionIconName } from './icons';
@@ -168,7 +168,7 @@ export function createResultsView(): ResultsViewHandle {
       launchCelebrationBurst(verdict);
       const hash = typeof window === 'undefined' ? '' : window.location.hash;
       if (!applyDemoDeepLink(hash, section) && isRunInView()) {
-        revealSection(cockpit);
+        offerJump(cockpit, 'Your plan is ready ↓');
         heading.focus({ preventScroll: true });
       }
     },

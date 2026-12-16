@@ -59,3 +59,29 @@ export function revealSection(node: HTMLElement): void {
     window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   node.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
 }
+
+/** How long the "jump to" pill stays before quietly leaving, in ms. */
+const JUMP_PILL_MS = 15_000;
+let activePill: HTMLButtonElement | null = null;
+
+/**
+ * Offers a floating "jump to" pill instead of moving the page, so the reader stays in control.
+ * @param target - Section the pill scrolls to when pressed.
+ * @param label - Visible button text.
+ * @returns The pill element (already attached to the page).
+ */
+export function offerJump(target: HTMLElement, label: string): HTMLButtonElement {
+  activePill?.remove();
+  const pill = el('button', { className: 'jump-pill', text: label, attrs: { type: 'button' } });
+  const timer = setTimeout(() => {
+    pill.remove();
+  }, JUMP_PILL_MS);
+  pill.addEventListener('click', () => {
+    clearTimeout(timer);
+    pill.remove();
+    revealSection(target);
+  });
+  document.body.append(pill);
+  activePill = pill;
+  return pill;
+}
