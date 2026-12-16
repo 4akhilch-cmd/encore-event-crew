@@ -1,0 +1,152 @@
+import { el, setCssVar } from '../dom';
+
+const BURST_DURATION_MS = 1250;
+const PETAL_COUNT = 48;
+const MAX_DRIFT_PETALS = 36;
+const PETAL_COLORS = ['var(--marigold)', 'var(--rani)', 'var(--peacock)', 'var(--gold-ornament)'];
+
+function prefersReducedMotion(): boolean {
+  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return false;
+  return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
+
+/** Attach subtle 3D cursor tilt (<= maxDeg) on pointer: fine devices when motion is enabled. */
+export function attachPointerTilt(node: HTMLElement, maxDeg = 6): () => void {
+  if (
+    typeof window === 'undefined' ||
+    prefersReducedMotion() ||
+    (typeof window.matchMedia === 'function' && !window.matchMedia('(pointer: fine)').matches)
+  ) {
+    return () => {
+      // no-op on coarse pointers or reduced motion
+    };
+  }
+  node.classList.add('mela-tilt');
+  const onMove = (ev: MouseEvent): void => {
+    const rect = node.getBoundingClientRect();
+    if (rect.width === 0 || rect.height === 0) return;
+    const nx = (ev.clientX - rect.left) / rect.width - 0.5;
+    const ny = (ev.clientY - rect.top) / rect.height - 0.5;
+    setCssVar(node, '--tilt-x', `${(-ny * maxDeg * 2).toFixed(2)}deg`);
+    setCssVar(node, '--tilt-y', `${(nx * maxDeg * 2).toFixed(2)}deg`);
+  };
+  const onLeave = (): void => {
+    setCssVar(node, '--tilt-x', '0deg');
+    setCssVar(node, '--tilt-y', '0deg');
+  };
+  node.addEventListener('mousemove', onMove);
+  node.addEventListener('mouseleave', onLeave);
+  return () => {
+    node.removeEventListener('mousemove', onMove);
+    node.removeEventListener('mouseleave', onLeave);
+  };
+}
+
+interface DriftPetal {
+  x: number;
+  y: number;
+  readonly r: number;
+  readonly vy: number;
+  readonly vx: number;
+  readonly color: string;
+}
+
+function createDriftPetals(): DriftPetal[] {
+  return Array.from({ length: MAX_DRIFT_PETALS }, (_, i) => ({
+    x: (i * 37) % 600,
+    y: (i * 53) % 420,
+    r: 3 + (i % 4),
+    vy: 0.35 + (i % 5) * 0.12,
+    vx: ((i % 3) - 1) * 0.25,
+    color: i % 4 === 0 ? '#ff5c9a' : i % 2 === 0 ? '#f59e0b' : '#ffb23f',
+  }));
+}
+
+function drawPetalFrame(
+  ctx: CanvasRenderingContext2D,
+  petals: readonly DriftPetal[],
+  w: number,
+  h: number,
+): void {
+  ctx.clearRect(0, 0, w, h);
+  for (const p of petals) {
+    p.y = (p.y + p.vy) % h;
+    p.x = (p.x + p.vx + w) % w;
+    ctx.fillStyle = p.color;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+    ctx.fill();
+  }
+}
+
+/** Start a lightweight drifting marigold petals canvas loop (pauses when off-screen). */
+export function startDriftingPetals(canvas: HTMLCanvasElement): () => void {
+  if (typeof window === 'undefined' || prefersReducedMotion()) {
+    return () => {
+      // skipped on reduced motion
+    };
+  }
+  const ctx = canvas.getContext('2d');
+  if (!ctx) {
+    return () => {
+      // no 2d context
+    };
+  }
+  const petals = createDriftPetals();
+  let rafId = 0;
+  let visible = true;
+  const tick = (): void => {
+    if (!visible) return;
+    drawPetalFrame(ctx, petals, canvas.width || 600, canvas.height || 420);
+    rafId = window.requestAnimationFrame(tick);
+  };
+  rafId = window.requestAnimationFrame(tick);
+  const observer =
+    typeof IntersectionObserver === 'function'
+      ? new IntersectionObserver((entries) => {
+          visible = entries.some((e) => e.isIntersecting);
+          if (visible && !rafId) rafId = window.requestAnimationFrame(tick);
+        })
+      : null;
+  observer?.observe(canvas);
+  return () => {
+    window.cancelAnimationFrame(rafId);
+    observer?.disconnect();
+  };
+}
+
+/**
+ * Launch a 1.2s marigold petal + rani/peacock confetti burst from an anchor element.
+ * Removed cleanly after completion and skipped when prefers-reduced-motion is active.
+ */
+export function launchCelebrationBurst(anchor?: HTMLElement | null): boolean {
+  if (typeof document === 'undefined' || prefersReducedMotion()) return false;
+  const host = el('div', {
+    className: 'celebration-burst',
+    attrs: { 'aria-hidden': 'true' },
+  });
+  const rect = anchor?.getBoundingClientRect();
+  const originX = rect ? `${String(Math.round(rect.left + rect.width / 2))}px` : '50%';
+  const originY = rect ? `${String(Math.round(rect.top + rect.height / 2))}px` : '35%';
+
+  for (let i = 0; i < PETAL_COUNT; i += 1) {
+    const angle = (Math.PI * 2 * i) / PETAL_COUNT + ((i % 5) - 2) * 0.08;
+    const distance = 90 + (i % 7) * 34;
+    const dx = Math.round(Math.cos(angle) * distance);
+    const dy = Math.round(Math.sin(angle) * distance - 50);
+    const petal = el('span', { className: 'celebration-petal' });
+    setCssVar(petal, '--burst-x', originX);
+    setCssVar(petal, '--burst-y', originY);
+    setCssVar(petal, '--dx', `${String(dx)}px`);
+    setCssVar(petal, '--dy', `${String(dy)}px`);
+    setCssVar(petal, '--rot', `${String(((i * 47) % 360) - 180)}deg`);
+    setCssVar(petal, '--petal-color', PETAL_COLORS[i % PETAL_COLORS.length] ?? 'var(--marigold)');
+    host.appendChild(petal);
+  }
+
+  document.body.appendChild(host);
+  globalThis.setTimeout(() => {
+    host.remove();
+  }, BURST_DURATION_MS);
+  return true;
+}

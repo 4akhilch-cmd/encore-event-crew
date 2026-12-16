@@ -1,9 +1,6 @@
-import { el, setCssVar } from './dom';
+export { attachPointerTilt, launchCelebrationBurst, startDriftingPetals } from './ag2/mela-motion';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
-const BURST_DURATION_MS = 1250;
-const PETAL_COUNT = 48;
-const PETAL_COLORS = ['var(--marigold)', 'var(--rani)', 'var(--peacock)', 'var(--gold)'];
 
 function svgNode(tag: string, attrs: Readonly<Record<string, string>>): SVGElement {
   const node = document.createElementNS(SVG_NS, tag);
@@ -67,7 +64,7 @@ export function buildRangoliMandala(className = 'festive-mandala'): SVGSVGElemen
 
   const group = svgNode('g', {
     fill: 'none',
-    stroke: 'var(--gold)',
+    stroke: 'var(--gold-ornament)',
     'stroke-width': '1.25',
   });
   for (const r of [24, 54, 86, 108]) {
@@ -105,14 +102,110 @@ export function buildBlockPrintBorder(className = 'festive-block-border'): SVGSV
       }),
     );
     svg.appendChild(
+      svgNode('circle', { cx: String(x + 16), cy: '8', r: '2', fill: 'currentColor' }),
+    );
+  }
+  return svg;
+}
+
+/** Build a hand-painted Indian truck-art border strip (chevrons, dots, tiny flowers). */
+export function buildTruckArtBorder(className = 'festive-truck-border'): SVGSVGElement {
+  const svg = svgNode('svg', {
+    viewBox: '0 0 1200 24',
+    class: className,
+    'aria-hidden': 'true',
+    preserveAspectRatio: 'none',
+  }) as SVGSVGElement;
+
+  svg.appendChild(
+    svgNode('rect', { x: '0', y: '0', width: '1200', height: '24', fill: '#1e0f0a' }),
+  );
+  svg.appendChild(svgNode('rect', { x: '0', y: '2', width: '1200', height: '2', fill: '#e8c15a' }));
+  svg.appendChild(
+    svgNode('rect', { x: '0', y: '20', width: '1200', height: '2', fill: '#e8c15a' }),
+  );
+
+  for (let x = 0; x < 1200; x += 48) {
+    svg.appendChild(
+      svgNode('path', {
+        d: `M${String(x + 4)} 17 L${String(x + 14)} 7 L${String(x + 24)} 17`,
+        fill: 'none',
+        stroke: '#ffb23f',
+        'stroke-width': '2.4',
+        'stroke-linecap': 'round',
+      }),
+    );
+    svg.appendChild(
       svgNode('circle', {
-        cx: String(x + 16),
-        cy: '8',
-        r: '2',
-        fill: 'currentColor',
+        cx: String(x + 36),
+        cy: '12',
+        r: '4',
+        fill: x % 96 === 0 ? '#ff5c9a' : '#2ec4b6',
+      }),
+    );
+    svg.appendChild(svgNode('circle', { cx: String(x + 36), cy: '12', r: '1.5', fill: '#fff6ec' }));
+  }
+  return svg;
+}
+
+function appendWaxScallops(svg: SVGSVGElement): void {
+  for (let i = 0; i < 12; i += 1) {
+    const rad = (i * Math.PI) / 6;
+    svg.appendChild(
+      svgNode('circle', {
+        cx: String(Math.round(48 + Math.cos(rad) * 34)),
+        cy: String(Math.round(48 + Math.sin(rad) * 34)),
+        r: '11',
+        fill: '#9f1212',
       }),
     );
   }
+}
+
+const WAX_RING_ATTRS: Readonly<Record<string, string>> = {
+  cx: '48',
+  cy: '48',
+  r: '30',
+  fill: 'none',
+  stroke: '#e8c15a',
+  'stroke-width': '1.8',
+  'stroke-dasharray': '3 2',
+};
+
+const WAX_TEXT_ATTRS: Readonly<Record<string, string>> = {
+  x: '48',
+  y: '50',
+  'text-anchor': 'middle',
+  fill: '#fff3e6',
+  'font-family': "'Rozha One', serif",
+  'font-size': '22',
+};
+
+const WAX_CHECK_ATTRS: Readonly<Record<string, string>> = {
+  d: 'M39 62 L45 68 L58 55',
+  fill: 'none',
+  stroke: '#e8c15a',
+  'stroke-width': '2.6',
+  'stroke-linecap': 'round',
+  'stroke-linejoin': 'round',
+};
+
+/** Build a 3D sindoor scalloped wax seal SVG with embossed "शुभ" and check mark. */
+export function buildWaxSeal(className = 'mela-wax-seal'): SVGSVGElement {
+  const svg = svgNode('svg', {
+    viewBox: '0 0 96 96',
+    width: '76',
+    height: '76',
+    class: className,
+    'aria-hidden': 'true',
+  }) as SVGSVGElement;
+  appendWaxScallops(svg);
+  svg.appendChild(svgNode('circle', { cx: '48', cy: '48', r: '36', fill: '#c62828' }));
+  svg.appendChild(svgNode('circle', WAX_RING_ATTRS));
+  const text = svgNode('text', WAX_TEXT_ATTRS);
+  text.textContent = 'शुभ';
+  svg.appendChild(text);
+  svg.appendChild(svgNode('path', WAX_CHECK_ATTRS));
   return svg;
 }
 
@@ -129,9 +222,9 @@ export function buildStringLights(className = 'festive-string-lights'): SVGSVGEl
     svgNode('path', {
       d: 'M0 4 Q150 26 300 6 Q450 26 600 6 Q750 26 900 6 Q1050 26 1200 4',
       fill: 'none',
-      stroke: 'var(--gold)',
+      stroke: 'var(--gold-ornament)',
       'stroke-width': '1.2',
-      opacity: '0.5',
+      opacity: '0.55',
     }),
   );
 
@@ -167,7 +260,7 @@ export function buildDiyas(className = 'festive-diyas'): SVGSVGElement {
     svg.appendChild(
       svgNode('path', {
         d: `M${String(cx - 8)} 15 Q${sx} 22 ${String(cx + 8)} 15 Z`,
-        fill: 'var(--gold)',
+        fill: 'var(--gold-ornament)',
       }),
     );
     svg.appendChild(
@@ -178,45 +271,4 @@ export function buildDiyas(className = 'festive-diyas'): SVGSVGElement {
     );
   }
   return svg;
-}
-
-function prefersReducedMotion(): boolean {
-  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return false;
-  return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-}
-
-/**
- * Launch a 1.2s marigold petal + rani/peacock confetti burst from an anchor element.
- * Removed cleanly after completion and skipped when prefers-reduced-motion is active.
- */
-export function launchCelebrationBurst(anchor?: HTMLElement | null): boolean {
-  if (typeof document === 'undefined' || prefersReducedMotion()) return false;
-  const host = el('div', {
-    className: 'celebration-burst',
-    attrs: { 'aria-hidden': 'true' },
-  });
-  const rect = anchor?.getBoundingClientRect();
-  const originX = rect ? `${String(Math.round(rect.left + rect.width / 2))}px` : '50%';
-  const originY = rect ? `${String(Math.round(rect.top + rect.height / 2))}px` : '35%';
-
-  for (let i = 0; i < PETAL_COUNT; i += 1) {
-    const angle = (Math.PI * 2 * i) / PETAL_COUNT + ((i % 5) - 2) * 0.08;
-    const distance = 90 + (i % 7) * 34;
-    const dx = Math.round(Math.cos(angle) * distance);
-    const dy = Math.round(Math.sin(angle) * distance - 50);
-    const petal = el('span', { className: 'celebration-petal' });
-    setCssVar(petal, '--burst-x', originX);
-    setCssVar(petal, '--burst-y', originY);
-    setCssVar(petal, '--dx', `${String(dx)}px`);
-    setCssVar(petal, '--dy', `${String(dy)}px`);
-    setCssVar(petal, '--rot', `${String(((i * 47) % 360) - 180)}deg`);
-    setCssVar(petal, '--petal-color', PETAL_COLORS[i % PETAL_COLORS.length] ?? 'var(--marigold)');
-    host.appendChild(petal);
-  }
-
-  document.body.appendChild(host);
-  globalThis.setTimeout(() => {
-    host.remove();
-  }, BURST_DURATION_MS);
-  return true;
 }

@@ -1,11 +1,15 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
+  attachPointerTilt,
   buildBlockPrintBorder,
   buildDiyas,
   buildRangoliMandala,
   buildStringLights,
   buildToran,
+  buildTruckArtBorder,
+  buildWaxSeal,
   launchCelebrationBurst,
+  startDriftingPetals,
 } from '../../src/ui/festive';
 import { buildAgentAvatar, buildIcon, occasionIconName } from '../../src/ui/icons';
 import {
@@ -51,12 +55,18 @@ describe('Utsav icons, festive SVGs, and occasion themes', () => {
       buildToran(),
       buildRangoliMandala(),
       buildBlockPrintBorder(),
+      buildTruckArtBorder(),
+      buildWaxSeal(),
       buildStringLights(),
       buildDiyas(),
     ]) {
       expect(svg.getAttribute('aria-hidden')).toBe('true');
       expect(svg.children.length).toBeGreaterThan(0);
     }
+    const tile = document.createElement('div');
+    attachPointerTilt(tile)();
+    const canvas = document.createElement('canvas');
+    startDriftingPetals(canvas)();
   });
 
   it('launches celebration burst and cleans up after 1.25s, skipping on reduced motion', () => {

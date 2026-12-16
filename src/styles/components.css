@@ -1,4 +1,4 @@
-/* ── Form (Encore Utsav) ──────────────────────────────────────────────────── */
+/* ── Form & Signboard Buttons (Encore Mela) ───────────────────────────────── */
 .planner-form {
   display: flex;
   flex-direction: column;
@@ -30,8 +30,8 @@
 }
 
 .field-label {
-  font-family: var(--font-sans);
-  font-size: 0.875rem;
+  font-family: var(--font-display);
+  font-size: 0.92rem;
   font-weight: 700;
   color: var(--text);
 }
@@ -43,17 +43,18 @@
   color: var(--muted);
 }
 
+/* 56px tall Mela signboard inputs */
 .field-control {
   width: 100%;
-  min-height: 52px;
+  min-height: 56px;
   padding: var(--space-2) var(--space-4);
   font-family: var(--font-sans);
-  font-size: var(--text-sm);
+  font-size: var(--text-base);
   font-weight: 500;
   color: var(--text);
   background: var(--surface);
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius-sm);
+  border: 1.5px solid var(--border-strong);
+  border-radius: var(--radius-btn);
   transition:
     border-color var(--duration-fast) var(--ease-out),
     box-shadow var(--duration-fast) var(--ease-out),
@@ -76,13 +77,13 @@
 
 .field-control[aria-invalid='true'] {
   border-color: var(--danger);
-  border-width: 1.5px;
+  border-width: 2px;
   background: var(--danger-tint);
 }
 
 .field-textarea {
   resize: vertical;
-  min-height: 5rem;
+  min-height: 5.2rem;
   padding-top: var(--space-3);
 }
 
@@ -110,7 +111,7 @@
 
 .select-icon-slot {
   position: absolute;
-  inset-inline-start: 0.9rem;
+  inset-inline-start: 0.95rem;
   color: var(--primary);
   pointer-events: none;
   display: inline-flex;
@@ -118,10 +119,10 @@
 }
 
 .select-with-icon .field-control {
-  padding-inline-start: 2.6rem;
+  padding-inline-start: 2.75rem;
 }
 
-/* ── Segmented venue pill (Any / Indoor / Outdoor) ────────────────────────── */
+/* ── Chunky 3-way segmented venue control (Any / Indoor / Outdoor) ────────── */
 .ag1-venue-fieldset {
   border: 0;
   margin: 0;
@@ -131,12 +132,12 @@
 .ag1-venue-segment {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 4px;
-  min-height: 52px;
-  padding: 4px;
-  border-radius: var(--radius-pill);
+  gap: 5px;
+  min-height: 56px;
+  padding: 5px;
+  border-radius: var(--radius-btn);
   background: var(--surface-raised);
-  border: 1px solid var(--border-strong);
+  border: 1.5px solid var(--border-strong);
 }
 
 .ag1-venue-item {
@@ -157,8 +158,9 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border-radius: var(--radius-pill);
-  font-size: var(--text-xs);
+  border-radius: 10px;
+  font-family: var(--font-display);
+  font-size: var(--text-sm);
   font-weight: 700;
   color: var(--text-secondary);
   cursor: pointer;
@@ -170,7 +172,7 @@
 .ag1-venue-radio:checked + .ag1-venue-opt {
   background: var(--primary);
   color: var(--on-primary);
-  box-shadow: var(--shadow-sm);
+  box-shadow: inset 0 0 0 1.5px rgb(232 193 90 / 60%);
 }
 
 .ag1-venue-radio:focus-visible + .ag1-venue-opt {
@@ -178,7 +180,7 @@
   outline-offset: 2px;
 }
 
-/* ── Buttons (pill shapes, warm shadows, 52px primary) ────────────────────── */
+/* ── Painted Signboard Buttons (14px radius, chunky 56px primary + gold rim) */
 .btn,
 .tab-btn {
   cursor: pointer;
@@ -198,12 +200,12 @@
   min-height: 48px;
   min-width: var(--target-min);
   padding: var(--space-2) var(--space-5);
-  font-family: var(--font-sans);
-  font-size: var(--text-sm);
-  font-weight: 700;
+  font-family: var(--font-display);
+  font-size: var(--text-base);
+  font-weight: 800;
   text-decoration: none;
-  border-radius: var(--radius-pill);
-  border: 1.5px solid var(--border-strong);
+  border-radius: var(--radius-btn);
+  border: 2px solid var(--border-strong);
   background: var(--surface);
   color: var(--text);
 }
@@ -218,21 +220,27 @@
 }
 
 .btn-primary {
-  min-height: 52px;
+  min-height: 56px;
+  padding: var(--space-3) var(--space-6);
   background: var(--primary);
   border-color: var(--primary);
   color: var(--on-primary);
-  box-shadow: 0 6px 18px var(--primary-tint);
+  box-shadow:
+    inset 0 0 0 2px rgb(232 193 90 / 75%),
+    var(--shadow-sm);
 }
 
 .btn-primary:hover:not(:disabled),
 .btn-primary:focus-visible:not(:disabled) {
-  transform: translateY(-1px);
+  transform: translateY(-2px);
   filter: brightness(1.06);
-  box-shadow: 0 10px 24px var(--primary-tint);
+  box-shadow:
+    inset 0 0 0 2px #e8c15a,
+    var(--shadow-md);
 }
 
 .btn-secondary {
+  min-height: 56px;
   background: var(--surface);
   color: var(--primary);
   border-color: var(--primary);
@@ -241,7 +249,7 @@
 .btn-secondary:hover:not(:disabled),
 .btn-secondary:focus-visible:not(:disabled) {
   background: var(--primary-tint);
-  transform: translateY(-1px);
+  transform: translateY(-2px);
 }
 
 .btn-compact {
@@ -254,20 +262,20 @@
   min-block-size: var(--target-min);
   padding: var(--space-2) var(--space-4);
   font-size: var(--text-xs);
-  font-weight: 700;
+  font-weight: 800;
 }
 
-/* ── Chips & pill badges (no rotation, tint bg + strong text) ─────────────── */
+/* ── Chips & badges (tint bg + strong text) ───────────────────────────────── */
 .chip,
 .stamp {
   display: inline-flex;
   align-items: center;
   gap: 5px;
   padding: 4px 12px;
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-sm);
   font-family: var(--font-sans);
   font-size: var(--text-xs);
-  border: 1px solid var(--stamp-fg, var(--border));
+  border: 1px solid var(--stamp-fg, var(--border-strong));
   background: var(--stamp-bg, var(--surface-raised));
   color: var(--stamp-fg, var(--text-secondary));
 }
@@ -313,13 +321,13 @@
 .tab-btn {
   min-height: var(--target-min);
   padding: var(--space-2) var(--space-4);
-  font-family: var(--font-sans);
+  font-family: var(--font-display);
   font-size: var(--text-sm);
   font-weight: 700;
   color: var(--text-secondary);
   background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
 }
 
 .tab-btn:hover,
@@ -333,7 +341,7 @@
   background: var(--primary);
   border-color: var(--primary);
   color: var(--on-primary);
-  box-shadow: 0 4px 12px var(--primary-tint);
+  box-shadow: inset 0 0 0 1.5px rgb(232 193 90 / 70%);
 }
 
 .tab-btn[aria-selected='true']:hover,
@@ -346,7 +354,7 @@
   display: none;
 }
 
-/* ── Agent 44px circular avatars (Mastermind peacock, Workhorse marigold, Advocate sindoor) */
+/* ── Agent 44px circular avatars ──────────────────────────────────────────── */
 .utsav-avatar {
   display: inline-grid;
   place-items: center;
@@ -386,15 +394,4 @@
   .form-actions .btn {
     width: 100%;
   }
-}
-
-/* Wrapping chip row: shared by the results tab-group rows and schedule timeline items. */
-.tab-group-row,
-.ag1-tl-item {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-2);
-  padding: var(--space-2) var(--space-3);
-  border-radius: var(--radius-md);
 }

@@ -1,22 +1,28 @@
 /*
- * Encore Utsav — Design Tokens
- * Vibrant daylight Indian celebration (haldi cream, marigold, rani pink,
- * peacock teal, sindoor, mehendi green, gold) + Diwali night indigo dark mode.
+ * Encore Mela — Design Tokens
+ * Light ("Jaipur day"): warm sandstone cream (#FFF6EC), deep kohl-brown ink (#1E0F0A),
+ *   saturated Jaipur wall fills (rani, marigold, peacock), Rozha One poster display.
+ * Dark ("Jaipur night"): warm kohl-black with oxblood undertone (#120807), gold jaali
+ *   lattice, amber lamplight glow, zero blue/purple.
  * Occasion-reactive via html[data-occasion="..."].
- *
- * Verified WCAG 2.2 AA contrast ratios (all >= 4.5:1):
- *   Light (--bg #fff8ee / --surface #ffffff):
- *     --text (#1f1640): 15.8:1 | --text-secondary (#4a3f6b): 9.3:1
- *     --muted (#635985): 6.1:1 | --rani (#d61f69) on white: 4.8:1
- *     --peacock (#0e7c86) on white: 5.0:1 | --sindoor (#c81e1e) on white: 5.8:1
- *     --mehendi (#3f7d20) on white: 5.1:1 | --on-marigold (#1f1640) on #f59e0b: 8.6:1
- *   Dark (--bg #120c24 / --surface #1d1535):
- *     --text (#fff5e6): 14.7:1 / 13.0:1 | --text-secondary (#dccff0): 11.8:1 / 10.4:1
- *     --muted (#b2a5d1): 7.6:1 / 6.7:1 | --rani (#ff6fa8): 7.2:1
- *     --peacock (#4fd1c5): 10.6:1 | --sindoor (#ff7a6b): 7.4:1 | --mehendi (#8bd46a): 10.4:1
  */
 
 /* ── Self-hosted fonts (OFL, woff2) ───────────────────────────────────────── */
+@font-face {
+  font-family: 'Rozha One';
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/RozhaOne-latin.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Rozha One';
+  font-weight: 400;
+  font-display: swap;
+  unicode-range: U+0900-097F, U+20B9;
+  src: url('/fonts/RozhaOne-devanagari.woff2') format('woff2');
+}
+
 @font-face {
   font-family: 'Baloo 2';
   font-weight: 700 800;
@@ -70,43 +76,54 @@
 :root {
   color-scheme: light;
 
-  /* ── Base surfaces & ink (haldi cream / Diwali night indigo) ────────────── */
-  --bg: light-dark(#fff8ee, #120c24);
-  --surface: light-dark(#ffffff, #1d1535);
-  --surface-raised: light-dark(#fff1dc, #271c45);
-  --surface-inset: light-dark(#fde9cf, #22183d);
-  --surface-hover: light-dark(#fff1dc, #2e2152);
-  --text: light-dark(#1f1640, #fff5e6);
-  --text-secondary: light-dark(#4a3f6b, #dccff0);
-  --muted: light-dark(#635985, #b2a5d1);
-  --border: light-dark(rgb(31 22 64 / 12%), rgb(255 245 230 / 14%));
-  --border-strong: light-dark(rgb(31 22 64 / 22%), rgb(255 245 230 / 26%));
-  --border-bright: light-dark(#1f1640, #fff5e6);
+  /* ── Base surfaces & kohl-brown / ivory ink (Jaipur day / Jaipur night) ─── */
+  --bg: light-dark(#fff6ec, #120807);
+  --surface: light-dark(#ffffff, #1c0e0b);
+  --surface-raised: light-dark(#ffebd6, #26140f);
+  --surface-inset: light-dark(#f9dec2, #2f1912);
+  --surface-hover: light-dark(#ffebd6, #321a13);
+  --text: light-dark(#1e0f0a, #fff3e6);
+  --text-secondary: light-dark(#5a3a2e, #e7cdb8);
+  --muted: light-dark(#6e4c3f, #bfa08c);
+  --border: light-dark(rgb(30 15 10 / 12%), rgb(232 193 90 / 14%));
+  --border-strong: light-dark(rgb(30 15 10 / 24%), rgb(232 193 90 / 26%));
+  --border-bright: light-dark(#1e0f0a, #e8c15a);
 
-  /* ── Utsav festive palette ──────────────────────────────────────────────── */
-  --marigold: light-dark(#f59e0b, #ffb938);
-  --marigold-tint: light-dark(rgb(245 158 11 / 12%), rgb(255 185 56 / 20%));
-  --on-marigold: #1f1640;
+  /* ── Mela saturated brights (AA >= 4.5:1 on surfaces & tints) ───────────── */
+  --marigold: light-dark(#f29f05, #ffb23f);
+  --marigold-tint: light-dark(rgb(242 159 5 / 14%), rgb(255 178 63 / 18%));
+  --marigold-text: light-dark(#8a5200, #ffb23f);
+  --on-marigold: #1e0f0a;
 
-  --rani: light-dark(#be185d, #ff6fa8);
-  --rani-tint: light-dark(rgb(190 24 93 / 9%), rgb(255 111 168 / 20%));
-  --on-rani: light-dark(#ffffff, #120c24);
+  --rani: light-dark(#be185d, #ff5c9a);
+  --rani-tint: light-dark(rgb(190 24 93 / 9%), rgb(255 92 154 / 18%));
+  --on-rani: light-dark(#ffffff, #120807);
 
-  --peacock: light-dark(#0b6b74, #4fd1c5);
-  --peacock-tint: light-dark(rgb(11 107 116 / 9%), rgb(79 209 197 / 19%));
-  --on-peacock: light-dark(#ffffff, #120c24);
+  --peacock: light-dark(#006b69, #2ec4b6);
+  --peacock-tint: light-dark(rgb(0 107 105 / 9%), rgb(46 196 182 / 18%));
+  --on-peacock: light-dark(#ffffff, #120807);
 
-  --sindoor: light-dark(#b91c1c, #ff9488);
-  --sindoor-tint: light-dark(rgb(185 28 28 / 9%), rgb(255 148 136 / 18%));
-  --on-sindoor: light-dark(#ffffff, #120c24);
+  --sindoor: light-dark(#b91c1c, #ff8577);
+  --sindoor-tint: light-dark(rgb(185 28 28 / 9%), rgb(255 133 119 / 18%));
+  --on-sindoor: light-dark(#ffffff, #120807);
 
-  --mehendi: light-dark(#346a1a, #8bd46a);
-  --mehendi-tint: light-dark(rgb(52 106 26 / 9%), rgb(139 212 106 / 19%));
-  --on-mehendi: light-dark(#ffffff, #120c24);
+  --mehendi: light-dark(#3b6b0e, #9bd65a);
+  --mehendi-tint: light-dark(rgb(59 107 14 / 9%), rgb(155 214 90 / 18%));
+  --on-mehendi: light-dark(#ffffff, #120807);
 
-  --gold: light-dark(#c9971c, #f2c94c);
-  --gold-tint: light-dark(rgb(201 151 28 / 12%), rgb(242 201 76 / 20%));
-  --on-gold: #1f1640;
+  --gold: light-dark(#9a6f06, #e8c15a);
+  --gold-ornament: light-dark(#b8860b, #e8c15a);
+  --gold-tint: light-dark(rgb(184 134 11 / 13%), rgb(232 193 90 / 18%));
+  --on-gold: #1e0f0a;
+
+  /* ── Full-bleed painted Jaipur wall fills ───────────────────────────────── */
+  --wall-rani: light-dark(#c2185b, #5e0d2e);
+  --wall-marigold: light-dark(#f59e0b, #4a2a04);
+  --wall-peacock: light-dark(#00695c, #083833);
+  --wall-on-dark: #fff6ec;
+  --wall-on-marigold: light-dark(#1e0f0a, #fff3e6);
+  --hero-wall: light-dark(#fff6ec, #120807);
+  --hero-arch-fill: var(--wall-marigold);
 
   /* ── Semantic roles (default = wedding: rani + marigold) ────────────────── */
   --primary: var(--rani);
@@ -127,20 +144,20 @@
   --hero-art-a: var(--rani);
   --hero-art-b: var(--marigold);
 
-  /* ── Legacy token aliases (keep unconverted sheets coherent) ────────────── */
+  /* ── Legacy token aliases (keep all peer sheets coherent) ───────────────── */
   --paper: var(--bg);
   --paper-card: var(--surface);
   --paper-sunken: var(--surface-raised);
   --paper-dot: transparent;
   --paper-vignette: transparent;
   --ink: var(--text);
-  --on-ink: light-dark(#ffffff, #120c24);
+  --on-ink: light-dark(#ffffff, #120807);
   --graphite: var(--text-secondary);
   --pen: var(--danger);
   --pen-text: var(--danger);
   --on-pen: var(--on-danger);
   --pen-tint: var(--danger-tint);
-  --pen-glow: light-dark(transparent, rgb(255 122 107 / 28%));
+  --pen-glow: light-dark(transparent, rgb(255 133 119 / 32%));
   --blue-ink: var(--info);
   --blue-tint: var(--info-tint);
   --green-ink: var(--success);
@@ -151,37 +168,39 @@
   --tape-pink: var(--rani-tint);
   --tape-blue: var(--peacock-tint);
   --rule-line: var(--border);
-  --card-border-color: var(--border);
-  --card-shadow-color: rgb(31 22 64 / 8%);
+  --card-border-color: var(--border-strong);
+  --card-shadow-color: rgb(60 20 5 / 14%);
   --inv-bg: var(--primary);
   --inv-text: var(--on-primary);
 
-  /* ── Shape & warm coloured elevation ────────────────────────────────────── */
+  /* ── Shape & warm deep elevation ────────────────────────────────────────── */
   --radius-sm: 12px;
-  --radius-md: 20px;
-  --radius-lg: 28px;
+  --radius-btn: 14px;
+  --radius-md: 18px;
+  --radius-lg: 24px;
   --radius-pill: 999px;
-  --shadow-sm: 0 1px 2px rgb(31 22 64 / 6%), 0 4px 14px rgb(214 31 105 / 6%);
-  --shadow-md: 0 8px 24px rgb(31 22 64 / 8%), 0 20px 48px rgb(245 158 11 / 10%);
+  --shadow-sm: 0 6px 18px rgb(60 20 5 / 11%);
+  --shadow-md: 0 18px 40px rgb(60 20 5 / 18%);
   --shadow-card: var(--shadow-md);
   --shadow-card-sm: var(--shadow-sm);
   --shadow-card-pen: var(--shadow-sm);
 
-  /* ── Typography ─────────────────────────────────────────────────────────── */
+  /* ── Typography: Rozha One poster + Baloo 2 subheads + Inter Tight UI ───── */
+  --font-poster: 'Rozha One', 'Baloo 2', Georgia, serif;
   --font-display: 'Baloo 2', 'Inter Tight', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-sans: 'Inter Tight', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-mono: 'IBM Plex Mono', ui-monospace, 'Cascadia Mono', menlo, consolas, monospace;
   --font-hand: var(--font-display);
 
-  /* Type scale: 13 / 15 / 17 / 20 / 26 / 34 / hero */
+  /* Type scale */
   --text-xs: 0.8125rem;
   --text-sm: 0.9375rem;
   --text-base: 1.0625rem;
   --text-md: 1.25rem;
   --text-lg: 1.625rem;
-  --text-xl: 2.125rem;
-  --text-2xl: 2.5rem;
-  --text-display: clamp(2.625rem, 6vw, 4.5rem);
+  --text-xl: 2.25rem;
+  --text-2xl: 2.85rem;
+  --text-display: clamp(3.15rem, 6.8vw, 5.8rem);
 
   /* Spacing scale (4px base) */
   --space-1: 0.25rem;
@@ -196,40 +215,42 @@
   /* Targets, motion & focus */
   --target-min: 44px;
   --duration-fast: 160ms;
-  --duration-med: 260ms;
-  --duration-slow: 350ms;
+  --duration-med: 280ms;
+  --duration-slow: 380ms;
   --ease-out: cubic-bezier(0.2, 0.75, 0.2, 1);
-  --focus-ring: 3px solid light-dark(#0e7c86, #ffb938);
+  --focus-ring: 3px solid light-dark(#006b69, #ffb23f);
   --focus-offset: 2px;
 }
 
-/* ── Theme mode ───────────────────────────────────────────────────────────── */
+/* ── Theme mode (Jaipur Day / Jaipur Night) ───────────────────────────────── */
 html[data-theme='light'] {
   color-scheme: light;
 }
 
 html[data-theme='dark'] {
   color-scheme: dark;
-  --shadow-sm: 0 2px 10px rgb(6 3 16 / 48%), inset 0 1px 0 rgb(255 245 230 / 8%);
-  --shadow-md: 0 12px 32px rgb(4 2 12 / 62%), inset 0 1px 0 rgb(255 245 230 / 10%);
+  --shadow-sm: 0 8px 22px rgb(0 0 0 / 52%), inset 0 0 0 1px rgb(232 193 90 / 18%);
+  --shadow-md: 0 20px 46px rgb(0 0 0 / 68%), inset 0 0 0 1px rgb(232 193 90 / 28%);
 }
 
-/* ── Occasion themes (data-occasion on <html>) ────────────────────────────── */
+/* ── Occasion themes (swap primary, accent & hero wall colour) ────────────── */
 html[data-occasion='birthday'] {
   --primary: var(--marigold);
   --primary-tint: var(--marigold-tint);
   --on-primary: var(--on-marigold);
   --accent: var(--peacock);
   --accent-tint: var(--peacock-tint);
+  --hero-arch-fill: var(--wall-peacock);
   --hero-art-a: var(--marigold);
   --hero-art-b: var(--peacock);
 }
 
 html[data-occasion='party'] {
-  --primary: light-dark(#b5179e, #f279df);
-  --primary-tint: light-dark(rgb(181 23 158 / 10%), rgb(242 121 223 / 20%));
-  --on-primary: light-dark(#ffffff, #120c24);
+  --primary: light-dark(#ad1457, #ff6fa8);
+  --primary-tint: light-dark(rgb(173 20 87 / 10%), rgb(255 111 168 / 19%));
+  --on-primary: light-dark(#ffffff, #120807);
   --accent: var(--marigold);
+  --hero-arch-fill: var(--wall-rani);
   --hero-art-a: var(--primary);
   --hero-art-b: var(--marigold);
 }
@@ -238,20 +259,21 @@ html[data-occasion='corporate'] {
   --primary: var(--peacock);
   --primary-tint: var(--peacock-tint);
   --on-primary: var(--on-peacock);
-  --accent: var(--gold);
+  --accent: var(--gold-ornament);
   --accent-tint: var(--gold-tint);
+  --hero-arch-fill: var(--wall-peacock);
   --hero-art-a: var(--peacock);
-  --hero-art-b: var(--gold);
+  --hero-art-b: var(--gold-ornament);
 }
 
 html[data-occasion='conference'] {
-  --primary: light-dark(#3730a3, #a5b4fc);
-  --primary-tint: light-dark(rgb(55 48 163 / 10%), rgb(165 180 252 / 20%));
-  --on-primary: light-dark(#ffffff, #120c24);
-  --accent: var(--peacock);
-  --accent-tint: var(--peacock-tint);
-  --hero-art-a: var(--primary);
-  --hero-art-b: var(--peacock);
+  --primary: var(--peacock);
+  --primary-tint: var(--peacock-tint);
+  --on-primary: var(--on-peacock);
+  --accent: var(--marigold);
+  --hero-arch-fill: var(--wall-peacock);
+  --hero-art-a: var(--peacock);
+  --hero-art-b: var(--marigold);
 }
 
 html[data-occasion='meetup'],
@@ -260,6 +282,7 @@ html[data-occasion='other'] {
   --primary-tint: var(--peacock-tint);
   --on-primary: var(--on-peacock);
   --accent: var(--marigold);
+  --hero-arch-fill: var(--wall-marigold);
   --hero-art-a: var(--peacock);
   --hero-art-b: var(--marigold);
 }

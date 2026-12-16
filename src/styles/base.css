@@ -1,4 +1,4 @@
-/* ── Base layer (Encore Utsav) ────────────────────────────────────────────── */
+/* ── Base layer (Encore Mela: Jaipur Day + Jaipur Night jaali & lamplight) ── */
 *,
 *::before,
 *::after {
@@ -13,20 +13,33 @@ html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
   scroll-behavior: smooth;
+  overflow-x: clip;
 }
 
 body {
   margin: 0;
   min-height: 100vh;
-  background: var(--bg);
+  background-color: var(--bg);
   color: var(--text);
   font-size: var(--text-sm);
   font-weight: 500;
   font-variant-numeric: tabular-nums;
   overflow-wrap: break-word;
+  overflow-x: clip;
   transition:
     background-color 300ms var(--ease-out),
     color 300ms var(--ease-out);
+}
+
+/* Jaipur Night dark mode: warm amber lamplight glow + gold jaali lattice */
+html[data-theme='dark'] body {
+  background-image:
+    radial-gradient(960px 520px at 50% 0%, rgb(255 178 63 / 15%) 0%, transparent 72%),
+    url('/textures/jaali-gold.svg');
+  background-size:
+    100% 100%,
+    80px 80px;
+  background-repeat: no-repeat, repeat;
 }
 
 ::selection {
@@ -54,10 +67,10 @@ body {
   padding: var(--space-3) var(--space-4);
   background: var(--primary);
   color: var(--on-primary);
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-btn);
   box-shadow: var(--shadow-md);
   font-family: var(--font-display);
-  font-weight: 700;
+  font-weight: 800;
   text-decoration: none;
 }
 
@@ -98,13 +111,58 @@ body {
   color: var(--muted);
 }
 
-/* ── Shared small labels (sentence case, 13px semibold) ───────────────────── */
+/* ── Signature Mughal / Rajasthani Jharokha Arch utilities ────────────────── */
+.arch {
+  border-radius: 999px 999px 20px 20px;
+}
+
+.arch-cusped {
+  clip-path: polygon(
+    50% 0%,
+    64% 6%,
+    76% 4%,
+    87% 13%,
+    95% 24%,
+    100% 38%,
+    100% 100%,
+    0% 100%,
+    0% 38%,
+    5% 24%,
+    13% 13%,
+    24% 4%,
+    36% 6%
+  );
+}
+
+/* ── Full-bleed Jaipur wall container ─────────────────────────────────────── */
+.full-bleed {
+  width: 100vw;
+  margin-inline: calc(50% - 50vw);
+}
+
+.wall-inner {
+  max-width: 78rem;
+  margin: 0 auto;
+  padding-inline: var(--space-5);
+}
+
+/* ── 3D hover tilt utility (pointer: fine & motion allowed only) ──────────── */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .mela-tilt {
+    transform: perspective(900px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
+    transition:
+      transform 220ms var(--ease-out),
+      box-shadow 220ms var(--ease-out);
+  }
+}
+
+/* ── Shared section eyebrows & status footers ─────────────────────────────── */
 .section-eyebrow,
 .phase-title,
 .poster-eyebrow {
-  font-family: var(--font-sans);
-  font-size: var(--text-xs);
-  font-weight: 700;
+  font-family: var(--font-display);
+  font-size: var(--text-sm);
+  font-weight: 800;
   letter-spacing: 0.01em;
   color: var(--primary);
 }
@@ -146,7 +204,7 @@ body {
   font-weight: 700;
 }
 
-/* ── Inline SVG icons & festive decorations ───────────────────────────────── */
+/* ── Inline SVG icons & festive ornaments ─────────────────────────────────── */
 .ui-icon {
   display: inline-block;
   flex: none;
@@ -160,7 +218,8 @@ body {
   pointer-events: none;
 }
 
-.festive-toran {
+.festive-toran,
+.festive-truck-border {
   display: block;
   width: 100%;
   height: auto;
@@ -170,9 +229,9 @@ body {
   display: block;
   width: 100%;
   height: 16px;
-  margin: var(--space-5) 0;
-  color: var(--gold);
-  opacity: 0.55;
+  margin: var(--space-4) 0;
+  color: var(--gold-ornament);
+  opacity: 0.65;
   pointer-events: none;
 }
 
