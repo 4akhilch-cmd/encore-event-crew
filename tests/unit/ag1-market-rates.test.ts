@@ -1,6 +1,7 @@
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   BUDGET_BELOW_MARKET_RULE,
+  buildVendorQuoteMessage,
   checkBudgetAgainstMarket,
   mapBudgetCategory,
   MARKET_RATES,
@@ -146,5 +147,25 @@ describe('ui/ag1/market-check', () => {
       input: { ...BASE_PLAN.input, city: 'Nagpur' },
     });
     expect(nagpurCard.textContent).toContain('No rates for Nagpur; showing Pune for reference');
+
+    const report = checkBudgetAgainstMarket(BASE_PLAN);
+    const aboveLine = report.lines.find((l) => l.status === 'above');
+    if (!aboveLine) throw new Error('Expected above-market line');
+    const quoteMsg = buildVendorQuoteMessage(BASE_PLAN, aboveLine);
+    expect(quoteMsg).toContain('DJ & Sound');
+    expect(quoteMsg).toContain('100 guests');
+    expect(quoteMsg).toContain('2027-02-22');
+    expect(quoteMsg).toContain('₹15,000–₹70,000');
+
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(globalThis, 'navigator', {
+      value: { clipboard: { writeText } },
+      configurable: true,
+    });
+    const quoteBtn = card.querySelector<HTMLButtonElement>('.ag1-quote-btn');
+    if (!quoteBtn) throw new Error('Expected Ask for a quote button');
+    quoteBtn.click();
+    expect(writeText).toHaveBeenCalledWith(quoteMsg);
+    expect(quoteBtn.textContent).toBe('Copied!');
   });
 });

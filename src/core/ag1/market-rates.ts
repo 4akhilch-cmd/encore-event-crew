@@ -576,6 +576,19 @@ export function computeMarketBand(opts: {
   return { leftPct, widthPct, status };
 }
 
+/**
+ * Builds a short, polite WhatsApp quote-request message for an above-market
+ * budget line, naming the category, guests, event date, and published range.
+ */
+export function buildVendorQuoteMessage(plan: FinalPlan, line: MarketLineCheck): string {
+  const city = plan.input.city?.trim() ? ` in ${plan.input.city.trim()}` : '';
+  const range =
+    line.scaledLow !== undefined && line.scaledHigh !== undefined
+      ? ` (typical range ₹${formatInr(line.scaledLow)}–₹${formatInr(line.scaledHigh)})`
+      : '';
+  return `Hi! Could you share a quote for ${line.category}${city} on ${plan.input.eventDate} for ${String(plan.input.guests)} guests? We're budgeting around ₹${formatInr(line.amount)}${range}. Thank you!`;
+}
+
 const BELOW_MARKET_RATIO = 0.7;
 
 /**

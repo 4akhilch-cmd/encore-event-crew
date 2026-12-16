@@ -5,6 +5,7 @@
  * source links.
  */
 import {
+  buildVendorQuoteMessage,
   checkBudgetAgainstMarket,
   type MarketCheckStatus,
   type MarketLineCheck,
@@ -41,7 +42,23 @@ function buildSourceCell(line: MarketLineCheck): HTMLElement {
   return sourceTd;
 }
 
-function buildMarketRow(line: MarketLineCheck): HTMLElement {
+function buildQuoteButton(plan: FinalPlan, line: MarketLineCheck): HTMLElement {
+  const btn = el('button', {
+    className: 'btn btn-secondary ag1-quote-btn',
+    text: 'Ask for a quote',
+    attrs: { type: 'button' },
+  });
+  btn.addEventListener('click', () => {
+    const msg = buildVendorQuoteMessage(plan, line);
+    if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
+      void navigator.clipboard.writeText(msg).catch(() => undefined);
+    }
+    btn.textContent = 'Copied!';
+  });
+  return btn;
+}
+
+function buildMarketRow(plan: FinalPlan, line: MarketLineCheck): HTMLElement {
   const tr = el('tr');
   const badge = el('span', {
     className: `ag1-origin-badge ag1-mkt-${line.status}`,
@@ -56,6 +73,9 @@ function buildMarketRow(line: MarketLineCheck): HTMLElement {
         text: 'Below the published range: confirm what is included.',
       }),
     );
+  }
+  if (line.status === 'above') {
+    statusTd.append(buildQuoteButton(plan, line));
   }
   const rangeText =
     line.scaledLow !== undefined && line.scaledHigh !== undefined
@@ -100,7 +120,7 @@ export function buildMarketCheckCard(plan: FinalPlan): HTMLElement {
   thead.append(hr);
   const tbody = el('tbody');
   for (const line of report.lines) {
-    tbody.append(buildMarketRow(line));
+    tbody.append(buildMarketRow(plan, line));
   }
   table.append(thead, tbody);
   wrap.append(table);

@@ -99,6 +99,21 @@ function updateLiveBadge(badge: HTMLElement | null, spec: RowSpec, amount: numbe
   badge.textContent = LIVE_BADGE_TEXT[status];
 }
 
+function buildBandEl(spec: RowSpec): HTMLElement | null {
+  if (!spec.market) return null;
+  const band = computeMarketBand({
+    floor: spec.floor,
+    budget: spec.budget,
+    amount: spec.line.amount,
+    scaledLow: spec.market.scaledLow,
+    scaledHigh: spec.market.scaledHigh,
+  });
+  const bandEl = el('div', { className: 'ag1-market-band', attrs: { 'aria-hidden': 'true' } });
+  setCssVar(bandEl, '--band-left', `${String(band.leftPct)}%`);
+  setCssVar(bandEl, '--band-width', `${String(band.widthPct)}%`);
+  return bandEl;
+}
+
 function buildSliderWithBand(
   rngId: string,
   descId: string | undefined,
@@ -106,19 +121,8 @@ function buildSliderWithBand(
   badge: HTMLElement | null,
 ): HTMLElement {
   const trackWrap = el('div', { className: 'ag1-slider-track-wrap' });
-  if (spec.market) {
-    const band = computeMarketBand({
-      floor: spec.floor,
-      budget: spec.budget,
-      amount: spec.line.amount,
-      scaledLow: spec.market.scaledLow,
-      scaledHigh: spec.market.scaledHigh,
-    });
-    const bandEl = el('div', { className: 'ag1-market-band', attrs: { 'aria-hidden': 'true' } });
-    setCssVar(bandEl, '--band-left', `${String(band.leftPct)}%`);
-    setCssVar(bandEl, '--band-width', `${String(band.widthPct)}%`);
-    trackWrap.append(bandEl);
-  }
+  const bandEl = buildBandEl(spec);
+  if (bandEl) trackWrap.append(bandEl);
   const rng = el('input', {
     className: 'ag1-edit-range',
     id: rngId,
@@ -183,16 +187,14 @@ function buildRowInputs(spec: RowSpec, badge: HTMLElement | null): HTMLElement {
 function buildBudgetRow(spec: RowSpec): HTMLElement {
   const row = el('div', { className: `ag1-edit-row ${spec.isLocked ? 'is-locked' : ''}` });
   const head = el('div', { className: 'ag1-edit-row-head' });
-  const lockBtn = el('button', {
-    className: 'btn btn-secondary ag1-lock-btn',
-    text: spec.isLocked ? '🔒 Locked' : '🔓 Lock',
-    attrs: {
-      type: 'button',
-      'aria-pressed': String(spec.isLocked),
-      'aria-label': `${spec.isLocked ? 'Unlock' : 'Lock'} ${spec.line.category}`,
-    },
-  });
-  lockBtn.addEventListener('click', spec.onToggleLock);
+  const lockBtn = makeToolbarBtn(
+    spec.isLocked ? '🔒 Locked' : '🔓 Lock',
+    'ag1-lock-btn',
+    false,
+    spec.onToggleLock,
+  );
+  lockBtn.setAttribute('aria-pressed', String(spec.isLocked));
+  lockBtn.setAttribute('aria-label', `${spec.isLocked ? 'Unlock' : 'Lock'} ${spec.line.category}`);
   let badge: HTMLElement | null = null;
   if (spec.market) {
     badge = el('span', {
