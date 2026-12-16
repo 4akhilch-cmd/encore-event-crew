@@ -62,7 +62,7 @@ describe('ui/ag2/verdict', () => {
           kind: 'revise',
           workstream: 'budget',
           round: 2,
-          message: 'Catering ₹2,40,000 → ₹2,25,000 and Decor ₹1,80,000 → ₹1,35,000',
+          message: 'Total ₹6,60,000 → ₹6,00,000: Catering ₹2,40,000 → ₹2,25,000; Decor ₹1,80,000 → ₹1,35,000.',
         },
         {
           agent: 'workhorse',

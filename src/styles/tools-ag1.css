@@ -242,6 +242,11 @@
   justify-content: space-between;
   align-items: center;
   gap: var(--space-4);
+}
+
+/* Sunken paper card shared by the Judge hero and the Market check card. */
+.ag1-judge-hero,
+.ag1-market-card {
   padding: var(--space-4);
   border: 2px solid var(--border-strong);
   background: var(--paper-sunken);
@@ -952,13 +957,9 @@
   color: var(--pen-text);
 }
 
-/* ── R4-2: Market check card ─────────────────────────────────────────────── */
+/* ── R4-2: Market check card (shares the sunken-card look below) ─────────── */
 .ag1-market-card {
   margin-block-start: var(--space-4);
-  padding: var(--space-4);
-  border: 2px solid var(--border-strong);
-  background: var(--paper-sunken);
-  box-shadow: var(--shadow-card-sm);
 }
 
 .ag1-mkt-within {

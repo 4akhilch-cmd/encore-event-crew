@@ -29,11 +29,12 @@ function extractTrimmedRupees(events: readonly AgentEvent[]): number {
   let diffTrimmed = 0;
   for (const ev of events) {
     if (ev.kind !== 'revise' && ev.kind !== 'repair') continue;
-    for (const seg of parseRupeeDiffSegments(ev.message)) {
-      if (seg.kind !== 'diff') continue;
-      const delta = parseRupeeDigits(seg.from) - parseRupeeDigits(seg.to);
-      if (delta > 0) diffTrimmed += delta;
-    }
+    // A budget fix reads "Total ₹A → ₹B: line ₹x → ₹y; ...": only the first
+    // (total) pair counts, or the line changes would be double-counted.
+    const total = parseRupeeDiffSegments(ev.message).find((seg) => seg.kind === 'diff');
+    if (!total) continue;
+    const delta = parseRupeeDigits(total.from) - parseRupeeDigits(total.to);
+    if (delta > 0) diffTrimmed += delta;
   }
   if (diffTrimmed > 0) return diffTrimmed;
   let overrunTrimmed = 0;

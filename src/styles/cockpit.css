@@ -317,3 +317,11 @@
     justify-items: center;
   }
 }
+
+/* Phones: two tiles per row leave too little width for ring + "100/100" side by side. */
+@media (max-width: 480px) {
+  .cockpit-value-row {
+    flex-wrap: wrap;
+    max-width: 100%;
+  }
+}

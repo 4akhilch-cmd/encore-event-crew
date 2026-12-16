@@ -114,6 +114,23 @@ function buildBandEl(spec: RowSpec): HTMLElement | null {
   return bandEl;
 }
 
+/** Shared attributes for a line's slider and number box (same bounds, step and state). */
+function amountInputAttrs(
+  type: 'range' | 'number',
+  spec: RowSpec,
+  descId: string | undefined,
+): Record<string, string> {
+  return {
+    type,
+    min: String(spec.floor),
+    max: String(spec.budget),
+    step: String(SLIDER_STEP),
+    value: String(spec.line.amount),
+    ...(descId ? { 'aria-describedby': descId } : {}),
+    ...(spec.isLocked ? { disabled: '' } : {}),
+  };
+}
+
 function buildSliderWithBand(
   rngId: string,
   descId: string | undefined,
@@ -126,15 +143,7 @@ function buildSliderWithBand(
   const rng = el('input', {
     className: 'ag1-edit-range',
     id: rngId,
-    attrs: {
-      type: 'range',
-      min: String(spec.floor),
-      max: String(spec.budget),
-      step: String(SLIDER_STEP),
-      value: String(spec.line.amount),
-      ...(descId ? { 'aria-describedby': descId } : {}),
-      ...(spec.isLocked ? { disabled: '' } : {}),
-    },
+    attrs: amountInputAttrs('range', spec, descId),
   });
   rng.addEventListener('input', () => {
     updateLiveBadge(badge, spec, Number(rng.value));
@@ -153,15 +162,7 @@ function buildRowInputs(spec: RowSpec, badge: HTMLElement | null): HTMLElement {
   const num = el('input', {
     className: 'field-control ag1-edit-num mono',
     id: numId,
-    attrs: {
-      type: 'number',
-      min: String(spec.floor),
-      max: String(spec.budget),
-      step: String(SLIDER_STEP),
-      value: String(spec.line.amount),
-      ...(descId ? { 'aria-describedby': descId } : {}),
-      ...(spec.isLocked ? { disabled: '' } : {}),
-    },
+    attrs: amountInputAttrs('number', spec, descId),
   });
   num.addEventListener('change', () => {
     spec.onChange(Number(num.value));
