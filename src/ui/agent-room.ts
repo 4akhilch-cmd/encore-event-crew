@@ -73,7 +73,7 @@ interface RoomShell {
 function resolveOccasionLabel(): string {
   if (typeof document === 'undefined') return 'Event';
   const raw =
-    document.documentElement.dataset.occasion ??
+    document.documentElement.dataset['occasion'] ??
     (document.getElementById('event-type') as HTMLSelectElement | null)?.value ??
     'event';
   const clean = raw.trim();
