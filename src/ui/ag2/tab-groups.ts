@@ -17,16 +17,16 @@ export interface TabGroupSpec {
 
 /** Ordered group definitions matching the Encore Results information architecture. */
 export const TAB_GROUP_SPECS: readonly TabGroupSpec[] = [
-  { id: 'plan', label: 'The plan', keys: ['schedule', 'budget', 'checklist'] },
-  { id: 'proof', label: 'Proof', keys: ['judge', 'solo', 'trail'] },
+  { id: 'plan', label: '3.1 The plan', keys: ['schedule', 'budget', 'checklist'] },
+  { id: 'proof', label: '3.2 Proof', keys: ['judge', 'solo', 'trail'] },
   {
     id: 'risks',
-    label: 'Risks',
+    label: '3.3 Risks',
     keys: ['weather', 'plan-b', 'budget-risk', 'date-check', 'permissions'],
   },
   {
     id: 'action',
-    label: 'Make it happen',
+    label: '3.4 Day of',
     keys: [
       'edit-budget',
       'vendors',
