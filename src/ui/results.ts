@@ -12,7 +12,10 @@ import { applyDemoDeepLink } from './ag2/demo-deep-link';
 import { buildCrewVerdictStrip } from './ag2/verdict';
 import { WORKSTREAM_LABELS, WORKSTREAMS } from './constants';
 import { clear, el, revealSection } from './dom';
+import { buildToran } from './festive';
 import { formatEventType, formatRupees } from './format';
+import { buildIcon, occasionIconName } from './icons';
+import { applyOccasionTheme } from './occasion-theme';
 import { buildTabSet } from './results-tabs';
 
 /** Controller returned by `createResultsView` to render or hide a finished plan. */
@@ -75,23 +78,51 @@ function buildSummaryStrip(plan: FinalPlan): HTMLElement {
   const countdown = days === 0 ? 'Today' : `in ${String(days)} ${days === 1 ? 'day' : 'days'}`;
   const mainCol = el('div', { className: 'summary-main' });
   const badgeRow = el('div', { className: 'summary-badge-row' });
+  const occasionBadge = el('span', { className: 'event-type-badge' });
+  occasionBadge.append(
+    buildIcon(occasionIconName(plan.input.eventType), 16),
+    el('span', { text: formatEventType(plan.input.eventType) }),
+  );
   badgeRow.append(
-    el('span', { className: 'event-type-badge', text: formatEventType(plan.input.eventType) }),
+    occasionBadge,
     el('span', {
       className: `source-badge source-${plan.source}`,
       text: formatSourceLabel(plan.source),
     }),
   );
-  const facts: readonly string[] = [
-    `${dateText} (${countdown})`,
-    `${String(plan.input.guests)} guests`,
-    formatRupees(plan.input.budget),
-  ];
+  const facts: readonly { readonly icon: 'calendar' | 'users' | 'rupee'; readonly text: string }[] =
+    [
+      { icon: 'calendar', text: `${dateText} (${countdown})` },
+      { icon: 'users', text: `${String(plan.input.guests)} guests` },
+      { icon: 'rupee', text: formatRupees(plan.input.budget) },
+    ];
   const list = el('ul', { className: 'summary-facts', attrs: { 'aria-label': 'Event summary' } });
-  for (const fact of facts) list.append(el('li', { className: 'summary-fact', text: fact }));
+  for (const fact of facts) {
+    const li = el('li', { className: 'chip summary-fact' });
+    li.append(buildIcon(fact.icon, 14), el('span', { text: fact.text }));
+    list.append(li);
+  }
   mainCol.append(badgeRow, list, buildWorkstreamStamps(plan));
   strip.append(mainCol, buildPlanHealthStamp(plan));
   return strip;
+}
+
+function buildResultsHeader(exportBar?: HTMLElement): {
+  readonly topRow: HTMLElement;
+  readonly heading: HTMLHeadingElement;
+} {
+  const topRow = el('div', { className: 'results-header' });
+  const heading = el('h2', {
+    className: 'panel-heading',
+    id: 'results-heading',
+    text: 'Your event plan',
+    attrs: { tabindex: '-1' },
+  });
+  const headerActions = el('div', { className: 'results-header-actions' });
+  headerActions.append(createTourButton());
+  if (exportBar) headerActions.append(exportBar);
+  topRow.append(heading, headerActions);
+  return { topRow, heading };
 }
 
 /**
@@ -113,23 +144,24 @@ export function createResultsView(): ResultsViewHandle {
     },
     show(plan: FinalPlan, exportBar?: HTMLElement) {
       clear(section);
-      const topRow = el('div', { className: 'results-header' });
-      const heading = el('h2', {
-        className: 'panel-heading',
-        id: 'results-heading',
-        text: 'Your event plan',
-        attrs: { tabindex: '-1' },
-      });
-      const headerActions = el('div', { className: 'results-header-actions' });
-      headerActions.append(createTourButton());
-      if (exportBar) headerActions.append(exportBar);
-      topRow.append(heading, headerActions);
+      applyOccasionTheme(plan.input.eventType);
+      const toranWrap = el('div', { className: 'festive-toran-wrap results-toran-wrap' });
+      toranWrap.append(buildToran());
+      const { topRow, heading } = buildResultsHeader(exportBar);
       const { groupNav, tablist, panelsWrap } = buildTabSet(plan);
       const tabsWrap = el('div', { className: 'tablist-wrap' });
       tabsWrap.append(groupNav, tablist);
       const cockpit = buildCockpitSection(plan);
       const verdict = buildCrewVerdictStrip(plan);
-      section.append(topRow, buildSummaryStrip(plan), verdict, cockpit, tabsWrap, panelsWrap);
+      section.append(
+        toranWrap,
+        topRow,
+        buildSummaryStrip(plan),
+        verdict,
+        cockpit,
+        tabsWrap,
+        panelsWrap,
+      );
       section.classList.remove('is-hidden');
       const hash = typeof window === 'undefined' ? '' : window.location.hash;
       if (!applyDemoDeepLink(hash, section)) {

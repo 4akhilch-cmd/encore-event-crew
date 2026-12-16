@@ -140,6 +140,7 @@ interface TabRegistryState {
   readonly ensureFns: (() => void)[];
   readonly tabGroupByIndex: string[];
   readonly groupFirstIndex: Map<string, number>;
+  readonly groupRows: Map<string, HTMLElement>;
 }
 
 function createGroupRow(group: PopulatedTabGroup<TabEntry>): HTMLElement {
@@ -171,11 +172,14 @@ function populateGroups(
     ensureFns: [],
     tabGroupByIndex: [],
     groupFirstIndex: new Map(),
+    groupRows: new Map(),
   };
   let idx = 0;
   for (const group of groups) {
     state.groupFirstIndex.set(group.id, idx);
     const row = createGroupRow(group);
+    if (idx === 0) row.classList.add('is-active-group');
+    state.groupRows.set(group.id, row);
     for (const tab of group.tabs) {
       const slot = buildTabSlot(tab, idx, plan, totalCount, activate);
       state.tabButtons.push(slot.btn);
@@ -189,6 +193,20 @@ function populateGroups(
     tablist.append(row);
   }
   return state;
+}
+
+function syncActiveGroup(
+  state: TabRegistryState,
+  groupButtons: ReadonlyMap<string, HTMLButtonElement>,
+  nextIndex: number,
+): void {
+  const activeGroup = state.tabGroupByIndex[nextIndex];
+  groupButtons.forEach((pill, gId) => {
+    pill.setAttribute('aria-pressed', String(gId === activeGroup));
+  });
+  state.groupRows.forEach((row, gId) => {
+    row.classList.toggle('is-active-group', gId === activeGroup);
+  });
 }
 
 /**
@@ -221,10 +239,7 @@ export function buildTabSet(plan: FinalPlan): {
       const panel = state?.panelNodes[i];
       if (panel) panel.hidden = !active;
     });
-    const activeGroup = state.tabGroupByIndex[nextIndex];
-    groupButtons.forEach((pill, gId) => {
-      pill.setAttribute('aria-pressed', String(gId === activeGroup));
-    });
+    syncActiveGroup(state, groupButtons, nextIndex);
     const activeBtn = state.tabButtons[nextIndex];
     if (activeBtn) {
       activeBtn.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'nearest' });
