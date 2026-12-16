@@ -4,7 +4,7 @@
 
 ![Encore Mela hero showing the Rozha One headline, Indian monument skyline, and live 3-agent budget audit](docs/screens/hero.webp)
 
-[**Watch the crew argue (12 s, no key)**](https://encore-event-crew.vercel.app/#demo) · [**Skip straight to the proof**](https://encore-event-crew.vercel.app/#demo=judge) · [**Plan your own event**](https://encore-event-crew.vercel.app) · [**Demo video**](YOUTUBE_LINK)
+[**Watch the crew argue (12 s, no key)**](https://encore-event-crew.vercel.app/#demo) · [**Skip straight to the proof**](https://encore-event-crew.vercel.app/#demo=judge) · [**Plan your own event**](https://encore-event-crew.vercel.app) · [**Demo video**](https://youtu.be/yUEPWMYoyBM)
 
 ---
 
