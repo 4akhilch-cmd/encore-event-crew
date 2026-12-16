@@ -14,7 +14,9 @@ export class FakeElement {
   };
   readonly children: (FakeElement | { readonly textContent: string })[] = [];
   readonly attrs = new Map<string, string>();
+  readonly dataset: Record<string, string> = {};
   readonly listeners = new Map<string, ((ev: Event) => void)[]>();
+  parentNode: FakeElement | null = null;
   private readonly classes = new Set<string>();
 
   constructor(tag: string) {
@@ -47,7 +49,15 @@ export class FakeElement {
   };
 
   append(...nodes: (FakeElement | { readonly textContent: string })[]): void {
-    this.children.push(...nodes);
+    for (const n of nodes) {
+      if (n instanceof FakeElement) n.parentNode = this;
+      this.children.push(n);
+    }
+  }
+
+  appendChild(node: FakeElement | { readonly textContent: string }): typeof node {
+    this.append(node);
+    return node;
   }
 
   replaceChildren(...nodes: (FakeElement | { readonly textContent: string })[]): void {
@@ -74,6 +84,20 @@ export class FakeElement {
     this.listeners.set(type, list);
   }
 
+  removeEventListener(type: string, cb: (ev: Event) => void): void {
+    const list = this.listeners.get(type);
+    if (!list) return;
+    this.listeners.set(
+      type,
+      list.filter((fn) => fn !== cb),
+    );
+  }
+
+  dispatchEvent(ev: Event): boolean {
+    for (const cb of this.listeners.get(ev.type) ?? []) cb(ev);
+    return true;
+  }
+
   dispatch(type: string): void {
     for (const cb of this.listeners.get(type) ?? []) cb(new Event(type));
   }
@@ -83,7 +107,10 @@ export class FakeElement {
   }
 
   remove(): void {
-    // no-op for detached mock elements
+    if (!this.parentNode) return;
+    const idx = this.parentNode.children.indexOf(this);
+    if (idx >= 0) this.parentNode.children.splice(idx, 1);
+    this.parentNode = null;
   }
 
   cloneNode(): FakeElement {
@@ -142,8 +169,10 @@ export function createMockCanvasContext(): CanvasRenderingContext2D {
 export function installDomMock(): () => void {
   const prevDoc = globalThis.document;
   const body = new FakeElement('body');
+  const documentElement = new FakeElement('html');
   const mockDoc = {
     body,
+    documentElement,
     createElement: (tag: string) => new FakeElement(tag),
     createElementNS: (_ns: string, tag: string) => new FakeElement(tag),
     createTextNode: (text: string) => ({ textContent: text }),

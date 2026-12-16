@@ -1,305 +1,98 @@
 /*
- * Sketchbook layer (shared visual language with NextMove).
- * Loaded after the structural stylesheets: paper dot grid, ink-bordered cards
- * with offset shadows, highlighter hovers, and the Devil's Advocate's red pen.
+ * Encore Utsav — Festive surface & accent overrides
+ * Replaces the legacy sketchbook dot-grid/tape/2px-border layer with
+ * clean rounded white surfaces, warm shadows, bandhani subtle tints,
+ * and Diwali night indigo dark mode accents.
  */
-
-/* ── Paper (light dot-grid + grain; dark notebook-at-night ruled lines) ───── */
-body {
-  background-color: var(--paper);
-  background-image:
-    url('/textures/paper-grain.svg'),
-    radial-gradient(1200px 720px at 50% 35%, transparent 58%, var(--paper-vignette) 100%),
-    radial-gradient(circle, var(--paper-dot) 1px, transparent 1.4px);
-  background-size:
-    120px 120px,
-    100% 100%,
-    24px 24px;
-  background-attachment: fixed;
-}
-
-html[data-theme='dark'] body {
-  background-image:
-    url('/textures/paper-grain.svg'),
-    repeating-linear-gradient(
-      to bottom,
-      transparent 0,
-      transparent 27px,
-      rgb(138 180 255 / 8%) 28px
-    ),
-    radial-gradient(1200px 720px at 50% 35%, transparent 52%, var(--paper-vignette) 100%);
-  background-size:
-    120px 120px,
-    100% 28px,
-    100% 100%;
-}
-
-html[data-theme='dark'] .brand-mark,
-html[data-theme='dark'] .stamp-reject {
-  box-shadow:
-    var(--shadow-card-sm),
-    0 0 12px var(--pen-glow);
-}
 
 html[data-theme='dark'] select,
 html[data-theme='dark'] option {
-  background-color: var(--paper-card);
-  color: var(--ink);
+  background-color: var(--surface);
+  color: var(--text);
 }
 
-::selection {
-  background: var(--highlighter-soft);
-  color: var(--ink);
+/* ── Form card 4px marigold-to-rani top bar ───────────────────────────────── */
+.form-panel {
+  overflow: hidden;
+  border-top: 4px solid var(--primary);
+  box-shadow: var(--shadow-md);
+  background-image: linear-gradient(90deg, var(--marigold), var(--primary));
+  background-size: 100% 4px;
+  background-repeat: no-repeat;
+  background-position: top left;
+  border-top-width: 0;
+  padding-top: calc(var(--space-5) + 4px);
 }
 
-/* ── Masthead & hero ──────────────────────────────────────────────────────── */
-.hero {
-  border-bottom: 2px solid var(--ink);
-}
-
-.brand-mark {
-  background: var(--pen);
-  color: var(--on-pen);
-  box-shadow: var(--shadow-card-sm);
-}
-
-.brand-bar .theme-toggle {
-  margin-inline-start: auto;
-}
-
-.pen-underline {
-  text-decoration-line: underline;
-  text-decoration-color: var(--pen);
-  text-decoration-thickness: 0.12em;
-  text-underline-offset: 0.12em;
-}
-
-.hero-note {
-  margin: var(--space-3) 0 0;
-  font-family: var(--font-hand);
-  font-size: 1.2rem;
-  font-weight: 700;
-  color: var(--pen-text);
-  transform: rotate(-1.2deg);
-  transform-origin: left center;
-}
-
-.hero-steps {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--space-4);
-  margin: var(--space-5) 0 0;
-  padding: 0;
-  list-style: none;
-}
-
-.hero-step {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  gap: var(--space-3);
-  align-items: start;
-  padding: var(--space-4);
-}
-
-.hero-step:nth-child(3) {
-  border-color: var(--pen);
-  box-shadow: 3px 3px 0 var(--pen);
-}
-
-.hero-step-text {
-  margin: 0;
-  font-size: 0.92rem;
-  line-height: 1.4;
-  color: var(--text-secondary);
-}
-
-.hero-step-text strong {
-  display: block;
-  color: var(--ink);
-  font-family: var(--font-display);
-  font-weight: 800;
-}
-
-/* ── Cards & panels ───────────────────────────────────────────────────────── */
-.panel {
-  position: relative;
-  border: 2px solid var(--card-border-color);
-  box-shadow: var(--shadow-card);
-}
-
-.panel::before {
-  content: '';
-  position: absolute;
-  inset-block-start: -0.65rem;
-  inset-inline-start: 1.25rem;
-  inline-size: 4.75rem;
-  block-size: 1.3rem;
-  background: var(--tape);
-  transform: rotate(-4deg);
-  pointer-events: none;
-}
-
-/* Shared Sketchbook paper & card surfaces */
-.hero-step,
+/* ── Shared rounded card surfaces (replaces 2px ink borders & offset shadows) */
 .summary-strip,
 .insight-strip,
 .timeline-item,
 .trail-item,
 .checklist-item,
 .cockpit-tile,
-.cockpit-donut-card {
-  background: var(--paper);
-  border: 2px solid var(--card-border-color);
-  box-shadow: var(--shadow-card-sm);
-}
-
+.cockpit-donut-card,
 .story-card,
 .check-card,
-.bubble-card {
-  background: var(--paper-card);
-  border: 2px solid var(--card-border-color);
-  box-shadow: var(--shadow-card-sm);
+.bubble-card,
+.agent-card,
+.arg-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
 }
 
 .story-card,
 .check-card {
-  padding: var(--space-4);
-}
-
-.agent-card,
-.arg-card {
-  border: 2px solid var(--card-border-color);
-  box-shadow: var(--shadow-card-sm);
-}
-
-/* Shared washi-tape corner strip */
-.hero-vignette::before,
-.bubble-card::before,
-.insight-strip::before,
-.cockpit-tile::before {
-  content: '';
-  position: absolute;
-  background: var(--tape);
-  transform: rotate(3deg);
-  pointer-events: none;
+  padding: var(--space-5);
 }
 
 .log-entry:not(.bubble) {
   border: 0;
-  border-bottom: 1px dashed var(--rule-line);
+  border-bottom: 1px solid var(--border);
   background: transparent;
   box-shadow: none;
 }
 
 .agent-card.is-working {
-  background: var(--paper);
-  box-shadow: 5px 5px 0 var(--card-shadow-color);
-  transform: translate(-1px, -1px);
+  border-color: var(--primary);
+  box-shadow: var(--shadow-md);
+  transform: translateY(-2px);
 }
 
 .agent-avatar-advocate {
-  background: var(--pen);
-  color: var(--on-pen);
-  border-color: var(--pen);
+  background: var(--sindoor);
+  color: var(--on-sindoor);
+  border-color: var(--sindoor);
 }
 
 .agent-card.is-working .agent-pulse {
-  background: var(--pen);
+  background: var(--primary);
 }
 
 .arg-before {
-  border-left: 4px solid var(--pen);
+  border-left: 4px solid var(--danger);
 }
 
 .arg-after {
-  border-left: 4px solid var(--ink);
+  border-left: 4px solid var(--success);
 }
 
 .budget-bar-fill {
-  background: var(--highlighter-bar);
+  background: var(--accent);
+  border-radius: var(--radius-pill);
 }
 
 .budget-bar-row:hover .budget-bar-fill {
-  background: var(--pen);
+  background: var(--primary);
 }
 
-/* ── Buttons, fields, tabs ────────────────────────────────────────────────── */
-.btn,
-.field-control {
-  border-width: 2px;
-  border-color: var(--card-border-color);
-}
-
-.btn:hover:not(:disabled),
-.btn:focus-visible:not(:disabled) {
-  background: var(--highlighter-soft);
-  color: var(--ink);
-  box-shadow: var(--shadow-card-sm);
-}
-
-.btn:active:not(:disabled) {
-  transform: scale(0.98);
-  box-shadow: none;
-}
-
-.btn-primary {
-  background: var(--ink);
-  border-color: var(--ink);
-  color: var(--on-ink);
-}
-
-.btn-primary:hover:not(:disabled),
-.btn-primary:focus-visible:not(:disabled) {
-  background: var(--ink);
-  color: var(--on-ink);
-  box-shadow: 4px 4px 0 var(--pen);
-}
-
-.field-control:focus-visible {
-  background: var(--paper);
-  box-shadow: var(--shadow-card-sm);
-}
-
-.theme-toggle {
-  min-block-size: var(--target-min);
-  padding: var(--space-2) var(--space-3);
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
-
-/* ── Stamps: the red pen ──────────────────────────────────────────────────── */
-.stamp {
-  border-width: 2px;
-}
-
-.stamp-reject {
-  background: var(--pen-tint);
-  color: var(--pen-text);
-  border-color: var(--pen);
-  transform: rotate(-3deg);
-}
-
-.stamp-approve {
-  background: var(--green-tint);
-  color: var(--green-ink);
-  border-color: var(--green-ink);
-  transform: rotate(2deg);
-}
-
-.stamp-repair {
-  background: var(--blue-tint);
-  color: var(--blue-ink);
-  border-color: var(--blue-ink);
-  border-style: dashed;
-}
-
-@media (max-width: 720px) {
-  .hero-steps {
-    grid-template-columns: 1fr;
-  }
+/* ── Subtle bandhani dot background utility ───────────────────────────────── */
+.bandhani-tint {
+  background-color: var(--surface-raised);
+  background-image: radial-gradient(circle, var(--gold-tint) 1.5px, transparent 1.8px);
+  background-size: 14px 14px;
 }
 
 @media (prefers-reduced-motion: reduce) {

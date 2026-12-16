@@ -1,4 +1,4 @@
-/* ── Form ─────────────────────────────────────────────────────────────────── */
+/* ── Form (Encore Utsav) ──────────────────────────────────────────────────── */
 .planner-form {
   display: flex;
   flex-direction: column;
@@ -7,7 +7,7 @@
 
 .form-grid {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--space-4);
 }
 
@@ -30,44 +30,43 @@
 }
 
 .field-label {
-  font-family: var(--font-mono);
-  font-size: 0.76rem;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-family: var(--font-sans);
+  font-size: 0.875rem;
+  font-weight: 700;
   color: var(--text);
 }
 
 .notes-counter {
-  font-family: var(--font-mono);
-  font-size: 0.74rem;
-  font-weight: 500;
+  font-family: var(--font-sans);
+  font-size: var(--text-xs);
+  font-weight: 600;
   color: var(--muted);
 }
 
 .field-control {
   width: 100%;
-  min-height: var(--target-min);
-  padding: var(--space-2) var(--space-3);
+  min-height: 52px;
+  padding: var(--space-2) var(--space-4);
   font-family: var(--font-sans);
-  font-size: 0.96rem;
+  font-size: var(--text-sm);
   font-weight: 500;
   color: var(--text);
-  background: var(--bg);
+  background: var(--surface);
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-sm);
   transition:
     border-color var(--duration-fast) var(--ease-out),
+    box-shadow var(--duration-fast) var(--ease-out),
     background-color var(--duration-fast) var(--ease-out);
 }
 
 .field-control:hover:not(:disabled) {
-  border-color: var(--text-secondary);
+  border-color: var(--primary);
 }
 
 .field-control:focus-visible {
-  border-color: var(--border-bright);
-  background: var(--bg);
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--primary-tint);
 }
 
 .field-control::placeholder {
@@ -76,23 +75,23 @@
 }
 
 .field-control[aria-invalid='true'] {
-  border-color: var(--pen);
-  border-width: 2px;
-  background: var(--pen-tint);
+  border-color: var(--danger);
+  border-width: 1.5px;
+  background: var(--danger-tint);
 }
 
 .field-textarea {
   resize: vertical;
-  min-height: 4.5rem;
+  min-height: 5rem;
+  padding-top: var(--space-3);
 }
 
 .field-error {
   margin: 0;
   min-height: 1.15rem;
-  font-family: var(--font-mono);
-  font-size: 0.78rem;
-  font-weight: 600;
-  color: var(--pen-text);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  color: var(--danger);
 }
 
 .form-actions {
@@ -102,30 +101,53 @@
   gap: var(--space-3);
 }
 
-/* ── Buttons ──────────────────────────────────────────────────────────────── */
+/* ── Event type select with occasion icon on left ─────────────────────────── */
+.select-with-icon {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.select-icon-slot {
+  position: absolute;
+  inset-inline-start: 0.9rem;
+  color: var(--primary);
+  pointer-events: none;
+  display: inline-flex;
+  align-items: center;
+}
+
+.select-with-icon .field-control {
+  padding-inline-start: 2.6rem;
+}
+
+/* ── Buttons (pill shapes, warm shadows, 52px primary) ────────────────────── */
 .btn,
 .tab-btn {
   cursor: pointer;
   transition:
     background-color var(--duration-fast) var(--ease-out),
     border-color var(--duration-fast) var(--ease-out),
-    color var(--duration-fast) var(--ease-out);
+    color var(--duration-fast) var(--ease-out),
+    transform var(--duration-fast) var(--ease-out),
+    box-shadow var(--duration-fast) var(--ease-out);
 }
 
 .btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: var(--target-min);
+  gap: var(--space-2);
+  min-height: 48px;
   min-width: var(--target-min);
   padding: var(--space-2) var(--space-5);
-  font-family: var(--font-display);
-  font-size: 0.94rem;
-  font-weight: 800;
-  letter-spacing: -0.01em;
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--border-strong);
-  background: var(--bg);
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  font-weight: 700;
+  text-decoration: none;
+  border-radius: var(--radius-pill);
+  border: 1.5px solid var(--border-strong);
+  background: var(--surface);
   color: var(--text);
 }
 
@@ -134,147 +156,172 @@
   cursor: not-allowed;
 }
 
+.btn:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
 .btn-primary {
-  background: var(--inv-bg);
-  border-color: var(--inv-bg);
-  color: var(--inv-text);
+  min-height: 52px;
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--on-primary);
+  box-shadow: 0 6px 18px var(--primary-tint);
 }
 
 .btn-primary:hover:not(:disabled),
 .btn-primary:focus-visible:not(:disabled) {
-  background: var(--text-secondary);
-  border-color: var(--text-secondary);
-  color: var(--inv-text);
+  transform: translateY(-1px);
+  filter: brightness(1.06);
+  box-shadow: 0 10px 24px var(--primary-tint);
 }
 
 .btn-secondary {
-  background: transparent;
-  color: var(--text);
-  border-color: var(--border-strong);
+  background: var(--surface);
+  color: var(--primary);
+  border-color: var(--primary);
 }
 
 .btn-secondary:hover:not(:disabled),
 .btn-secondary:focus-visible:not(:disabled) {
-  background: var(--surface-hover);
-  border-color: var(--border-bright);
-  color: var(--text);
+  background: var(--primary-tint);
+  transform: translateY(-1px);
 }
 
 .btn-compact {
   min-height: var(--target-min);
-  padding: var(--space-2) var(--space-3);
-  font-size: 0.85rem;
+  padding: var(--space-2) var(--space-4);
+  font-size: var(--text-xs);
 }
 
-/* ── Chips & monochrome editorial stamps ──────────────────────────────────── */
-.chip {
-  display: inline-flex;
-  align-items: center;
-  padding: 2px 8px;
-  border-radius: var(--radius-sm);
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  font-weight: 500;
-  letter-spacing: 0.05em;
-  color: var(--text-secondary);
-  background: var(--surface-raised);
-  border: 1px solid var(--border-strong);
+.theme-toggle {
+  min-block-size: var(--target-min);
+  padding: var(--space-2) var(--space-4);
+  font-size: var(--text-xs);
+  font-weight: 700;
 }
 
+/* ── Chips & pill badges (no rotation, tint bg + strong text) ─────────────── */
+.chip,
 .stamp {
   display: inline-flex;
   align-items: center;
-  padding: 2px 9px;
-  border-radius: var(--radius-sm);
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
+  gap: 5px;
+  padding: 4px 12px;
+  border-radius: var(--radius-pill);
+  font-family: var(--font-sans);
+  font-size: var(--text-xs);
+  border: 1px solid var(--stamp-fg, var(--border));
+  background: var(--stamp-bg, var(--surface-raised));
+  color: var(--stamp-fg, var(--text-secondary));
+}
+
+.chip {
   font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  border: 1px solid var(--border-bright);
 }
 
-/* SENT BACK: inverted solid white block with crisp black ink */
+.stamp {
+  font-weight: 700;
+}
+
 .stamp-reject {
-  background: var(--inv-bg);
-  color: var(--inv-text);
-  border-color: var(--inv-bg);
+  --stamp-bg: var(--danger-tint);
+  --stamp-fg: var(--danger);
 }
 
-/* APPROVED: crisp white outline on black */
 .stamp-approve {
-  background: transparent;
-  color: var(--text);
-  border-color: var(--border-bright);
+  --stamp-bg: var(--success-tint);
+  --stamp-fg: var(--success);
 }
 
-/* REPAIRED BY RULES: dashed outline */
 .stamp-repair {
-  background: var(--surface-raised);
-  color: var(--text-secondary);
-  border: 1px dashed var(--text-secondary);
+  --stamp-bg: var(--info-tint);
+  --stamp-fg: var(--info);
 }
 
-/* OFFLINE RULES: muted grey outline */
 .stamp-fallback {
-  background: transparent;
-  color: var(--muted);
-  border-color: var(--border-strong);
+  --stamp-bg: var(--surface-raised);
+  --stamp-fg: var(--muted);
 }
 
-/* ── Tabs ─────────────────────────────────────────────────────────────────── */
+/* ── Tabs base ────────────────────────────────────────────────────────────── */
 .tablist {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-2);
   padding-bottom: var(--space-4);
-  border-bottom: 1px solid var(--border-strong);
+  border-bottom: 1px solid var(--border);
   margin-bottom: var(--space-5);
 }
 
 .tab-btn {
   min-height: var(--target-min);
   padding: var(--space-2) var(--space-4);
-  font-family: var(--font-display);
-  font-size: 0.92rem;
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
   font-weight: 700;
   color: var(--text-secondary);
-  background: transparent;
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius-sm);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
 }
 
 .tab-btn:hover,
 .tab-btn:focus-visible {
-  background: var(--surface-hover);
-  border-color: var(--border-bright);
+  background: var(--primary-tint);
+  border-color: var(--primary);
   color: var(--text);
 }
 
 .tab-btn[aria-selected='true'] {
-  background: var(--inv-bg);
-  border-color: var(--inv-bg);
-  color: var(--inv-text);
-  font-weight: 800;
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--on-primary);
+  box-shadow: 0 4px 12px var(--primary-tint);
 }
 
 .tab-btn[aria-selected='true']:hover,
 .tab-btn[aria-selected='true']:focus-visible {
-  background: var(--inv-bg);
-  color: var(--inv-text);
+  background: var(--primary);
+  color: var(--on-primary);
 }
 
 .tabpanel[hidden] {
   display: none;
 }
 
-@media (max-width: 820px) {
-  .form-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
+/* ── Agent 44px circular avatars (Mastermind peacock, Workhorse marigold, Advocate sindoor) */
+.utsav-avatar {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  flex: none;
+  border: 2px solid transparent;
 }
 
-@media (max-width: 520px) {
+.utsav-avatar-mastermind {
+  background: var(--peacock);
+  color: var(--on-peacock);
+  border-color: var(--peacock-tint);
+  box-shadow: 0 0 0 3px var(--peacock-tint);
+}
+
+.utsav-avatar-workhorse {
+  background: var(--marigold);
+  color: var(--on-marigold);
+  border-color: var(--marigold-tint);
+  box-shadow: 0 0 0 3px var(--marigold-tint);
+}
+
+.utsav-avatar-advocate {
+  background: var(--sindoor);
+  color: var(--on-sindoor);
+  border-color: var(--sindoor-tint);
+  box-shadow: 0 0 0 3px var(--sindoor-tint);
+}
+
+@media (max-width: 640px) {
   .form-grid {
     grid-template-columns: 1fr;
   }

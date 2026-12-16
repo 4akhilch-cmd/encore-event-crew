@@ -1,33 +1,35 @@
 /*
- * Encore — Sketchbook Design Tokens
- * Light: warm cream dot-grid notebook paper, charcoal ink, red pen, blue ink, green ink.
- * Dark: "notebook at night" — deep navy paper (#101522), chalky ink (#eef1f7), neon-ish red pen.
- * Type scale: 1.25 modular ratio.
+ * Encore Utsav — Design Tokens
+ * Vibrant daylight Indian celebration (haldi cream, marigold, rani pink,
+ * peacock teal, sindoor, mehendi green, gold) + Diwali night indigo dark mode.
+ * Occasion-reactive via html[data-occasion="..."].
  *
  * Verified WCAG 2.2 AA contrast ratios (all >= 4.5:1):
- *   Light (--paper #f5f0e3):
- *     --ink (#121212): 16.4:1 | --graphite (#302f2b): 11.6:1 | --muted (#524f46): 7.1:1
- *     --pen-text (#b41d15): 5.7:1 | --blue-ink (#1b3ab5): 7.4:1 | --green-ink (#146c38): 5.9:1
- *   Dark (--paper #101522 / --paper-sunken #182034):
- *     --ink (#eef1f7): 15.9:1 / 14.0:1 | --graphite (#c5cde0): 11.3:1 / 9.9:1
- *     --muted (#9aa6c0): 7.3:1 / 6.5:1 | --pen-text (#ff857e): 7.2:1 / 6.4:1
- *     --blue-ink (#8ab4ff): 8.8:1 / 7.7:1 | --green-ink (#6ee7a0): 11.9:1 / 10.5:1
- *     --on-pen (#120808) on --pen (#ff6b63): 6.4:1
+ *   Light (--bg #fff8ee / --surface #ffffff):
+ *     --text (#1f1640): 15.8:1 | --text-secondary (#4a3f6b): 9.3:1
+ *     --muted (#635985): 6.1:1 | --rani (#d61f69) on white: 4.8:1
+ *     --peacock (#0e7c86) on white: 5.0:1 | --sindoor (#c81e1e) on white: 5.8:1
+ *     --mehendi (#3f7d20) on white: 5.1:1 | --on-marigold (#1f1640) on #f59e0b: 8.6:1
+ *   Dark (--bg #120c24 / --surface #1d1535):
+ *     --text (#fff5e6): 14.7:1 / 13.0:1 | --text-secondary (#dccff0): 11.8:1 / 10.4:1
+ *     --muted (#b2a5d1): 7.6:1 / 6.7:1 | --rani (#ff6fa8): 7.2:1
+ *     --peacock (#4fd1c5): 10.6:1 | --sindoor (#ff7a6b): 7.4:1 | --mehendi (#8bd46a): 10.4:1
  */
 
-/* ── Self-hosted fonts (OFL, pre-subsetted latin woff2) ───────────────────── */
+/* ── Self-hosted fonts (OFL, woff2) ───────────────────────────────────────── */
 @font-face {
-  font-family: 'IBM Plex Mono';
-  font-weight: 500;
+  font-family: 'Baloo 2';
+  font-weight: 700 800;
   font-display: swap;
-  src: url('/fonts/IBMPlexMono-500.woff2') format('woff2');
+  src: url('/fonts/Baloo2-latin.woff2') format('woff2');
 }
 
 @font-face {
-  font-family: 'IBM Plex Mono';
-  font-weight: 600;
+  font-family: 'Baloo 2';
+  font-weight: 700 800;
   font-display: swap;
-  src: url('/fonts/IBMPlexMono-600.woff2') format('woff2');
+  unicode-range: U+0900-097F, U+20B9;
+  src: url('/fonts/Baloo2-devanagari.woff2') format('woff2');
 }
 
 @font-face {
@@ -52,89 +54,134 @@
 }
 
 @font-face {
-  font-family: 'Inter Tight';
-  font-weight: 900;
+  font-family: 'IBM Plex Mono';
+  font-weight: 500;
   font-display: swap;
-  src: url('/fonts/InterTight-900.woff2') format('woff2');
+  src: url('/fonts/IBMPlexMono-500.woff2') format('woff2');
 }
 
 @font-face {
-  font-family: Kalam;
-  font-weight: 400;
+  font-family: 'IBM Plex Mono';
+  font-weight: 600;
   font-display: swap;
-  src: url('/fonts/Kalam-400.woff2') format('woff2');
-}
-
-@font-face {
-  font-family: Kalam;
-  font-weight: 700;
-  font-display: swap;
-  src: url('/fonts/Kalam-700.woff2') format('woff2');
+  src: url('/fonts/IBMPlexMono-600.woff2') format('woff2');
 }
 
 :root {
   color-scheme: light;
 
-  /* Sketchbook surface & ink palette */
-  --paper: light-dark(#f5f0e3, #101522);
-  --paper-sunken: light-dark(#ebe4d2, #182034);
-  --paper-card: light-dark(#faf7ef, #151c2e);
-  --paper-dot: light-dark(rgb(40 36 28 / 20%), rgb(200 214 245 / 14%));
-  --paper-vignette: light-dark(rgb(120 100 60 / 12%), rgb(4 7 15 / 55%));
-  --ink: light-dark(#121212, #eef1f7);
-  --on-ink: light-dark(#ffffff, #101522);
-  --graphite: light-dark(#302f2b, #c5cde0);
-  --pen: light-dark(#d3261c, #ff6b63);
-  --pen-text: light-dark(#b41d15, #ff857e);
-  --on-pen: light-dark(#ffffff, #120808);
-  --pen-tint: light-dark(#fce8e6, #361822);
-  --blue-ink: light-dark(#1b3ab5, #8ab4ff);
-  --blue-tint: light-dark(#e6edff, #172544);
-  --green-ink: light-dark(#146c38, #6ee7a0);
-  --green-tint: light-dark(#e3f6ea, #122d26);
-  --highlighter-soft: light-dark(rgb(255 225 74 / 64%), rgb(255 225 74 / 18%));
-  --highlighter-bar: light-dark(rgb(255 216 58 / 80%), rgb(255 216 58 / 45%));
-  --tape: light-dark(rgb(236 222 170 / 82%), rgb(232 206 128 / 36%));
-  --pen-glow: light-dark(transparent, rgb(255 107 99 / 34%));
-  --tape-pink: light-dark(rgb(245 198 194 / 75%), rgb(255 133 126 / 24%));
-  --tape-blue: light-dark(rgb(198 216 248 / 75%), rgb(138 180 255 / 24%));
-  --rule-line: light-dark(rgb(18 18 18 / 20%), rgb(200 214 245 / 20%));
-  --card-border-color: light-dark(#121212, #8e9ec2);
-  --card-shadow-color: light-dark(#121212, #050811);
-  --shadow-card: 6px 6px 0 var(--card-shadow-color);
-  --shadow-card-sm: 3px 3px 0 var(--card-shadow-color);
-  --shadow-card-pen: 5px 5px 0 var(--pen);
+  /* ── Base surfaces & ink (haldi cream / Diwali night indigo) ────────────── */
+  --bg: light-dark(#fff8ee, #120c24);
+  --surface: light-dark(#ffffff, #1d1535);
+  --surface-raised: light-dark(#fff1dc, #271c45);
+  --surface-inset: light-dark(#fde9cf, #22183d);
+  --surface-hover: light-dark(#fff1dc, #2e2152);
+  --text: light-dark(#1f1640, #fff5e6);
+  --text-secondary: light-dark(#4a3f6b, #dccff0);
+  --muted: light-dark(#635985, #b2a5d1);
+  --border: light-dark(rgb(31 22 64 / 12%), rgb(255 245 230 / 14%));
+  --border-strong: light-dark(rgb(31 22 64 / 22%), rgb(255 245 230 / 26%));
+  --border-bright: light-dark(#1f1640, #fff5e6);
 
-  /* Semantic aliases used across every stylesheet */
-  --bg: var(--paper);
-  --surface: var(--paper-card);
-  --surface-raised: var(--paper-sunken);
-  --surface-hover: var(--highlighter-soft);
-  --surface-inset: var(--paper-sunken);
-  --border: var(--rule-line);
-  --border-strong: var(--card-border-color);
-  --border-bright: var(--ink);
-  --text: var(--ink);
-  --text-secondary: var(--graphite);
-  --muted: light-dark(#524f46, #9aa6c0);
-  --inv-bg: var(--ink);
-  --inv-text: var(--on-ink);
+  /* ── Utsav festive palette ──────────────────────────────────────────────── */
+  --marigold: light-dark(#f59e0b, #ffb938);
+  --marigold-tint: light-dark(rgb(245 158 11 / 12%), rgb(255 185 56 / 20%));
+  --on-marigold: #1f1640;
 
-  /* Typography */
-  --font-display: 'Inter Tight', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --rani: light-dark(#d61f69, #ff6fa8);
+  --rani-tint: light-dark(rgb(214 31 105 / 10%), rgb(255 111 168 / 20%));
+  --on-rani: light-dark(#ffffff, #120c24);
+
+  --peacock: light-dark(#0e7c86, #4fd1c5);
+  --peacock-tint: light-dark(rgb(14 124 134 / 10%), rgb(79 209 197 / 19%));
+  --on-peacock: light-dark(#ffffff, #120c24);
+
+  --sindoor: light-dark(#c81e1e, #ff7a6b);
+  --sindoor-tint: light-dark(rgb(200 30 30 / 10%), rgb(255 122 107 / 20%));
+  --on-sindoor: light-dark(#ffffff, #120c24);
+
+  --mehendi: light-dark(#3f7d20, #8bd46a);
+  --mehendi-tint: light-dark(rgb(63 125 32 / 10%), rgb(139 212 106 / 19%));
+  --on-mehendi: light-dark(#ffffff, #120c24);
+
+  --gold: light-dark(#c9971c, #f2c94c);
+  --gold-tint: light-dark(rgb(201 151 28 / 12%), rgb(242 201 76 / 20%));
+  --on-gold: #1f1640;
+
+  /* ── Semantic roles (default = wedding: rani + marigold) ────────────────── */
+  --primary: var(--rani);
+  --primary-tint: var(--rani-tint);
+  --on-primary: var(--on-rani);
+  --accent: var(--marigold);
+  --accent-tint: var(--marigold-tint);
+  --on-accent: var(--on-marigold);
+  --info: var(--peacock);
+  --info-tint: var(--peacock-tint);
+  --on-info: var(--on-peacock);
+  --danger: var(--sindoor);
+  --danger-tint: var(--sindoor-tint);
+  --on-danger: var(--on-sindoor);
+  --success: var(--mehendi);
+  --success-tint: var(--mehendi-tint);
+  --on-success: var(--on-mehendi);
+  --hero-art-a: var(--rani);
+  --hero-art-b: var(--marigold);
+
+  /* ── Legacy token aliases (keep unconverted sheets coherent) ────────────── */
+  --paper: var(--bg);
+  --paper-card: var(--surface);
+  --paper-sunken: var(--surface-raised);
+  --paper-dot: transparent;
+  --paper-vignette: transparent;
+  --ink: var(--text);
+  --on-ink: light-dark(#ffffff, #120c24);
+  --graphite: var(--text-secondary);
+  --pen: var(--danger);
+  --pen-text: var(--danger);
+  --on-pen: var(--on-danger);
+  --pen-tint: var(--danger-tint);
+  --pen-glow: light-dark(transparent, rgb(255 122 107 / 28%));
+  --blue-ink: var(--info);
+  --blue-tint: var(--info-tint);
+  --green-ink: var(--success);
+  --green-tint: var(--success-tint);
+  --highlighter-soft: var(--accent-tint);
+  --highlighter-bar: var(--accent);
+  --tape: var(--gold-tint);
+  --tape-pink: var(--rani-tint);
+  --tape-blue: var(--peacock-tint);
+  --rule-line: var(--border);
+  --card-border-color: var(--border);
+  --card-shadow-color: rgb(31 22 64 / 8%);
+  --inv-bg: var(--primary);
+  --inv-text: var(--on-primary);
+
+  /* ── Shape & warm coloured elevation ────────────────────────────────────── */
+  --radius-sm: 12px;
+  --radius-md: 20px;
+  --radius-lg: 28px;
+  --radius-pill: 999px;
+  --shadow-sm: 0 1px 2px rgb(31 22 64 / 6%), 0 4px 14px rgb(214 31 105 / 6%);
+  --shadow-md: 0 8px 24px rgb(31 22 64 / 8%), 0 20px 48px rgb(245 158 11 / 10%);
+  --shadow-card: var(--shadow-md);
+  --shadow-card-sm: var(--shadow-sm);
+  --shadow-card-pen: var(--shadow-sm);
+
+  /* ── Typography ─────────────────────────────────────────────────────────── */
+  --font-display: 'Baloo 2', 'Inter Tight', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-sans: 'Inter Tight', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-mono: 'IBM Plex Mono', ui-monospace, 'Cascadia Mono', menlo, consolas, monospace;
-  --font-hand: 'Kalam', cursive;
+  --font-hand: var(--font-display);
 
-  /* 1.25 modular type scale */
-  --text-xs: 0.8rem;
-  --text-sm: 0.9rem;
-  --text-base: 1rem;
+  /* Type scale: 13 / 15 / 17 / 20 / 26 / 34 / hero */
+  --text-xs: 0.8125rem;
+  --text-sm: 0.9375rem;
+  --text-base: 1.0625rem;
   --text-md: 1.25rem;
-  --text-lg: 1.563rem;
-  --text-xl: 1.953rem;
-  --text-2xl: 2.441rem;
-  --text-display: clamp(2.35rem, 1.55rem + 3.6vw, 4.1rem);
+  --text-lg: 1.625rem;
+  --text-xl: 2.125rem;
+  --text-2xl: 2.5rem;
+  --text-display: clamp(2.625rem, 6vw, 4.5rem);
 
   /* Spacing scale (4px base) */
   --space-1: 0.25rem;
@@ -146,25 +193,73 @@
   --space-7: 3rem;
   --space-8: 4rem;
 
-  /* Sharp editorial geometry */
-  --radius-sm: 0px;
-  --radius-md: 0px;
-  --radius-lg: 0px;
-
   /* Targets, motion & focus */
   --target-min: 44px;
   --duration-fast: 160ms;
-  --duration-med: 280ms;
-  --duration-slow: 400ms;
+  --duration-med: 260ms;
+  --duration-slow: 350ms;
   --ease-out: cubic-bezier(0.2, 0.75, 0.2, 1);
-  --focus-ring: 3px solid var(--pen);
-  --focus-offset: 3px;
+  --focus-ring: 3px solid light-dark(#0e7c86, #ffb938);
+  --focus-offset: 2px;
 }
 
+/* ── Theme mode ───────────────────────────────────────────────────────────── */
 html[data-theme='light'] {
   color-scheme: light;
 }
 
 html[data-theme='dark'] {
   color-scheme: dark;
+  --shadow-sm: 0 2px 10px rgb(6 3 16 / 48%), inset 0 1px 0 rgb(255 245 230 / 8%);
+  --shadow-md: 0 12px 32px rgb(4 2 12 / 62%), inset 0 1px 0 rgb(255 245 230 / 10%);
+}
+
+/* ── Occasion themes (data-occasion on <html>) ────────────────────────────── */
+html[data-occasion='birthday'] {
+  --primary: var(--marigold);
+  --primary-tint: var(--marigold-tint);
+  --on-primary: var(--on-marigold);
+  --accent: var(--peacock);
+  --accent-tint: var(--peacock-tint);
+  --hero-art-a: var(--marigold);
+  --hero-art-b: var(--peacock);
+}
+
+html[data-occasion='party'] {
+  --primary: light-dark(#b5179e, #f279df);
+  --primary-tint: light-dark(rgb(181 23 158 / 10%), rgb(242 121 223 / 20%));
+  --on-primary: light-dark(#ffffff, #120c24);
+  --accent: var(--marigold);
+  --hero-art-a: var(--primary);
+  --hero-art-b: var(--marigold);
+}
+
+html[data-occasion='corporate'] {
+  --primary: var(--peacock);
+  --primary-tint: var(--peacock-tint);
+  --on-primary: var(--on-peacock);
+  --accent: var(--gold);
+  --accent-tint: var(--gold-tint);
+  --hero-art-a: var(--peacock);
+  --hero-art-b: var(--gold);
+}
+
+html[data-occasion='conference'] {
+  --primary: light-dark(#3730a3, #a5b4fc);
+  --primary-tint: light-dark(rgb(55 48 163 / 10%), rgb(165 180 252 / 20%));
+  --on-primary: light-dark(#ffffff, #120c24);
+  --accent: var(--peacock);
+  --accent-tint: var(--peacock-tint);
+  --hero-art-a: var(--primary);
+  --hero-art-b: var(--peacock);
+}
+
+html[data-occasion='meetup'],
+html[data-occasion='other'] {
+  --primary: var(--peacock);
+  --primary-tint: var(--peacock-tint);
+  --on-primary: var(--on-peacock);
+  --accent: var(--marigold);
+  --hero-art-a: var(--peacock);
+  --hero-art-b: var(--marigold);
 }
