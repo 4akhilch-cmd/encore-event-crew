@@ -6,29 +6,41 @@
   margin-bottom: var(--space-6);
 }
 
-/* ── ONE Saturated Wall: Deep Rani "How it works" ─────────────────────────── */
+/* ── Deep Rani Wall: "How it works" with faint gold jaali + Sanganeri print ─ */
 .wall-rani {
-  background: var(--wall-rani);
+  background-color: var(--wall-rani);
+  background-image: url('/textures/jaali-gold.svg'), url('/textures/sanganeri-block.svg');
+  background-size:
+    80px 80px,
+    72px 72px;
+  border-top: 1px solid rgb(212 180 131 / 34%);
+  border-bottom: 1px solid rgb(212 180 131 / 34%);
   padding: var(--space-7) 0;
   color: var(--wall-on-dark);
 }
 
+.wall-heading-row {
+  justify-content: center;
+  margin-bottom: var(--space-5);
+}
+
+.checks-heading-row {
+  margin-bottom: var(--space-5);
+}
+
 .wall-heading,
 .checks-heading {
-  margin: 0 0 var(--space-5);
+  margin: 0;
   font-family: var(--font-poster);
   font-size: var(--text-2xl);
   font-weight: 400;
   line-height: 1;
-}
-
-.wall-heading {
   color: var(--wall-on-dark);
-  text-align: center;
 }
 
-.checks-heading {
-  color: var(--text);
+.wall-rani .craft-title-flourish,
+.wall-mehfil .craft-title-flourish {
+  color: #e5c588;
 }
 
 .story-panels {
@@ -49,8 +61,11 @@
   padding: var(--space-7) var(--space-5) var(--space-5);
   background: var(--surface);
   color: var(--text);
-  border: 1px solid var(--border-strong);
-  box-shadow: var(--shadow-md);
+  border: 1px solid rgb(212 180 131 / 55%);
+  box-shadow:
+    inset 0 0 0 5px var(--surface),
+    inset 0 0 0 6px rgb(154 116 64 / 36%),
+    var(--shadow-md);
 }
 
 .story-card.arch,
@@ -93,9 +108,14 @@
   color: var(--text-secondary);
 }
 
-/* ── Ivory Asymmetric Bento: "What the crew checks" ───────────────────────── */
-.checks-section {
-  padding: var(--space-7) 0 var(--space-4);
+/* ── Mehfil-at-Night Kohl/Maroon Band: "What the crew checks" ─────────────── */
+.checks-section.wall-mehfil {
+  background-color: var(--wall-mehfil);
+  background-image: url('/textures/sanganeri-block.svg');
+  background-size: 72px 72px;
+  border-bottom: 1px solid rgb(212 180 131 / 32%);
+  padding: var(--space-7) 0;
+  color: var(--wall-on-dark);
 }
 
 .checks-grid {
@@ -113,13 +133,13 @@
   align-items: flex-start;
   gap: var(--space-3);
   padding: var(--space-5);
-  background: var(--surface);
-  border: 1px solid var(--border);
+  background: #381519;
+  border: 1px solid rgb(212 180 131 / 34%);
   border-radius: var(--radius-md);
-  box-shadow: var(--shadow-sm);
+  box-shadow: 0 10px 28px rgb(0 0 0 / 28%);
 }
 
-/* Quiet Ivory Arch Hero Tile with Jaali Corners (no orange wall) */
+/* Mehfil Arch Hero Tile with Antique Gold Jaali Corners */
 .check-card-hero {
   grid-row: span 2;
   flex-direction: column;
@@ -127,9 +147,17 @@
   justify-content: center;
   text-align: center;
   padding: var(--space-7) var(--space-5) var(--space-5);
-  background: var(--surface);
-  border: 1px solid var(--border-strong);
-  box-shadow: var(--shadow-md);
+  background: #44181e;
+  border: 1px solid rgb(212 180 131 / 46%);
+  box-shadow:
+    inset 0 0 0 5px #44181e,
+    inset 0 0 0 6px rgb(212 180 131 / 28%),
+    0 12px 32px rgb(0 0 0 / 34%);
+}
+
+.wall-mehfil .craft-jaali-corner,
+.wall-mehfil .craft-lotus-bullet {
+  color: #d4b483;
 }
 
 .check-card-hero .check-icon-badge {
@@ -138,16 +166,16 @@
   width: 52px;
   height: 52px;
   border-radius: 50%;
-  background: var(--primary-tint);
-  color: var(--primary);
-  border: 1px solid var(--border-strong);
+  background: rgb(212 180 131 / 14%);
+  color: #e5c588;
+  border: 1px solid rgb(212 180 131 / 45%);
 }
 
 .check-card-hero .check-title {
   font-family: var(--font-poster);
   font-size: var(--text-lg);
   font-weight: 400;
-  color: var(--text);
+  color: var(--wall-on-dark);
 }
 
 .check-icon-badge {
@@ -163,7 +191,7 @@
   margin: 0 0 6px;
   font-size: var(--text-base);
   font-weight: 700;
-  color: var(--text);
+  color: var(--wall-on-dark);
   line-height: 1.25;
 }
 
@@ -171,13 +199,14 @@
   margin: 0;
   font-size: var(--text-xs);
   line-height: 1.5;
-  color: var(--text-secondary);
+  color: #e5d2bf;
 }
 
-/* ── Quiet Ivory Occasion Strip (framed by antique-gold hairlines) ────────── */
-.occasions-section {
-  border-top: 1px solid var(--border);
-  border-bottom: 1px solid var(--border);
+/* ── Haldi-Sandalwood Alternating Occasion Band ───────────────────────────── */
+.occasions-section.band-sandalwood {
+  background: var(--band-sandalwood);
+  border-top: 1px solid var(--border-strong);
+  border-bottom: 1px solid var(--border-strong);
   padding: var(--space-4) 0;
 }
 

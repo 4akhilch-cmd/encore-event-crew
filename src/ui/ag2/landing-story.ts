@@ -11,6 +11,7 @@ import {
   buildJaaliCorners,
   buildLotusBullet,
   buildLotusDivider,
+  buildTitleFlourish,
 } from '../festive';
 import { buildIcon, type IconName } from '../icons';
 
@@ -117,7 +118,12 @@ function buildStorySection(): HTMLElement {
     attrs: { 'aria-labelledby': 'story-heading' },
   });
   const inner = el('div', { className: 'wall-inner' });
-  inner.append(el('h2', { className: 'wall-heading', id: 'story-heading', text: 'How it works' }));
+  const headingRow = el('div', { className: 'section-title-flourish-row wall-heading-row' });
+  headingRow.append(
+    el('h2', { className: 'wall-heading', id: 'story-heading', text: 'How it works' }),
+    buildTitleFlourish(),
+  );
+  inner.append(headingRow);
   const track = el('ol', { className: 'story-panels' });
   for (const step of STORY_STEPS) {
     track.append(buildStoryStepCard(step));
@@ -129,7 +135,7 @@ function buildStorySection(): HTMLElement {
 
 function buildOccasionsMarquee(): HTMLElement {
   const section = el('section', {
-    className: 'occasions-section',
+    className: 'occasions-section band-sandalwood full-bleed',
     attrs: { 'aria-label': 'Supported occasions' },
   });
   const strip = el('div', { className: 'occasion-marquee', attrs: { tabindex: '0' } });
@@ -149,12 +155,16 @@ function buildOccasionsMarquee(): HTMLElement {
 
 function buildCrewChecksSection(): HTMLElement {
   const section = el('section', {
-    className: 'checks-section',
+    className: 'checks-section wall-mehfil full-bleed',
     attrs: { 'aria-labelledby': 'checks-heading' },
   });
-  section.append(
+  const inner = el('div', { className: 'wall-inner' });
+  const headingRow = el('div', { className: 'section-title-flourish-row checks-heading-row' });
+  headingRow.append(
     el('h2', { className: 'checks-heading', id: 'checks-heading', text: 'What the crew checks' }),
+    buildTitleFlourish(),
   );
+  inner.append(headingRow);
   const grid = el('ul', { className: 'checks-grid' });
   CREW_CHECKS.forEach((check, idx) => {
     const isHero = idx === 0;
@@ -176,7 +186,8 @@ function buildCrewChecksSection(): HTMLElement {
     attachPointerTilt(item, 4);
     grid.append(item);
   });
-  section.append(grid);
+  inner.append(grid);
+  section.append(inner);
   return section;
 }
 
