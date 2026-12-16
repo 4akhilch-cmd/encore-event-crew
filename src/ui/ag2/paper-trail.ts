@@ -5,7 +5,6 @@
  */
 import type { AgentEvent, Workstream } from '../../core/types';
 import { WORKSTREAM_LABELS, WORKSTREAMS } from '../constants';
-import { buildDiyaSvg } from '../ag3/icons';
 import { clear, el } from '../dom';
 
 /** Ordered stages of the crew's paper trail. */
@@ -80,17 +79,12 @@ function applyStageToSteps(items: readonly StepNode[], stage: TrailStageIndex): 
   items.forEach(({ li, dot }, i) => {
     const done = i < stage;
     const active = i === stage;
-    const lit = done || active;
     li.classList.toggle('is-done', done);
     li.classList.toggle('is-active', active);
     if (active) li.setAttribute('aria-current', 'step');
     else li.removeAttribute('aria-current');
     clear(dot);
-    if (typeof document !== 'undefined' && typeof document.createElementNS === 'function') {
-      dot.append(buildDiyaSvg(lit));
-    } else {
-      dot.textContent = done ? '✓' : String(i + 1);
-    }
+    dot.textContent = '';
   });
 }
 
