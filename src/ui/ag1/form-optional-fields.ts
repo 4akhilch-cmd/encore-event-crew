@@ -127,6 +127,9 @@ function buildCityChipPicker(input: HTMLInputElement): HTMLElement {
     else extraWrap.append(btn);
   });
   input.addEventListener('input', syncPressed);
+  input.addEventListener('focus', () => {
+    input.select();
+  });
   wrap.append(buildMoreCitiesToggle(extraWrap), extraWrap);
   return wrap;
 }

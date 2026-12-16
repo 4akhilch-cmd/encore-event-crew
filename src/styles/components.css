@@ -517,3 +517,7 @@
   padding: var(--space-3) var(--space-4);
   border-radius: var(--radius-md);
 }
+
+.field input[list]::-webkit-calendar-picker-indicator {
+  display: none !important;
+}

@@ -167,10 +167,18 @@ export function createResultsView(): ResultsViewHandle {
       section.classList.remove('is-hidden');
       launchCelebrationBurst(verdict);
       const hash = typeof window === 'undefined' ? '' : window.location.hash;
-      if (!applyDemoDeepLink(hash, section)) {
+      if (!applyDemoDeepLink(hash, section) && isRunInView()) {
         revealSection(cockpit);
         heading.focus({ preventScroll: true });
       }
     },
   };
+}
+
+/** True while the agent room is on screen, so finishing a run never yanks a reader elsewhere. */
+function isRunInView(): boolean {
+  const room = document.querySelector('.agent-room');
+  if (!room || typeof window === 'undefined') return true;
+  const rect = room.getBoundingClientRect();
+  return rect.bottom > 0 && rect.top < window.innerHeight;
 }

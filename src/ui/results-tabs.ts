@@ -243,10 +243,7 @@ export function buildTabSet(plan: FinalPlan): {
     });
     syncActiveGroup(state, groupButtons, nextIndex);
     const activeBtn = state.tabButtons[nextIndex];
-    if (activeBtn) {
-      activeBtn.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'nearest' });
-      if (moveFocus) activeBtn.focus();
-    }
+    if (activeBtn && moveFocus) activeBtn.focus();
   };
 
   state = populateGroups(groups, plan, tablist, panelsWrap, activate);

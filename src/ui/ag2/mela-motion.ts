@@ -126,6 +126,7 @@ export function attachHeadlineFill(node: HTMLElement): () => void {
   }
   const onScroll = (): void => {
     const threshold = Math.max(200, (window.innerHeight || 800) * 0.4);
+    if (window.scrollY > threshold * 2) return;
     const pct = Math.min(100, Math.round(65 + (Math.max(0, window.scrollY) / threshold) * 35));
     setCssVar(node, '--headline-fill', `${String(pct)}%`);
   };
