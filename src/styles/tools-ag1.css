@@ -985,3 +985,33 @@
   font-size: 0.78rem;
   color: var(--pen-text);
 }
+
+/* ── M2: Market band on Edit budget sliders ──────────────────────────────── */
+.ag1-slider-track-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  inline-size: 100%;
+}
+
+.ag1-market-band {
+  position: absolute;
+  inset-inline-start: var(--band-left, 0%);
+  inline-size: var(--band-width, 0%);
+  block-size: 10px;
+  background: var(--highlighter-soft);
+  border-inline: 2px solid var(--blue-ink);
+  pointer-events: none;
+}
+
+.ag1-slider-track-wrap .ag1-edit-range {
+  position: relative;
+  z-index: 1;
+  background: transparent;
+}
+
+.ag1-market-band-label {
+  margin: var(--space-1) 0 0;
+  font-size: 0.76rem;
+  color: var(--muted);
+}

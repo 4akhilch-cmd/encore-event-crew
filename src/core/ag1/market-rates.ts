@@ -546,6 +546,36 @@ export function checkBudgetAgainstMarket(plan: FinalPlan): MarketCheckReport {
   };
 }
 
+/** Market band geometry and live status for a budget slider track. */
+export interface MarketSliderBand {
+  readonly leftPct: number;
+  readonly widthPct: number;
+  readonly status: 'within' | 'below' | 'above';
+}
+
+const PERCENT_SCALE = 100;
+
+/**
+ * Computes percentage track coordinates (`leftPct`, `widthPct`) and live
+ * `within` / `below` / `above` status for a budget slider's market band.
+ */
+export function computeMarketBand(opts: {
+  readonly floor: number;
+  readonly budget: number;
+  readonly amount: number;
+  readonly scaledLow: number;
+  readonly scaledHigh: number;
+}): MarketSliderBand {
+  const span = Math.max(1, opts.budget - opts.floor);
+  const clampedLow = Math.max(opts.floor, Math.min(opts.budget, opts.scaledLow));
+  const clampedHigh = Math.max(clampedLow, Math.min(opts.budget, opts.scaledHigh));
+  const leftPct = Math.round(((clampedLow - opts.floor) / span) * PERCENT_SCALE * 10) / 10;
+  const widthPct = Math.round(((clampedHigh - clampedLow) / span) * PERCENT_SCALE * 10) / 10;
+  const status: 'within' | 'below' | 'above' =
+    opts.amount < opts.scaledLow ? 'below' : opts.amount > opts.scaledHigh ? 'above' : 'within';
+  return { leftPct, widthPct, status };
+}
+
 const BELOW_MARKET_RATIO = 0.7;
 
 /**

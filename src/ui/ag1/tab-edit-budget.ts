@@ -1,10 +1,14 @@
 /**
  * @module ui/ag1/tab-edit-budget
  * "Edit budget" Results tab — lock/unlock rows, paired number + range sliders
- * that rebalance unlocked lines in exact whole rupees, instant rule chips,
- * 20-step Undo/Redo, and Reset to crew plan.
+ * with published market-rate bands and live Within/Below/Above badges,
+ * exact whole-rupee rebalancing, instant rule chips, 20-step Undo/Redo, and Reset.
  */
-import { checkArtifact } from '../../core/checks';
+import {
+  computeMarketBand,
+  findMarketRateRow,
+  mapBudgetCategory,
+} from '../../core/ag1/market-rates';
 import {
   createBudgetHistory,
   getCategoryFloor,
@@ -14,8 +18,9 @@ import {
   undoBudgetState,
   type BudgetHistory,
 } from '../../core/ag1/rebalance';
+import { checkArtifact } from '../../core/checks';
 import type { BudgetLine, FinalPlan, Issue } from '../../core/types';
-import { clear, el } from '../dom';
+import { clear, el, setCssVar } from '../dom';
 import { formatRupees } from '../format';
 import type { ToolTab } from '../tools/types';
 
@@ -27,14 +32,41 @@ interface EditorState {
   errorMsg: string;
 }
 
+interface MarketBandInfo {
+  readonly scaledLow: number;
+  readonly scaledHigh: number;
+  readonly labelText: string;
+}
+
 interface RowSpec {
   readonly budget: number;
   readonly line: BudgetLine;
   readonly idx: number;
   readonly floor: number;
   readonly isLocked: boolean;
+  readonly market: MarketBandInfo | null;
   readonly onToggleLock: () => void;
   readonly onChange: (val: number) => void;
+}
+
+const LIVE_BADGE_TEXT: Readonly<Record<'within' | 'below' | 'above', string>> = {
+  within: 'Within',
+  below: 'Below',
+  above: 'Above',
+};
+
+function getMarketBandInfo(plan: FinalPlan, category: string): MarketBandInfo | null {
+  const cat = mapBudgetCategory(category);
+  const row = cat ? findMarketRateRow(plan.input.city, cat) : null;
+  if (!row) return null;
+  const mult = row.unit === 'per plate' ? Math.max(1, plan.input.guests) : 1;
+  const scaledLow = row.low * mult;
+  const scaledHigh = row.high * mult;
+  return {
+    scaledLow,
+    scaledHigh,
+    labelText: `Market ${formatRupees(scaledLow)}–${formatRupees(scaledHigh)} (WedMeGood)`,
+  };
 }
 
 function buildRuleChips(issues: readonly Issue[]): HTMLElement {
@@ -54,33 +86,82 @@ function buildRuleChips(issues: readonly Issue[]): HTMLElement {
   return wrap;
 }
 
-function buildBoundInput(
-  type: 'number' | 'range',
-  id: string,
-  cls: string,
+function updateLiveBadge(badge: HTMLElement | null, spec: RowSpec, amount: number): void {
+  if (!badge || !spec.market) return;
+  const { status } = computeMarketBand({
+    floor: spec.floor,
+    budget: spec.budget,
+    amount,
+    scaledLow: spec.market.scaledLow,
+    scaledHigh: spec.market.scaledHigh,
+  });
+  badge.className = `ag1-origin-badge ag1-mkt-${status} ag1-live-mkt-badge`;
+  badge.textContent = LIVE_BADGE_TEXT[status];
+}
+
+function buildSliderWithBand(
+  rngId: string,
+  descId: string | undefined,
   spec: RowSpec,
-): HTMLInputElement {
-  const input = el('input', {
-    className: cls,
-    id,
+  badge: HTMLElement | null,
+): HTMLElement {
+  const trackWrap = el('div', { className: 'ag1-slider-track-wrap' });
+  if (spec.market) {
+    const band = computeMarketBand({
+      floor: spec.floor,
+      budget: spec.budget,
+      amount: spec.line.amount,
+      scaledLow: spec.market.scaledLow,
+      scaledHigh: spec.market.scaledHigh,
+    });
+    const bandEl = el('div', { className: 'ag1-market-band', attrs: { 'aria-hidden': 'true' } });
+    setCssVar(bandEl, '--band-left', `${String(band.leftPct)}%`);
+    setCssVar(bandEl, '--band-width', `${String(band.widthPct)}%`);
+    trackWrap.append(bandEl);
+  }
+  const rng = el('input', {
+    className: 'ag1-edit-range',
+    id: rngId,
     attrs: {
-      type,
+      type: 'range',
       min: String(spec.floor),
       max: String(spec.budget),
       step: String(SLIDER_STEP),
       value: String(spec.line.amount),
+      ...(descId ? { 'aria-describedby': descId } : {}),
       ...(spec.isLocked ? { disabled: '' } : {}),
     },
   });
-  input.addEventListener('change', () => {
-    spec.onChange(Number(input.value));
+  rng.addEventListener('input', () => {
+    updateLiveBadge(badge, spec, Number(rng.value));
   });
-  return input;
+  rng.addEventListener('change', () => {
+    spec.onChange(Number(rng.value));
+  });
+  trackWrap.append(rng);
+  return trackWrap;
 }
 
-function buildRowInputs(spec: RowSpec): HTMLElement {
+function buildRowInputs(spec: RowSpec, badge: HTMLElement | null): HTMLElement {
   const numId = `ag1-edit-num-${String(spec.idx)}`;
   const rngId = `ag1-edit-rng-${String(spec.idx)}`;
+  const descId = spec.market ? `ag1-mkt-band-${String(spec.idx)}` : undefined;
+  const num = el('input', {
+    className: 'field-control ag1-edit-num mono',
+    id: numId,
+    attrs: {
+      type: 'number',
+      min: String(spec.floor),
+      max: String(spec.budget),
+      step: String(SLIDER_STEP),
+      value: String(spec.line.amount),
+      ...(descId ? { 'aria-describedby': descId } : {}),
+      ...(spec.isLocked ? { disabled: '' } : {}),
+    },
+  });
+  num.addEventListener('change', () => {
+    spec.onChange(Number(num.value));
+  });
   const controls = el('div', { className: 'ag1-edit-controls' });
   controls.append(
     el('label', {
@@ -88,13 +169,13 @@ function buildRowInputs(spec: RowSpec): HTMLElement {
       text: `${spec.line.category} amount in rupees`,
       attrs: { for: numId },
     }),
-    buildBoundInput('number', numId, 'field-control ag1-edit-num mono', spec),
+    num,
     el('label', {
       className: 'sr-only',
       text: `${spec.line.category} slider`,
       attrs: { for: rngId },
     }),
-    buildBoundInput('range', rngId, 'ag1-edit-range', spec),
+    buildSliderWithBand(rngId, descId, spec, badge),
   );
   return controls;
 }
@@ -112,15 +193,33 @@ function buildBudgetRow(spec: RowSpec): HTMLElement {
     },
   });
   lockBtn.addEventListener('click', spec.onToggleLock);
+  let badge: HTMLElement | null = null;
+  if (spec.market) {
+    badge = el('span', {
+      className: 'ag1-origin-badge ag1-live-mkt-badge',
+      attrs: { 'aria-live': 'polite' },
+    });
+    updateLiveBadge(badge, spec, spec.line.amount);
+  }
   head.append(
     el('span', { className: 'ag1-edit-cat', text: spec.line.category }),
     el('span', {
       className: 'ag1-edit-floor mono',
       text: spec.floor > 0 ? `Min ${formatRupees(spec.floor)}` : 'Flexible',
     }),
+    ...(badge ? [badge] : []),
     lockBtn,
   );
-  row.append(head, buildRowInputs(spec));
+  row.append(head, buildRowInputs(spec, badge));
+  if (spec.market) {
+    row.append(
+      el('p', {
+        className: 'ag1-market-band-label mono',
+        id: `ag1-mkt-band-${String(spec.idx)}`,
+        text: spec.market.labelText,
+      }),
+    );
+  }
   return row;
 }
 
@@ -188,6 +287,7 @@ function buildRowsList(panel: HTMLElement, plan: FinalPlan, state: EditorState):
         idx,
         floor: getCategoryFloor(plan.input, line.category),
         isLocked: state.locked.has(idx),
+        market: getMarketBandInfo(plan, line.category),
         onToggleLock: () => {
           if (state.locked.has(idx)) state.locked.delete(idx);
           else state.locked.add(idx);
@@ -235,12 +335,11 @@ function renderEditor(panel: HTMLElement, plan: FinalPlan, state: EditorState): 
  */
 export function buildEditBudgetPanel(plan: FinalPlan): HTMLElement {
   const panel = el('div', { className: 'ag1-edit-panel' });
-  const state: EditorState = {
+  renderEditor(panel, plan, {
     history: createBudgetHistory(plan.budget),
     locked: new Set<number>(),
     errorMsg: '',
-  };
-  renderEditor(panel, plan, state);
+  });
   return panel;
 }
 

@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest';
+import { computeMarketBand } from '../../src/core/ag1/market-rates';
 import {
   createBudgetHistory,
   getCategoryFloor,
@@ -29,7 +30,7 @@ const LINES: readonly BudgetLine[] = [
 ];
 
 const PLAN: FinalPlan = {
-  input: INPUT,
+  input: { ...INPUT, city: 'Hyderabad' },
   mastermind: { summary: 'Wedding', tasks: [] },
   schedule: [],
   budget: LINES,
@@ -165,5 +166,39 @@ describe('ui/ag1/tab-edit-budget', () => {
     expect(lockBtns).toHaveLength(4);
     (lockBtns[0] as HTMLButtonElement).click();
     expect(panel.textContent).toContain('🔒 Locked');
+    expect(panel.textContent).toContain('Market ');
+    expect(panel.textContent).toContain('(WedMeGood)');
+    expect(panel.querySelectorAll('.ag1-market-band').length).toBeGreaterThanOrEqual(2);
+  });
+
+  it('computes slider market band percentages and live Within/Below/Above status', () => {
+    const within = computeMarketBand({
+      floor: 0,
+      budget: 600_000,
+      amount: 150_000,
+      scaledLow: 120_000,
+      scaledHigh: 240_000,
+    });
+    expect(within.leftPct).toBe(20);
+    expect(within.widthPct).toBe(20);
+    expect(within.status).toBe('within');
+
+    const below = computeMarketBand({
+      floor: 0,
+      budget: 600_000,
+      amount: 60_000,
+      scaledLow: 120_000,
+      scaledHigh: 240_000,
+    });
+    expect(below.status).toBe('below');
+
+    const above = computeMarketBand({
+      floor: 0,
+      budget: 600_000,
+      amount: 300_000,
+      scaledLow: 120_000,
+      scaledHigh: 240_000,
+    });
+    expect(above.status).toBe('above');
   });
 });
