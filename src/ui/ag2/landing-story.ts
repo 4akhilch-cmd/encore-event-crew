@@ -1,46 +1,52 @@
 /**
  * @module ui/ag2/landing-story
- * Below-the-hero narrative sections: 3-step notebook story panels with
- * hand-drawn illustrations, a washi-tape occasions marquee (DOM-cloned track),
- * and a 6-card "What the crew checks" grid.
+ * Encore Utsav landing sections: "How it works" 3 numbered steps with icons
+ * and occasion accent colours, block-print dividers, slow marquee of occasion
+ * pills with icons, and the 3x2 "What the crew checks" feature grid.
  */
 import { el } from '../dom';
+import { buildBlockPrintBorder } from '../festive';
+import { buildIcon, type IconName, occasionIconName } from '../icons';
 
 interface StoryStep {
   readonly num: string;
   readonly title: string;
   readonly body: string;
-  readonly img: string;
+  readonly icon: IconName;
+  readonly accentClass: string;
 }
 
 interface CheckCard {
   readonly title: string;
   readonly body: string;
-  readonly icon: string;
+  readonly icon: IconName;
 }
 
 const STORY_STEPS: readonly StoryStep[] = [
   {
-    num: '1',
+    num: '01',
     title: 'Tell us the event',
-    body: 'Pick your occasion, date, budget in rupees and guest count. Add optional notes.',
-    img: '/illustrations/step-brief.svg',
+    body: 'Pick your celebration, date, budget in rupees, and guest count. Add optional notes.',
+    icon: 'sparkles',
+    accentClass: 'story-card-rani',
   },
   {
-    num: '2',
+    num: '02',
     title: 'Watch them argue',
-    body: "Workhorse drafts in parallel while Devil's Advocate circles every mistake in red pen.",
-    img: '/illustrations/step-argue.svg',
+    body: "Workhorse drafts in parallel while Devil's Advocate audits every line against hard rules.",
+    icon: 'magnifier',
+    accentClass: 'story-card-marigold',
   },
   {
-    num: '3',
+    num: '03',
     title: 'Get a plan that adds up',
-    body: 'Walk away with an exact-sum budget, dated timeline, checklist and shareable kit.',
-    img: '/illustrations/step-plan.svg',
+    body: 'Walk away with an exact-sum budget, dated timeline, checklist, and shareable event kit.',
+    icon: 'shield-check',
+    accentClass: 'story-card-peacock',
   },
 ];
 
-/** Occasions displayed on the washi-tape marquee strip. */
+/** Occasions displayed on the celebration marquee strip. */
 export const OCCASIONS: readonly string[] = [
   'Wedding',
   'Haldi',
@@ -58,44 +64,44 @@ const CREW_CHECKS: readonly CheckCard[] = [
   {
     title: 'Budget adds up to the rupee',
     body: 'Every category sum is verified deterministically against your exact cap.',
-    icon: '/illustrations/check-rupee.svg',
+    icon: 'rupee',
   },
   {
     title: 'Dates before the event',
-    body: 'No milestone or checklist item is ever scheduled after your event day.',
-    icon: '/illustrations/check-calendar.svg',
+    body: 'No milestone or checklist item is ever scheduled after your celebration day.',
+    icon: 'calendar',
   },
   {
     title: 'Contingency >= 5%',
     body: 'A safety buffer is enforced so surprise vendor quotes never sink the plan.',
-    icon: '/illustrations/check-shield.svg',
+    icon: 'shield-check',
   },
   {
     title: 'Catering per guest',
     body: 'Food & beverage allocations scale realistically with your headcount.',
-    icon: '/illustrations/check-plate.svg',
+    icon: 'utensils',
   },
   {
     title: 'Realistic lead times',
-    body: 'Venues, invites and vendors are booked with enough runway before event day.',
-    icon: '/illustrations/check-clock.svg',
+    body: 'Venues, invites, and vendors are booked with enough runway before event day.',
+    icon: 'clock',
   },
   {
     title: 'Weather and Plan B',
-    body: 'Outdoor events flag canopy backups and contingency tasks automatically.',
-    icon: '/illustrations/check-umbrella.svg',
+    body: 'Outdoor celebrations flag rain odds, canopy backups, and contingency tasks automatically.',
+    icon: 'cloud-rain',
   },
 ];
 
 function buildStoryStepCard(step: StoryStep): HTMLElement {
-  const card = el('li', { className: 'story-card' });
-  const img = el('img', {
-    className: 'story-illus',
-    attrs: { src: step.img, alt: '', width: '80', height: '64', loading: 'lazy' },
-  });
-  const title = el('h3', { className: 'story-card-title', text: `${step.num}. ${step.title}` });
+  const card = el('li', { className: `story-card ${step.accentClass}` });
+  const head = el('div', { className: 'story-card-head' });
+  const iconWrap = el('span', { className: 'story-icon-badge', attrs: { 'aria-hidden': 'true' } });
+  iconWrap.appendChild(buildIcon(step.icon, 22));
+  head.append(el('span', { className: 'story-num', text: step.num }), iconWrap);
+  const title = el('h3', { className: 'story-card-title', text: step.title });
   const body = el('p', { className: 'story-card-body', text: step.body });
-  card.append(img, title, body);
+  card.append(head, title, body);
   return card;
 }
 
@@ -105,25 +111,12 @@ function buildStorySection(): HTMLElement {
     attrs: { 'aria-labelledby': 'story-heading' },
   });
   section.append(
-    el('h2', { className: 'section-eyebrow', id: 'story-heading', text: 'How the notebook works' }),
+    el('h2', { className: 'section-eyebrow', id: 'story-heading', text: 'How it works' }),
   );
   const track = el('ol', { className: 'story-panels' });
-  STORY_STEPS.forEach((step, idx) => {
+  for (const step of STORY_STEPS) {
     track.append(buildStoryStepCard(step));
-    if (idx < STORY_STEPS.length - 1) {
-      const arrowWrap = el('li', {
-        className: 'story-arrow-wrap',
-        attrs: { 'aria-hidden': 'true' },
-      });
-      arrowWrap.append(
-        el('img', {
-          className: 'story-arrow',
-          attrs: { src: '/illustrations/hand-arrow.svg', alt: '', width: '44', height: '24' },
-        }),
-      );
-      track.append(arrowWrap);
-    }
-  });
+  }
   section.append(track);
   return section;
 }
@@ -133,16 +126,18 @@ function buildOccasionsMarquee(): HTMLElement {
     className: 'occasions-section',
     attrs: { 'aria-label': 'Supported occasions' },
   });
-  const tape = el('div', { className: 'washi-marquee', attrs: { tabindex: '0' } });
-  const track = el('ul', { className: 'washi-track' });
+  const strip = el('div', { className: 'occasion-marquee', attrs: { tabindex: '0' } });
+  const track = el('ul', { className: 'occasion-track' });
   for (const occasion of OCCASIONS) {
-    track.append(el('li', { className: 'washi-item', text: occasion }));
+    const pill = el('li', { className: 'occasion-pill' });
+    pill.append(buildIcon(occasionIconName(occasion), 16), el('span', { text: occasion }));
+    track.append(pill);
   }
   const clone = track.cloneNode(true) as HTMLUListElement;
-  clone.classList.add('washi-track-clone');
+  clone.classList.add('occasion-track-clone');
   clone.setAttribute('aria-hidden', 'true');
-  tape.append(track, clone);
-  section.append(tape);
+  strip.append(track, clone);
+  section.append(strip);
   return section;
 }
 
@@ -157,16 +152,17 @@ function buildCrewChecksSection(): HTMLElement {
   const grid = el('ul', { className: 'checks-grid' });
   for (const check of CREW_CHECKS) {
     const item = el('li', { className: 'check-card' });
-    const icon = el('img', {
-      className: 'check-icon',
-      attrs: { src: check.icon, alt: '', width: '36', height: '36', loading: 'lazy' },
+    const iconBadge = el('span', {
+      className: 'check-icon-badge',
+      attrs: { 'aria-hidden': 'true' },
     });
+    iconBadge.appendChild(buildIcon(check.icon, 20));
     const textWrap = el('div', { className: 'check-copy' });
     textWrap.append(
       el('h3', { className: 'check-title', text: check.title }),
       el('p', { className: 'check-body', text: check.body }),
     );
-    item.append(icon, textWrap);
+    item.append(iconBadge, textWrap);
     grid.append(item);
   }
   section.append(grid);
@@ -174,12 +170,18 @@ function buildCrewChecksSection(): HTMLElement {
 }
 
 /**
- * Builds the U2 landing narrative strip: 3 notebook panels, washi-tape
- * occasions marquee, and the 6-card "What the crew checks" grid.
+ * Builds the Utsav landing narrative: 3 numbered steps, block-print dividers,
+ * occasion pill marquee, and the 3x2 "What the crew checks" feature grid.
  * @returns Container element mounted below the hero.
  */
 export function buildLandingStory(): HTMLElement {
   const wrap = el('div', { className: 'landing-story' });
-  wrap.append(buildStorySection(), buildOccasionsMarquee(), buildCrewChecksSection());
+  wrap.append(
+    buildStorySection(),
+    buildBlockPrintBorder(),
+    buildOccasionsMarquee(),
+    buildBlockPrintBorder(),
+    buildCrewChecksSection(),
+  );
   return wrap;
 }

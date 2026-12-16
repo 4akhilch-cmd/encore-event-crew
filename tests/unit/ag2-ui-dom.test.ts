@@ -64,8 +64,8 @@ describe('ui/ag2 DOM modules', () => {
   it('builds landing story with 3 panels, cloned marquee track, and 6 check cards', () => {
     const story = buildLandingStory() as unknown as FakeElement;
     expect(story.findAll((el) => el.classList.contains('story-card'))).toHaveLength(3);
-    expect(story.findAll((el) => el.classList.contains('washi-track-clone'))).toHaveLength(1);
-    expect(story.findAll((el) => el.classList.contains('washi-item'))).toHaveLength(
+    expect(story.findAll((el) => el.classList.contains('occasion-track-clone'))).toHaveLength(1);
+    expect(story.findAll((el) => el.classList.contains('occasion-pill'))).toHaveLength(
       OCCASIONS.length,
     );
     expect(story.findAll((el) => el.classList.contains('check-card'))).toHaveLength(6);

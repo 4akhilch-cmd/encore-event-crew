@@ -1,164 +1,17 @@
-/* ── U2: 3-step notebook story, washi-tape occasions marquee, crew checks grid ── */
+/* ── S3: Encore Utsav landing — 3 steps, occasion pill marquee, 3x2 rule cards ── */
 .landing-story {
   display: flex;
   flex-direction: column;
-  gap: var(--space-6);
+  gap: var(--space-4);
   margin-bottom: var(--space-6);
 }
 
 .section-eyebrow {
-  margin: 0 0 var(--space-3);
+  margin: 0 0 var(--space-4);
 }
 
-/* ── 3 Notebook panels ────────────────────────────────────────────────────── */
-.story-panels {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto minmax(0, 1fr);
-  gap: var(--space-3);
-  align-items: stretch;
-}
-
-.story-card {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-}
-
-.story-card::before {
-  content: '';
-  position: absolute;
-  top: -0.55rem;
-  left: 1rem;
-  width: 3.5rem;
-  height: 1rem;
-  background: var(--tape);
-  transform: rotate(-3deg);
-  pointer-events: none;
-}
-
-.story-card:nth-child(3)::before {
-  background: var(--tape-pink);
-  transform: rotate(2deg);
-}
-
-.story-card:nth-child(5)::before {
-  background: var(--tape-blue);
-  transform: rotate(-2deg);
-}
-
-.story-illus {
-  width: 80px;
-  height: 64px;
-  display: block;
-}
-
-.story-card-title {
-  margin: 0;
-  font-family: var(--font-display);
-  font-size: var(--text-base);
-  font-weight: 800;
-  color: var(--ink);
-  line-height: 1.2;
-}
-
-.story-card-body {
-  margin: 0;
-  font-size: var(--text-sm);
-  line-height: 1.45;
-  color: var(--text-secondary);
-}
-
-.story-arrow-wrap {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.story-arrow {
-  width: 38px;
-  height: 22px;
-  display: block;
-}
-
-/* ── Washi-tape occasions marquee ─────────────────────────────────────────── */
-.washi-marquee {
-  position: relative;
-  display: flex;
-  overflow: hidden;
-  padding: var(--space-3) 0;
-  background: var(--tape);
-  border-top: 2px dashed var(--card-border-color);
-  border-bottom: 2px dashed var(--card-border-color);
-}
-
-.washi-track {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-shrink: 0;
-  align-items: center;
-  gap: var(--space-5);
-  padding-inline: var(--space-3);
-}
-
-.washi-item {
-  font-family: var(--font-hand);
-  font-size: var(--text-md);
-  font-weight: 700;
-  color: var(--ink);
-  white-space: nowrap;
-}
-
-.washi-item::after {
-  content: '·';
-  margin-inline-start: var(--space-5);
-  color: var(--pen-text);
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .washi-track {
-    animation: washi-scroll 28s linear infinite;
-  }
-
-  .washi-marquee:hover .washi-track,
-  .washi-marquee:focus .washi-track,
-  .washi-marquee:focus-within .washi-track {
-    animation-play-state: paused;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .washi-marquee {
-    overflow: visible;
-    padding: var(--space-3) var(--space-4);
-  }
-
-  .washi-track {
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: var(--space-2) var(--space-4);
-  }
-
-  .washi-track-clone {
-    display: none;
-  }
-}
-
-@keyframes washi-scroll {
-  from {
-    transform: translateX(0);
-  }
-  to {
-    transform: translateX(-100%);
-  }
-}
-
-/* ── What the crew checks (6-card grid) ───────────────────────────────────── */
+/* ── 3 Numbered celebration steps & 3x2 rule cards grid ─────────────────────── */
+.story-panels,
 .checks-grid {
   list-style: none;
   margin: 0;
@@ -168,16 +21,159 @@
   gap: var(--space-4);
 }
 
+.story-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  border-top: 4px solid var(--step-accent, var(--primary));
+}
+
+.story-card-rani {
+  --step-accent: var(--primary);
+  --step-tint: var(--primary-tint);
+}
+
+.story-card-marigold {
+  --step-accent: var(--marigold);
+  --step-tint: var(--marigold-tint);
+}
+
+.story-card-peacock {
+  --step-accent: var(--peacock);
+  --step-tint: var(--peacock-tint);
+}
+
+.story-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.story-num {
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  font-weight: 800;
+  line-height: 1;
+  color: var(--step-accent, var(--primary));
+}
+
+.story-icon-badge,
+.check-icon-badge {
+  display: inline-grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  flex: none;
+}
+
+.story-icon-badge {
+  background: var(--step-tint, var(--primary-tint));
+  color: var(--text);
+}
+
+.story-card-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-md);
+  font-weight: 800;
+  color: var(--text);
+  line-height: 1.2;
+}
+
+.story-card-body {
+  margin: 0;
+  font-size: var(--text-sm);
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+
+/* ── Slow marquee of occasion pills with icons ────────────────────────────── */
+.occasion-marquee {
+  position: relative;
+  display: flex;
+  overflow: hidden;
+  padding: var(--space-2) 0;
+}
+
+.occasion-track {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: var(--space-3);
+  padding-inline: var(--space-2);
+}
+
+.occasion-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 18px;
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-sm);
+  font-family: var(--font-display);
+  font-size: var(--text-sm);
+  font-weight: 700;
+  color: var(--text);
+  white-space: nowrap;
+}
+
+.occasion-pill .ui-icon {
+  color: var(--primary);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .occasion-track {
+    animation: occasion-scroll 34s linear infinite;
+  }
+
+  .occasion-marquee:hover .occasion-track,
+  .occasion-marquee:focus .occasion-track,
+  .occasion-marquee:focus-within .occasion-track {
+    animation-play-state: paused;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .occasion-marquee {
+    overflow: visible;
+  }
+
+  .occasion-track {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .occasion-track-clone {
+    display: none;
+  }
+}
+
+@keyframes occasion-scroll {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-100%);
+  }
+}
+
+/* ── What the crew checks (3x2 grid) ──────────────────────────────────────── */
 .check-card {
   display: flex;
   align-items: flex-start;
   gap: var(--space-3);
 }
 
-.check-icon {
-  flex: none;
-  width: 36px;
-  height: 36px;
+.check-icon-badge {
+  background: var(--peacock-tint);
+  color: var(--peacock);
 }
 
 .check-copy {
@@ -187,26 +183,22 @@
 .check-title {
   margin: 0 0 4px;
   font-family: var(--font-display);
-  font-size: var(--text-sm);
+  font-size: var(--text-base);
   font-weight: 800;
-  color: var(--ink);
+  color: var(--text);
   line-height: 1.25;
 }
 
 .check-body {
   margin: 0;
-  font-size: 0.84rem;
-  line-height: 1.45;
+  font-size: var(--text-xs);
+  line-height: 1.5;
   color: var(--text-secondary);
 }
 
 @media (max-width: 900px) {
   .story-panels {
     grid-template-columns: 1fr;
-  }
-
-  .story-arrow-wrap {
-    display: none;
   }
 
   .checks-grid {
