@@ -25,8 +25,10 @@ import {
 import { buildLogEntry, buildSystemPill } from './agent-log';
 import { AGENT_META, mapCrewDisplayText } from './constants';
 import { clear, el } from './dom';
+import { buildRangoliMandala } from './festive';
 
 const SCROLL_STICKY_PX = 48;
+const CHIT_FLIGHT_MS = 620;
 const MS_PER_SECOND = 1_000;
 const SECONDS_PER_MIN = 60;
 
@@ -59,6 +61,7 @@ interface RoomShell {
   readonly progress: HTMLElement;
   readonly chatTitle: HTMLElement;
   readonly cards: Record<AgentName, AgentCardDom>;
+  readonly chit: HTMLElement;
   readonly logScroll: HTMLElement;
   readonly logList: HTMLOListElement;
   readonly jumpBtn: HTMLButtonElement;
@@ -130,8 +133,13 @@ function buildTypingIndicator(): {
 function buildPanchayatStage(paperTrailEl: HTMLElement): {
   readonly stage: HTMLElement;
   readonly cards: Record<AgentName, AgentCardDom>;
+  readonly chit: HTMLElement;
 } {
   const stage = el('div', { className: 'panchayat-stage' });
+  const floor = el('div', { className: 'panchayat-floor', attrs: { 'aria-hidden': 'true' } });
+  if (typeof document !== 'undefined' && typeof document.createElementNS === 'function') {
+    floor.append(buildRangoliMandala('panchayat-rangoli'));
+  }
   const cardsRow = el('div', { className: 'agent-cards' });
   const cards: Record<AgentName, AgentCardDom> = {
     mastermind: buildAgentCard('mastermind'),
@@ -139,8 +147,22 @@ function buildPanchayatStage(paperTrailEl: HTMLElement): {
     'devils-advocate': buildAgentCard('devils-advocate'),
   };
   cardsRow.append(cards.mastermind.card, cards.workhorse.card, cards['devils-advocate'].card);
-  stage.append(cardsRow, paperTrailEl);
-  return { stage, cards };
+  const chit = el('span', {
+    className: 'flying-chit',
+    attrs: { 'aria-hidden': 'true' },
+  });
+  stage.append(floor, cardsRow, paperTrailEl, chit);
+  return { stage, cards, chit };
+}
+
+function triggerFlyingChit(chit: HTMLElement): void {
+  chit.classList.remove('is-flying');
+  globalThis.setTimeout(() => {
+    chit.classList.add('is-flying');
+    globalThis.setTimeout(() => {
+      chit.classList.remove('is-flying');
+    }, CHIT_FLIGHT_MS);
+  }, 16);
 }
 
 function buildRoomHeader(voices: CrewVoicesHandle): {
@@ -148,23 +170,15 @@ function buildRoomHeader(voices: CrewVoicesHandle): {
   readonly progress: HTMLElement;
 } {
   const header = el('div', { className: 'room-header' });
-  const titleBlock = el('div', { className: 'editorial-step-block' });
-  titleBlock.append(
-    el('p', { className: 'editorial-step-eyebrow', text: 'STEP 02 · THE CREW AT WORK' }),
-    el('h2', {
-      className: 'panel-heading',
-      id: 'agent-room-heading',
-      text: 'Agent room',
-    }),
-    el('p', {
-      className: 'editorial-step-lead',
-      text: 'Sutradhar sets the brief, Karigar drafts each workstream, and Mausi audits every figure.',
-    }),
-  );
+  const heading = el('h2', {
+    className: 'panel-heading',
+    id: 'agent-room-heading',
+    text: 'Agent room',
+  });
   const headerActions = el('div', { className: 'room-header-actions' });
   const progress = el('p', { className: 'progress-line' });
   headerActions.append(progress, buildVoiceToggle(voices));
-  header.append(titleBlock, headerActions);
+  header.append(heading, headerActions);
   return { header, progress };
 }
 
@@ -229,7 +243,7 @@ function buildRoomShell(
     attrs: { 'aria-labelledby': 'agent-room-heading', 'aria-busy': 'false' },
   });
   const { header, progress } = buildRoomHeader(voices);
-  const { stage, cards } = buildPanchayatStage(paperTrail.element);
+  const { stage, cards, chit } = buildPanchayatStage(paperTrail.element);
   const chat = buildChatWindow();
   const announcer = el('p', {
     className: 'sr-only',
@@ -241,6 +255,7 @@ function buildRoomShell(
     progress,
     chatTitle: chat.chatTitle,
     cards,
+    chit,
     logScroll: chat.logScroll,
     logList: chat.logList,
     jumpBtn: chat.jumpBtn,
@@ -297,8 +312,11 @@ function finishRoom(shell: RoomShell, state: RoomState): void {
 }
 
 function appendChatMessage(shell: RoomShell, chat: ChatState, event: AgentEvent): HTMLElement {
-  if (event.kind === 'reject' && event.workstream) {
-    chat.lastRejectByWs[event.workstream] = event.issues?.[0]?.message ?? event.message;
+  if (event.kind === 'reject') {
+    triggerFlyingChit(shell.chit);
+    if (event.workstream) {
+      chat.lastRejectByWs[event.workstream] = event.issues?.[0]?.message ?? event.message;
+    }
   }
   if (event.round && event.round > chat.highestRound) {
     chat.highestRound = event.round;

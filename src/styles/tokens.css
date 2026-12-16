@@ -1,33 +1,23 @@
 /*
- * Encore — Mature Editorial Design Tokens (Round 10)
- * Heritage Indian hospitality & lookbook restraint (Taj / Aman / Sabyasachi):
- *   Display: Cormorant Garamond (500/600 + italic 500), lining figures.
- *   UI/Body: Inter Tight (400/500/600), 16px / 1.6, uppercase small-caps labels.
- *   Palette: ivory (#FBF5EC), warm white (#FFFDF8), kohl (#1E0F0A), antique gold (#B08D57),
- *            ONE deep rani accent (#B0174F / #FF6B9E). Dark: Jaipur Night (#120807 / #1C0E0B).
- *   Shapes: 6px cards & inputs, 4px buttons, 1px hairline borders, shadows <= 6% ink.
+ * Encore — Quiet Luxury Mela Design Tokens (Round 9)
+ * Sabyasachi / Raw Mango / Taj restraint:
+ *   Base: ivory (#FBF5EC), warm white (#FFFDF8), kohl ink (#1E0F0A), antique gold (#B08D57).
+ *   Dark ("Jaipur night"): kohl (#120807), surface (#1C0E0B), ivory text, antique gold (#D4B483).
+ *   ONE jewel accent: deep rani (#B0174F / #FF6B9E). Occasion swaps ONLY this one accent.
+ *   Status colours (small chips/dots only): mehendi, sindoor, marigold.
  */
 
 /* ── Self-hosted fonts (OFL, woff2) ───────────────────────────────────────── */
 @font-face {
-  font-family: 'Cormorant Garamond';
-  font-style: normal;
-  font-weight: 500 600;
+  font-family: 'Rozha One';
+  font-weight: 400;
   font-display: swap;
-  src: url('/fonts/CormorantGaramond-latin.woff2') format('woff2');
+  src: url('/fonts/RozhaOne-latin.woff2') format('woff2');
 }
 
 @font-face {
-  font-family: 'Cormorant Garamond';
-  font-style: italic;
-  font-weight: 500;
-  font-display: swap;
-  src: url('/fonts/CormorantGaramond-italic-latin.woff2') format('woff2');
-}
-
-@font-face {
-  font-family: 'Cormorant Garamond';
-  font-weight: 400 600;
+  font-family: 'Rozha One';
+  font-weight: 400;
   font-display: swap;
   unicode-range: U+0900-097F, U+1CD0-1CF4, U+1CF7-1CF9, U+200C-200D, U+20B9, U+25CC;
   src: url('/fonts/RozhaOne-devanagari.woff2') format('woff2');
@@ -80,49 +70,50 @@
   --text: light-dark(#1e0f0a, #fbf5ec);
   --text-secondary: light-dark(#533a2e, #e2cebb);
   --muted: light-dark(#6c5244, #b99e8a);
-  --border: light-dark(rgb(30 15 10 / 12%), rgb(212 180 131 / 18%));
-  --border-strong: light-dark(rgb(176 141 87 / 36%), rgb(212 180 131 / 34%));
+  --border: light-dark(rgb(176 141 87 / 24%), rgb(212 180 131 / 20%));
+  --border-strong: light-dark(rgb(176 141 87 / 42%), rgb(212 180 131 / 34%));
   --border-bright: light-dark(#1e0f0a, #d4b483);
 
-  /* ── Antique gold (hairlines, ornaments, focus) ─────────────────────────── */
+  /* ── Antique gold (lines, rules, ornaments, focus) ──────────────────────── */
   --gold: light-dark(#826230, #d4b483);
   --gold-ornament: light-dark(#b08d57, #d4b483);
-  --gold-tint: light-dark(rgb(176 141 87 / 9%), rgb(212 180 131 / 13%));
+  --gold-tint: light-dark(rgb(176 141 87 / 10%), rgb(212 180 131 / 14%));
   --on-gold: light-dark(#fffdf8, #120807);
 
-  /* ── ONE jewel accent: deep rani (links, active step, italic emphasis) ──── */
+  /* ── ONE jewel accent: deep rani ────────────────────────────────────────── */
   --rani: light-dark(#b0174f, #ff6b9e);
-  --rani-tint: light-dark(rgb(176 23 79 / 7%), rgb(255 107 158 / 14%));
+  --rani-tint: light-dark(rgb(176 23 79 / 8%), rgb(255 107 158 / 15%));
   --on-rani: light-dark(#fffdf8, #120807);
 
-  /* ── Status-only colours (small dots & chips only) ──────────────────────── */
+  /* ── Status-only colours (small chips, dots & avatar rings only) ────────── */
   --mehendi: light-dark(#3b6b0e, #9bd65a);
-  --mehendi-tint: light-dark(rgb(76 122 18 / 8%), rgb(155 214 90 / 14%));
+  --mehendi-tint: light-dark(rgb(76 122 18 / 9%), rgb(155 214 90 / 15%));
   --on-mehendi: light-dark(#fffdf8, #120807);
 
   --sindoor: light-dark(#b3261e, #ff8577);
-  --sindoor-tint: light-dark(rgb(179 38 30 / 8%), rgb(255 133 119 / 14%));
+  --sindoor-tint: light-dark(rgb(179 38 30 / 9%), rgb(255 133 119 / 15%));
   --on-sindoor: light-dark(#fffdf8, #120807);
 
   --marigold: light-dark(#c77700, #e5a93b);
-  --marigold-tint: light-dark(rgb(199 119 0 / 9%), rgb(229 169 59 / 14%));
+  --marigold-tint: light-dark(rgb(199 119 0 / 10%), rgb(229 169 59 / 15%));
   --marigold-text: light-dark(#8a5200, #e5a93b);
   --on-marigold: #1e0f0a;
 
+  /* Muted teal alias (for corporate accent & legacy --peacock references) */
   --peacock: light-dark(#0f5257, #68c5c0);
-  --peacock-tint: light-dark(rgb(15 82 87 / 8%), rgb(104 197 192 / 14%));
+  --peacock-tint: light-dark(rgb(15 82 87 / 9%), rgb(104 197 192 / 15%));
   --on-peacock: light-dark(#fffdf8, #120807);
 
-  /* ── Wall & surface aliases (calm ivory editorial) ──────────────────────── */
-  --wall-rani: light-dark(#f5ecdf, #190d0a);
+  /* ── Wall fills: ONLY ONE rani wall for "How it works"; others quiet ivory */
+  --wall-rani: light-dark(#8e1240, #380b1c);
   --wall-marigold: var(--surface-raised);
   --wall-peacock: var(--bg);
-  --wall-on-dark: var(--text);
+  --wall-on-dark: #fbf5ec;
   --wall-on-marigold: var(--text);
   --hero-wall: var(--bg);
   --hero-arch-fill: var(--surface-raised);
 
-  /* ── Semantic roles ─────────────────────────────────────────────────────── */
+  /* ── Semantic roles (default = deep rani) ───────────────────────────────── */
   --primary: var(--rani);
   --primary-tint: var(--rani-tint);
   --on-primary: var(--on-rani);
@@ -141,14 +132,14 @@
   --hero-art-a: var(--primary);
   --hero-art-b: var(--gold-ornament);
 
-  /* ── Legacy token aliases ───────────────────────────────────────────────── */
+  /* ── Legacy token aliases (keep all peer sheets automatically quiet-luxury) */
   --paper: var(--bg);
   --paper-card: var(--surface);
   --paper-sunken: var(--surface-raised);
   --paper-dot: transparent;
   --paper-vignette: transparent;
   --ink: var(--text);
-  --on-ink: light-dark(#fbf5ec, #120807);
+  --on-ink: light-dark(#fffdf8, #120807);
   --graphite: var(--text-secondary);
   --pen: var(--danger);
   --pen-text: var(--danger);
@@ -165,41 +156,41 @@
   --tape-pink: var(--rani-tint);
   --tape-blue: var(--peacock-tint);
   --rule-line: var(--border);
-  --card-border-color: var(--border-strong);
+  --card-border-color: var(--border);
   --card-shadow-color: rgb(30 15 10 / 6%);
-  --inv-bg: var(--text);
-  --inv-text: var(--on-ink);
+  --inv-bg: var(--primary);
+  --inv-text: var(--on-primary);
 
-  /* ── Editorial shapes: 6px cards & inputs, 4px buttons, <= 6% shadow ────── */
-  --radius-sm: 4px;
-  --radius-btn: 4px;
-  --radius-md: 6px;
-  --radius-lg: 6px;
+  /* ── Single radius (16px cards) & quiet elevation (<= 8% shadow) ────────── */
+  --radius-sm: 10px;
+  --radius-btn: 12px;
+  --radius-md: 16px;
+  --radius-lg: 16px;
   --radius-pill: 999px;
-  --shadow-sm: 0 2px 8px rgb(30 15 10 / 4%);
-  --shadow-md: 0 4px 16px rgb(30 15 10 / 6%);
+  --shadow-sm: 0 2px 10px rgb(30 15 10 / 5%);
+  --shadow-md: 0 8px 24px rgb(30 15 10 / 8%);
   --shadow-card: var(--shadow-md);
   --shadow-card-sm: var(--shadow-sm);
   --shadow-card-pen: var(--shadow-sm);
 
-  /* ── Typography: Cormorant Garamond editorial serif + Inter Tight UI ────── */
-  --font-poster: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
-  --font-display: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+  /* ── Typography: Rozha One ONLY for hero/titles/big numbers; Inter Tight UI */
+  --font-poster: 'Rozha One', Georgia, serif;
+  --font-display: 'Inter Tight', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-sans: 'Inter Tight', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-mono: 'IBM Plex Mono', ui-monospace, 'Cascadia Mono', menlo, consolas, monospace;
   --font-hand: var(--font-sans);
 
-  /* Editorial type scale */
-  --text-xs: 0.75rem;
+  /* Type scale */
+  --text-xs: 0.8125rem;
   --text-sm: 0.9375rem;
-  --text-base: 1rem;
+  --text-base: 1.0625rem;
   --text-md: 1.25rem;
   --text-lg: 1.5rem;
   --text-xl: 2.125rem;
   --text-2xl: 2.625rem;
-  --text-display: clamp(2.75rem, 6vw, 5.25rem);
+  --text-display: clamp(3rem, 6.2vw, 5.2rem);
 
-  /* Spacing scale */
+  /* Spacing scale: 4 / 8 / 12 / 16 / 24 / 32 / 48 / 64 */
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;
@@ -209,13 +200,13 @@
   --space-7: 48px;
   --space-8: 64px;
 
-  /* Targets, calm motion (200-300ms) & focus */
+  /* Targets, motion & focus (antique gold) */
   --target-min: 44px;
-  --duration-fast: 180ms;
+  --duration-fast: 160ms;
   --duration-med: 240ms;
-  --duration-slow: 300ms;
+  --duration-slow: 340ms;
   --ease-out: cubic-bezier(0.2, 0.75, 0.2, 1);
-  --focus-ring: 2px solid var(--gold-ornament);
+  --focus-ring: 2.5px solid var(--gold-ornament);
   --focus-offset: 2px;
 }
 
@@ -226,11 +217,11 @@ html[data-theme='light'] {
 
 html[data-theme='dark'] {
   color-scheme: dark;
-  --shadow-sm: 0 2px 10px rgb(0 0 0 / 32%);
-  --shadow-md: 0 4px 16px rgb(0 0 0 / 44%);
+  --shadow-sm: 0 4px 16px rgb(0 0 0 / 35%), inset 0 0 0 1px rgb(212 180 131 / 14%);
+  --shadow-md: 0 8px 24px rgb(0 0 0 / 48%), inset 0 0 0 1px rgb(212 180 131 / 22%);
 }
 
-/* ── Occasion themes: swap ONLY the ONE accent ────────────────────────────── */
+/* ── Occasion themes: swap ONLY the ONE accent (never the whole page) ─────── */
 html[data-occasion='corporate'],
 html[data-occasion='conference'] {
   --primary: var(--peacock);

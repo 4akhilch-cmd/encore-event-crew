@@ -12,7 +12,7 @@ import { applyDemoDeepLink } from './ag2/demo-deep-link';
 import { buildCrewVerdictStrip } from './ag2/verdict';
 import { WORKSTREAM_LABELS, WORKSTREAMS } from './constants';
 import { clear, el, offerJump } from './dom';
-import { buildToran } from './festive';
+import { buildToran, launchCelebrationBurst } from './festive';
 import { formatEventType, formatRupees } from './format';
 import { buildIcon, occasionIconName } from './icons';
 import { applyOccasionTheme } from './occasion-theme';
@@ -107,29 +107,7 @@ function buildSummaryStrip(plan: FinalPlan): HTMLElement {
   return strip;
 }
 
-function buildResultsMetaLine(plan: FinalPlan): HTMLParagraphElement {
-  const dateText = isIsoDate(plan.input.eventDate)
-    ? formatDateLong(plan.input.eventDate)
-    : plan.input.eventDate;
-  const cityPart = plan.input.city?.trim() ? `${plan.input.city.trim()} · ` : '';
-  const metaLine = el('p', { className: 'results-meta-line' });
-  metaLine.append(
-    el('span', { className: 'results-meta-occasion', text: formatEventType(plan.input.eventType) }),
-    el('span', { className: 'results-meta-sep', text: ' · ', attrs: { 'aria-hidden': 'true' } }),
-    el('span', { className: 'results-meta-date', text: dateText }),
-    el('span', { className: 'results-meta-sep', text: ' · ', attrs: { 'aria-hidden': 'true' } }),
-    el('span', {
-      className: 'results-meta-caps',
-      text: `${cityPart}${String(plan.input.guests)} guests`,
-    }),
-  );
-  return metaLine;
-}
-
-function buildResultsHeader(
-  plan: FinalPlan,
-  exportBar?: HTMLElement,
-): {
+function buildResultsHeader(exportBar?: HTMLElement): {
   readonly toranWrap: HTMLElement;
   readonly topRow: HTMLElement;
   readonly heading: HTMLHeadingElement;
@@ -137,22 +115,16 @@ function buildResultsHeader(
   const toranWrap = el('div', { className: 'festive-toran-wrap results-toran-wrap' });
   toranWrap.append(buildToran());
   const topRow = el('div', { className: 'results-header' });
-  const titleBlock = el('div', { className: 'editorial-step-block' });
   const heading = el('h2', {
     className: 'panel-heading',
     id: 'results-heading',
     text: 'Your event plan',
     attrs: { tabindex: '-1' },
   });
-  titleBlock.append(
-    el('p', { className: 'editorial-step-eyebrow', text: 'STEP 03 · YOUR PLAN' }),
-    heading,
-    buildResultsMetaLine(plan),
-  );
   const headerActions = el('div', { className: 'results-header-actions' });
   headerActions.append(createTourButton());
   if (exportBar) headerActions.append(exportBar);
-  topRow.append(titleBlock, headerActions);
+  topRow.append(heading, headerActions);
   return { toranWrap, topRow, heading };
 }
 
@@ -176,7 +148,7 @@ export function createResultsView(): ResultsViewHandle {
     show(plan: FinalPlan, exportBar?: HTMLElement) {
       clear(section);
       applyOccasionTheme(plan.input.eventType);
-      const { toranWrap, topRow, heading } = buildResultsHeader(plan, exportBar);
+      const { toranWrap, topRow, heading } = buildResultsHeader(exportBar);
       const { groupNav, tablist, panelsWrap } = buildTabSet(plan);
       const tabsWrap = el('div', { className: 'tablist-wrap' });
       tabsWrap.append(groupNav, tablist);
@@ -193,6 +165,7 @@ export function createResultsView(): ResultsViewHandle {
       appGrid.append(rail, mainCol);
       section.append(toranWrap, topRow, appGrid);
       section.classList.remove('is-hidden');
+      launchCelebrationBurst(verdict);
       const hash = typeof window === 'undefined' ? '' : window.location.hash;
       if (!applyDemoDeepLink(hash, section) && isRunInView()) {
         offerJump(cockpit, 'Your plan is ready ↓');

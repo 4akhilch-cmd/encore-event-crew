@@ -284,15 +284,11 @@ export function buildMelaTabHeader(options: {
   readonly subtitle: string;
   readonly icon: UtsavIconName;
   readonly accent: 'peacock' | 'sindoor' | 'marigold' | 'rani' | 'mehendi';
-  readonly stepEyebrow?: string;
 }): HTMLElement {
   const header = el('header', {
     className: `mela-tab-header mela-wall-${options.accent}`,
   });
   const textWrap = el('div', { className: 'mela-tab-header-text' });
-  if (options.stepEyebrow) {
-    textWrap.append(el('p', { className: 'editorial-step-eyebrow', text: options.stepEyebrow }));
-  }
   textWrap.append(
     el('h3', { className: 'mela-tab-title', text: options.title }),
     el('p', { className: 'ag3-muted', text: options.subtitle }),

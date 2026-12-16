@@ -164,23 +164,6 @@ function wireFormListeners(
   });
 }
 
-function buildFormHeader(): HTMLElement {
-  const header = el('div', { className: 'form-header' });
-  header.append(
-    el('p', { className: 'step-kicker', text: 'Step 01 · Your event' }),
-    el('h2', {
-      className: 'panel-heading form-title',
-      id: 'form-heading',
-      text: 'Tell us about your event',
-    }),
-    el('p', {
-      className: 'form-intro',
-      text: 'Fill in four details below, or try the example.',
-    }),
-  );
-  return header;
-}
-
 /**
  * Creates the event-input form section and wires submit & example handlers.
  * @param onSubmit Callback invoked with a validated `EventInput`.
@@ -191,6 +174,11 @@ export function createEventForm(onSubmit: (input: EventInput) => void): EventFor
     className: 'panel form-panel',
     attrs: { 'aria-labelledby': 'form-heading' },
   });
+  const heading = el('h2', {
+    className: 'panel-heading form-title',
+    id: 'form-heading',
+    text: 'Tell us about your celebration',
+  });
   const { form, fields } = buildFormElements();
   const crewBox = createTellCrewBox({
     applyParsedFields: (parsed, origins) => {
@@ -198,7 +186,7 @@ export function createEventForm(onSubmit: (input: EventInput) => void): EventFor
     },
   });
   wireFormListeners(form, fields, onSubmit);
-  section.append(buildJaaliCorners(), buildPaisleyWatermark(), buildFormHeader(), crewBox, form);
+  section.append(buildJaaliCorners(), buildPaisleyWatermark(), heading, crewBox, form);
   return {
     section,
     setBusy(busy: boolean) {

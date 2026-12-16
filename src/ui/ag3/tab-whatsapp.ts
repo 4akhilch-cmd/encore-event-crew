@@ -76,7 +76,6 @@ export function buildWhatsAppPanel(plan: FinalPlan): HTMLElement {
 
   wrap.append(
     buildMelaTabHeader({
-      stepEyebrow: 'STEP 04 · SHARE & EVENT DAY',
       title: 'WhatsApp kit',
       subtitle: 'Ready-to-send English and Hinglish messages for guests and vendors',
       icon: 'message-circle',

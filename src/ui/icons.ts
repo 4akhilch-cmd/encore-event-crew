@@ -101,10 +101,10 @@ const ICON_PATHS: Readonly<Record<IconName, readonly string[]>> = {
   magnifier: ['M10.5 18a7.5 7.5 0 1 0 0-15 7.5 7.5 0 0 0 0 15Z', 'M16 16l4.5 4.5'],
 };
 
-const AGENT_MONOGRAM: Readonly<Record<AgentKey, string>> = {
-  mastermind: 'S',
-  workhorse: 'K',
-  advocate: 'M',
+const AGENT_ICON: Readonly<Record<AgentKey, IconName>> = {
+  mastermind: 'compass',
+  workhorse: 'hammer',
+  advocate: 'magnifier',
 };
 
 /** Options for {@link buildStrokeSvg}. */
@@ -127,7 +127,7 @@ export function buildStrokeSvg(paths: readonly string[], opts: StrokeSvgOptions)
   }
   svg.setAttribute('fill', 'none');
   svg.setAttribute('stroke', 'currentColor');
-  svg.setAttribute('stroke-width', opts.strokeWidth ?? '1.25');
+  svg.setAttribute('stroke-width', opts.strokeWidth ?? '1.75');
   svg.setAttribute('stroke-linecap', 'round');
   svg.setAttribute('stroke-linejoin', 'round');
   svg.setAttribute('aria-hidden', 'true');
@@ -161,11 +161,12 @@ export function occasionIconName(eventType: string): IconName {
   return 'sparkles';
 }
 
-/** Build a quiet 1px antique-gold monogram circle ("S", "K", "M") for Sutradhar, Karigar, or Mausi. */
+/** Build a 44px circular Utsav avatar for Mastermind, Workhorse, or Devil's Advocate. */
 export function buildAgentAvatar(agent: AgentKey, iconSize = 20): HTMLSpanElement {
-  return el('span', {
+  const wrap = el('span', {
     className: `utsav-avatar utsav-avatar-${agent}`,
-    text: AGENT_MONOGRAM[agent],
-    attrs: { 'aria-hidden': 'true', 'data-size': String(iconSize) },
+    attrs: { 'aria-hidden': 'true' },
   });
+  wrap.appendChild(buildIcon(AGENT_ICON[agent], iconSize));
+  return wrap;
 }

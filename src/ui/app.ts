@@ -16,7 +16,6 @@ import { buildHero } from './hero';
 import { todayIso } from './format';
 import { createResultsView } from './results';
 import { decodePlanHash } from './share';
-import { createStepper } from './stepper';
 import { isAppViewHash, renderHashView } from './tools';
 
 /** `#demo` (or `#demo=...`) opens the app and plays the 12-second demo. */
@@ -26,31 +25,27 @@ function buildFooter(): HTMLElement {
   return buildWordmarkFooter();
 }
 
-function bindHashReload(): void {
-  window.addEventListener('hashchange', () => {
-    const { hash } = window.location;
-    if (isAppViewHash(hash) || DEMO_HASH.test(hash)) window.location.reload();
-  });
-}
-
 /**
  * Mounts the Encore event-planning application into the given root element.
  * Automatically hydrates and runs if a valid `#plan=` share hash is present.
  * @param root Container element (`#app`).
  */
 export function mountApp(root: HTMLElement): void {
-  bindHashReload();
+  // A view link pasted into an open tab only changes the hash, so reload to route it.
+  window.addEventListener('hashchange', () => {
+    const { hash } = window.location;
+    if (isAppViewHash(hash) || DEMO_HASH.test(hash)) window.location.reload();
+  });
   if (renderHashView(window.location.hash, root)) return;
   const agentRoom = createAgentRoom();
   const resultsView = createResultsView();
-  const stepper = createStepper();
   const transport = createHttpTransport();
 
   const runInRoom = async (input: EventInput, via: AgentTransport): Promise<FinalPlan> => {
     formHandle.setBusy(true);
-    stepper.setRunPhase('running');
     resultsView.hide();
     agentRoom.reset();
+    // Voters click Plan below the fold: bring the live agent room into view.
     revealSection(agentRoom.section);
     try {
       const plan = await runCrew(input, via, (ev) => {
@@ -58,7 +53,6 @@ export function mountApp(root: HTMLElement): void {
       });
       agentRoom.finish();
       resultsView.show(plan, createExportBar(plan));
-      stepper.setRunPhase('done');
       return plan;
     } finally {
       formHandle.setBusy(false);
@@ -67,15 +61,17 @@ export function mountApp(root: HTMLElement): void {
   const handleSubmit = (input: EventInput): void => {
     void runInRoom(input, transport);
   };
+  // The key-free demo plays through the same agent room and results view.
   registerDemoRunner((input, via) => {
     formHandle.setValues(input);
     return runInRoom(input, via);
   });
+
   const formHandle = createEventForm(handleSubmit);
   const main = el('main', { id: 'main', attrs: { tabindex: '-1' } });
   main.append(formHandle.section, agentRoom.section, resultsView.section);
-  root.append(buildHero(), stepper.nav, main, buildFooter());
-  stepper.observeSections({ 1: formHandle.section, 2: agentRoom.section, 3: resultsView.section });
+  root.append(buildHero(), main, buildFooter());
+
   startFromHash(formHandle, handleSubmit);
 }
 

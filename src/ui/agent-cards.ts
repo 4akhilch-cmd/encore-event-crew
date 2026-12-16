@@ -6,6 +6,7 @@
 import type { AgentEvent, AgentName, Workstream } from '../core/types';
 import { AGENT_META, WORKSTREAM_LABELS, WORKSTREAMS } from './constants';
 import { el } from './dom';
+import { buildAgentAvatar } from './icons';
 
 /** DOM handles for one agent card in the Agent room. */
 export interface AgentCardDom {
@@ -20,11 +21,10 @@ export interface RoomState {
 }
 
 /**
- * Builds one editorial agent seat column with a monogram circle (`S`, `K`, `M`),
- * Cormorant Garamond name, small-caps role, and status line.
+ * Builds one agent status card element for Mastermind, Workhorse, or Devil's Advocate.
  *
- * @param agent - Agent identifier whose metadata populates the column.
- * @returns DOM handles for the seat container and status text element.
+ * @param agent - Agent identifier whose metadata populates the card.
+ * @returns DOM handles for the card container and status text element.
  */
 export function buildAgentCard(agent: AgentName): AgentCardDom {
   const meta = AGENT_META[agent];
@@ -32,18 +32,22 @@ export function buildAgentCard(agent: AgentName): AgentCardDom {
     className: `agent-card agent-card-${meta.cssKey}`,
     attrs: { 'aria-label': `${meta.name} · ${meta.subtitle}` },
   });
-  const top = el('div', { className: 'agent-card-top' });
-  const monogram = el('span', {
-    className: `agent-monogram agent-monogram-${meta.cssKey}`,
-    text: meta.monogram,
+  const spotlight = el('span', {
+    className: 'agent-seat-spotlight',
     attrs: { 'aria-hidden': 'true' },
   });
+  const top = el('div', { className: 'agent-card-top' });
+  const avatar = buildAgentAvatar(meta.cssKey, 24);
   const titleWrap = el('div', { className: 'agent-card-title' });
   titleWrap.append(
     el('h3', { className: 'agent-name', text: meta.name }),
     el('p', { className: 'agent-role', text: meta.subtitle }),
   );
-  top.append(monogram, titleWrap);
+  const pulse = el('span', {
+    className: `agent-pulse agent-pulse-${meta.cssKey}`,
+    attrs: { 'aria-hidden': 'true' },
+  });
+  top.append(avatar, titleWrap, pulse);
   const statusRow = el('div', { className: 'agent-status-row' });
   const statusEl = el('p', { className: 'agent-status', text: 'Standing by' });
   const dots = el('span', {
@@ -56,7 +60,7 @@ export function buildAgentCard(agent: AgentName): AgentCardDom {
     el('span', { className: 'typing-dot' }),
   );
   statusRow.append(statusEl, dots);
-  card.append(top, statusRow);
+  card.append(spotlight, top, statusRow);
   return { card, statusEl };
 }
 

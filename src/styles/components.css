@@ -1,27 +1,4 @@
-/* ── Guided 2-part editorial form (Essentials / Details) ──────────────────── */
-.form-intro {
-  margin: calc(var(--space-2) * -1) 0 var(--space-5);
-  font-size: var(--text-sm);
-  color: var(--text-secondary);
-}
-
-.form-part {
-  margin: 0;
-  padding: var(--space-5) 0 0;
-  border: 0;
-  border-top: 1px solid var(--border);
-}
-
-.form-part-legend {
-  padding: 0 var(--space-3) 0 0;
-  font-family: var(--font-sans);
-  font-size: 0.72rem;
-  font-weight: 600;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--gold);
-}
-
+/* ── Form & Signboard Buttons (Encore Mela) ───────────────────────────────── */
 .planner-form {
   display: flex;
   flex-direction: column;
@@ -52,27 +29,35 @@
   gap: var(--space-2);
 }
 
+.field-label {
+  font-family: var(--font-display);
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--text);
+}
+
 .notes-counter {
   font-family: var(--font-sans);
   font-size: var(--text-xs);
-  font-weight: 500;
+  font-weight: 600;
   color: var(--muted);
 }
 
-/* 48px editorial inputs, 6px radius, 1px hairline border */
+/* 56px tall Mela signboard inputs */
 .field-control {
   width: 100%;
-  min-height: 48px;
+  min-height: 56px;
   padding: var(--space-2) var(--space-4);
   font-family: var(--font-sans);
   font-size: var(--text-base);
-  font-weight: 400;
+  font-weight: 500;
   color: var(--text);
   background: var(--surface);
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius-md);
+  border: 1.5px solid var(--border-strong);
+  border-radius: var(--radius-btn);
   transition:
     border-color var(--duration-fast) var(--ease-out),
+    box-shadow var(--duration-fast) var(--ease-out),
     background-color var(--duration-fast) var(--ease-out);
 }
 
@@ -162,13 +147,18 @@
 .city-more-btn {
   min-height: 36px;
   padding: 5px 12px;
-  border-radius: var(--radius-btn);
+  border-radius: 8px;
   font-family: var(--font-sans);
   font-size: var(--text-xs);
-  font-weight: 500;
+  font-weight: 600;
+  cursor: pointer;
   border: 1px solid var(--border-strong);
   background: transparent;
   color: var(--text-secondary);
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    border-color var(--duration-fast) var(--ease-out),
+    color var(--duration-fast) var(--ease-out);
 }
 
 .city-chip:hover,
@@ -250,20 +240,22 @@
   outline-offset: 2px;
 }
 
-/* ── Editorial Buttons: solid kohl primary / 1px kohl outline secondary, 48px, 4px radius */
+/* ── Painted Signboard Buttons (14px radius, chunky 56px primary + gold rim) */
 .btn,
-.tab-btn,
-.city-chip,
-.city-more-btn,
-.stepper-btn {
+.tab-btn {
   cursor: pointer;
   transition:
     background-color var(--duration-fast) var(--ease-out),
     border-color var(--duration-fast) var(--ease-out),
-    color var(--duration-fast) var(--ease-out);
+    color var(--duration-fast) var(--ease-out),
+    transform var(--duration-fast) var(--ease-out),
+    box-shadow var(--duration-fast) var(--ease-out);
 }
 
 .btn {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -271,76 +263,118 @@
   min-height: 48px;
   min-width: var(--target-min);
   padding: var(--space-2) var(--space-5);
-  font-family: var(--font-sans);
-  font-size: 0.8125rem;
-  font-weight: 600;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  font-family: var(--font-display);
+  font-size: var(--text-base);
+  font-weight: 800;
   text-decoration: none;
   border-radius: var(--radius-btn);
-  border: 1px solid var(--border-strong);
+  border: 2px solid var(--border-strong);
   background: var(--surface);
   color: var(--text);
 }
 
+.btn-has-arrow::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 220ms var(--ease-out);
+}
+
+.btn-primary.btn-has-arrow::before {
+  background: var(--text);
+}
+
+.btn-secondary.btn-has-arrow::before {
+  background: var(--primary);
+}
+
 .btn-arrow {
   display: inline-block;
-  font-weight: 400;
-  transition: transform 200ms var(--ease-out);
+  font-weight: 800;
+  transition: transform 220ms var(--ease-out);
+}
+
+.btn-has-arrow:hover:not(:disabled)::before,
+.btn-has-arrow:focus-visible:not(:disabled)::before,
+.btn-has-arrow:active:not(:disabled)::before {
+  transform: scaleX(1);
 }
 
 .btn-has-arrow:hover:not(:disabled) .btn-arrow,
-.btn-has-arrow:focus-visible:not(:disabled) .btn-arrow {
-  transform: translateX(4px);
+.btn-has-arrow:focus-visible:not(:disabled) .btn-arrow,
+.btn-has-arrow:active:not(:disabled) .btn-arrow {
+  transform: translateX(4px) scaleX(1.16);
+}
+
+.btn-primary.btn-has-arrow:hover:not(:disabled),
+.btn-primary.btn-has-arrow:focus-visible:not(:disabled),
+.btn-primary.btn-has-arrow:active:not(:disabled) {
+  color: var(--on-ink);
+  border-color: var(--text);
+}
+
+.btn-secondary.btn-has-arrow:hover:not(:disabled),
+.btn-secondary.btn-has-arrow:focus-visible:not(:disabled),
+.btn-secondary.btn-has-arrow:active:not(:disabled) {
+  color: var(--on-primary);
 }
 
 .btn:disabled {
-  opacity: 0.48;
+  opacity: 0.5;
   cursor: not-allowed;
 }
 
+.btn:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
 .btn-primary {
-  min-height: 48px;
+  min-height: 56px;
   padding: var(--space-3) var(--space-6);
-  background: var(--text);
-  border-color: var(--text);
-  color: var(--on-ink);
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--on-primary);
+  box-shadow:
+    inset 0 0 0 2px rgb(232 193 90 / 75%),
+    var(--shadow-sm);
 }
 
 .btn-primary:hover:not(:disabled),
 .btn-primary:focus-visible:not(:disabled) {
-  background: var(--primary);
-  border-color: var(--primary);
-  color: var(--on-primary);
+  transform: translateY(-2px);
+  filter: brightness(1.06);
+  box-shadow:
+    inset 0 0 0 2px #e8c15a,
+    var(--shadow-md);
 }
 
 .btn-secondary {
-  min-height: 48px;
-  background: transparent;
-  color: var(--text);
-  border-color: var(--text);
+  min-height: 56px;
+  background: var(--surface);
+  color: var(--primary);
+  border-color: var(--primary);
 }
 
 .btn-secondary:hover:not(:disabled),
 .btn-secondary:focus-visible:not(:disabled) {
-  border-color: var(--primary);
-  color: var(--primary);
+  background: var(--primary-tint);
+  transform: translateY(-2px);
 }
 
 .btn-compact {
   min-height: var(--target-min);
   padding: var(--space-2) var(--space-4);
-  font-size: 0.72rem;
+  font-size: var(--text-xs);
 }
 
 .theme-toggle {
   min-block-size: var(--target-min);
-  padding: var(--space-2) var(--space-3);
-  font-size: 0.72rem;
-  font-weight: 600;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  border-color: var(--border-strong);
+  padding: var(--space-2) var(--space-4);
+  font-size: var(--text-xs);
+  font-weight: 800;
 }
 
 /* ── Chips & badges (tint bg + strong text) ───────────────────────────────── */
@@ -432,21 +466,29 @@
   display: none;
 }
 
-/* ── Editorial Agent Monograms ("S", "K", "M") in 1px antique-gold circle ─── */
+/* ── Quiet Luxury Agent Avatars: ivory circle + coloured ring ONLY ────────── */
 .utsav-avatar {
   display: inline-grid;
   place-items: center;
-  width: 34px;
-  height: 34px;
+  width: 40px;
+  height: 40px;
   border-radius: 50%;
   flex: none;
   background: var(--surface);
   color: var(--text);
-  border: 1px solid var(--gold-ornament);
-  font-family: var(--font-display);
-  font-size: 1rem;
-  font-weight: 600;
-  line-height: 1;
+  border: 2px solid var(--gold-ornament);
+}
+
+.utsav-avatar-mastermind {
+  border-color: var(--peacock);
+}
+
+.utsav-avatar-workhorse {
+  border-color: var(--marigold);
+}
+
+.utsav-avatar-advocate {
+  border-color: var(--sindoor);
 }
 
 @media (max-width: 640px) {

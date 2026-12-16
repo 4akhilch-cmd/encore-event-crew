@@ -5,11 +5,10 @@
  * ("Approved first time" when zero send-backs), and an APPROVED rubber stamp.
  */
 import type { AgentEvent, FinalPlan } from '../../core/types';
-import { AGENT_META } from '../constants';
 import { el } from '../dom';
-import { buildWaxSeal } from '../festive';
+import { buildDiyas, buildRangoliMandala, buildWaxSeal } from '../festive';
 import { formatRupees } from '../format';
-import { buildIcon } from '../icons';
+import { type AgentKey, buildAgentAvatar, buildIcon } from '../icons';
 import { parseRupeeDiffSegments } from './rupee-diff';
 
 /** Computed summary metrics for the crew verdict strip. */
@@ -88,25 +87,15 @@ export function buildCrewVerdictStrip(plan: FinalPlan): HTMLElement {
     attrs: { role: 'status', 'aria-label': 'Crew verdict' },
   });
   const avatars = el('div', { className: 'verdict-avatars', attrs: { 'aria-hidden': 'true' } });
-  const crew = [
-    AGENT_META.mastermind,
-    AGENT_META.workhorse,
-    AGENT_META['devils-advocate'],
-  ] as const;
-  for (const meta of crew) {
-    avatars.append(
-      el('span', {
-        className: `agent-monogram agent-monogram-sm utsav-avatar agent-monogram-${meta.cssKey}`,
-        text: meta.monogram,
-      }),
-    );
+  const agents: readonly AgentKey[] = ['mastermind', 'workhorse', 'advocate'];
+  for (const agent of agents) {
+    avatars.append(buildAgentAvatar(agent, 18));
   }
   const text = el('p', { className: 'verdict-text', text: verdict.summaryText });
   const badgeRow = el('div', { className: 'verdict-badge-row' });
   const stamp = el('span', { className: 'stamp stamp-approve verdict-stamp' });
-  stamp.append(buildIcon('check', 14), el('span', { text: 'Approved' }));
-  badgeRow.append(stamp, buildWaxSeal('verdict-wax-seal'));
-  const shimmer = el('span', { className: 'verdict-shimmer', attrs: { 'aria-hidden': 'true' } });
-  strip.append(shimmer, avatars, text, badgeRow);
+  stamp.append(buildIcon('check', 15), el('span', { text: 'Approved' }));
+  badgeRow.append(buildDiyas('verdict-diyas'), stamp, buildWaxSeal('verdict-wax-seal'));
+  strip.append(buildRangoliMandala('verdict-mandala'), avatars, text, badgeRow);
   return strip;
 }

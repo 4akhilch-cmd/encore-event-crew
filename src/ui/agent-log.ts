@@ -9,6 +9,7 @@ import { appendRupeeDiffNodes } from './ag2/rupee-diff';
 import { buildUtsavIcon, type UtsavIconName } from './ag3/icons';
 import { AGENT_META, mapCrewDisplayText, WORKSTREAM_LABELS } from './constants';
 import { el } from './dom';
+import { buildAgentAvatar } from './icons';
 
 interface StampDef {
   readonly className: string;
@@ -169,11 +170,7 @@ export function buildLogEntry(event: AgentEvent, ctx: LogEntryContext = {}): HTM
   const item = el('li', { className: classes.join(' ') });
   const avatarSlot = ctx.grouped
     ? el('span', { className: 'chat-avatar-spacer', attrs: { 'aria-hidden': 'true' } })
-    : el('span', {
-        className: `agent-monogram agent-monogram-sm agent-monogram-${meta.cssKey}`,
-        text: meta.monogram,
-        attrs: { 'aria-hidden': 'true' },
-      });
+    : buildAgentAvatar(meta.cssKey, 14);
   item.append(avatarSlot, buildBubbleBody(event, ctx));
   return item;
 }

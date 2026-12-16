@@ -1,12 +1,11 @@
 /* ── B3: Utsav Checklist with 24px rani checkboxes & marigold due pills ────── */
 .checklist-progress-card {
   margin: 0 0 var(--space-4);
-  padding: var(--space-3) 0;
-  border: 0;
-  border-block-end: 1px solid color-mix(in srgb, var(--gold, #b08d57) 35%, transparent);
-  border-radius: 0;
-  background: transparent;
-  box-shadow: none;
+  padding: var(--space-3) var(--space-4);
+  border-radius: 16px;
+  border: 1px solid color-mix(in srgb, var(--gold, #b08d57) 50%, transparent);
+  background: var(--surface, #fffdf8);
+  box-shadow: 0 8px 24px rgb(30 15 10 / 8%);
   display: grid;
   gap: var(--space-2);
 }
@@ -41,22 +40,21 @@
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 0;
+  gap: var(--space-3);
 }
 
 .checklist-item {
   display: flex;
   align-items: center;
   gap: var(--space-3);
-  padding: var(--space-3) var(--space-2);
-  border: 0;
-  border-block-end: 1px solid color-mix(in srgb, var(--gold, #b08d57) 25%, transparent);
-  border-radius: 0;
-  background: transparent;
-  box-shadow: none;
+  padding: var(--space-3) var(--space-4);
+  border-radius: 16px;
+  background: var(--surface, #fffdf8);
+  border: 1px solid color-mix(in srgb, var(--gold, #b08d57) 35%, transparent);
+  box-shadow: 0 8px 24px rgb(30 15 10 / 8%);
   transition:
-    background-color 200ms var(--ease-out),
-    opacity 200ms var(--ease-out);
+    background-color var(--duration-fast) var(--ease-out),
+    opacity var(--duration-fast) var(--ease-out);
 }
 
 .checklist-done-diya {
@@ -89,36 +87,36 @@
   border-inline-start: 4px solid var(--sindoor, var(--pen));
 }
 
-/* Refined 4px radius checkbox with thin 1.5px tick (no bounce) */
+/* 24px rounded checkbox with rani check & pop animation */
 .checklist-box {
   appearance: none;
   -webkit-appearance: none;
   position: relative;
-  width: 20px;
-  height: 20px;
+  width: 24px;
+  height: 24px;
   margin: 0;
   flex: none;
   cursor: pointer;
-  border-radius: 4px;
-  background: var(--surface, #fffdf8);
-  border: 1px solid color-mix(in srgb, var(--ink, #1e0f0a) 35%, transparent);
+  border-radius: 7px;
+  background: var(--paper-card, var(--paper));
+  border: 2px solid var(--rani, var(--card-border-color));
   display: inline-grid;
   place-items: center;
 }
 
 .checklist-box::after {
   content: '';
-  width: 0.36rem;
-  height: 0.68rem;
-  border-right: 1.5px solid #fff;
-  border-bottom: 1.5px solid #fff;
+  width: 0.42rem;
+  height: 0.78rem;
+  border-right: 2.5px solid #fff;
+  border-bottom: 2.5px solid #fff;
   transform: translateY(-1px) rotate(42deg) scale(0);
   opacity: 0;
 }
 
 .checklist-box:checked {
-  background: var(--rani, #b0174f);
-  border-color: var(--rani, #b0174f);
+  background: var(--rani, #be185d);
+  border-color: var(--rani, #be185d);
 }
 
 .checklist-box:checked::after {
@@ -127,8 +125,26 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  .checklist-box:checked {
+    animation: ag1-check-pop 220ms var(--ease-out);
+  }
+
   .checklist-box::after {
-    transition: opacity 200ms var(--ease-out);
+    transition:
+      transform 180ms var(--ease-out),
+      opacity 150ms var(--ease-out);
+  }
+}
+
+@keyframes ag1-check-pop {
+  0% {
+    transform: scale(0.86);
+  }
+  55% {
+    transform: scale(1.1);
+  }
+  100% {
+    transform: scale(1);
   }
 }
 

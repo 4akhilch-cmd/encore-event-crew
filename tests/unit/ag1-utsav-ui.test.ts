@@ -168,10 +168,12 @@ describe('Utsav + Mela R7 B1-B5 result tabs', () => {
       };
       const judge = JUDGE_TAB.build(perfectPlan);
       expect(judge.querySelector('.ag1-marksheet-board')?.textContent).toContain(
-        'Encore Planning Assessment',
+        'Encore Board of Planning · Marksheet',
       );
       expect(judge.querySelectorAll('.ag1-poster-num').length).toBeGreaterThanOrEqual(2);
-      expect(judge.querySelector('.ag1-distinction-stamp')?.textContent).toBe('Approved');
+      expect(judge.querySelector('.ag1-distinction-stamp')?.textContent).toBe(
+        'Pass with distinction',
+      );
 
       const naive = buildNaiveSoloPlan(plan.input);
       (globalThis as Record<string, unknown>)['sessionStorage'] = window.sessionStorage;
@@ -181,7 +183,8 @@ describe('Utsav + Mela R7 B1-B5 result tabs', () => {
       );
       const solo = SOLO_TAB.build(plan);
       expect(solo.querySelectorAll('.ag1-cricket-score').length).toBe(2);
-      expect(solo.querySelector('.ag1-ledger-table')).not.toBeNull();
+      expect(solo.querySelector('.ag1-ball-dot')).not.toBeNull();
+      expect(solo.querySelector('.ag1-ball-wicket')).not.toBeNull();
       expect(solo.querySelector('.ag1-cricket-result')?.textContent).toContain('Trio won by');
     } finally {
       cleanup();

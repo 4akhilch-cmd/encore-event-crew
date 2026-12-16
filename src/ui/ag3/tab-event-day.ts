@@ -270,7 +270,6 @@ export function buildEventDayPanel(plan: FinalPlan): HTMLElement {
   );
   wrap.append(
     buildMelaTabHeader({
-      stepEyebrow: 'STEP 04 · SHARE & EVENT DAY',
       title: 'Event-day command & guest pass',
       subtitle: 'Big-screen live run-sheet, role crew links & printable guest QR pass',
       icon: 'clock',

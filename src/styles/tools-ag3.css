@@ -24,12 +24,12 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 32px;
-  height: 32px;
+  width: 34px;
+  height: 36px;
   flex-shrink: 0;
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--border);
-  background: transparent;
+  border-radius: 18px 18px 6px 6px;
+  border: 1px solid var(--gold-ornament);
+  background: var(--surface);
   color: var(--gold);
 }
 
@@ -41,11 +41,10 @@
 
 .mela-tab-title {
   margin: 0;
-  font-family: var(--font-display);
-  font-weight: 500;
-  font-size: 1.5rem;
-  letter-spacing: -0.01em;
-  line-height: 1.12;
+  font-family: var(--font-poster);
+  font-weight: 400;
+  font-size: var(--text-lg);
+  line-height: 1.15;
   color: var(--text);
 }
 
@@ -99,23 +98,20 @@
 }
 
 .ag3-headline {
-  font-family: var(--font-display);
-  font-weight: 500;
-  font-size: 1.55rem;
-  letter-spacing: -0.01em;
-  line-height: 1.15;
+  font-family: var(--font-poster);
+  font-weight: 400;
+  font-size: 1.45rem;
+  line-height: 1.2;
   margin: 0;
   color: var(--text);
 }
 
 .ag3-subhead {
   font-family: var(--font-sans);
-  font-weight: 600;
-  font-size: 0.72rem;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  font-weight: 700;
+  font-size: 0.98rem;
   margin: 0;
-  color: var(--muted);
+  color: var(--text);
 }
 
 .ag3-muted {
@@ -129,15 +125,13 @@
   align-items: center;
   width: fit-content;
   font-family: var(--font-sans);
-  font-size: 0.68rem;
-  font-weight: 600;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  font-size: 0.74rem;
+  font-weight: 700;
   color: var(--sindoor);
   border: 1px solid var(--sindoor);
   background: var(--surface);
-  border-radius: var(--radius-btn);
-  padding: 2px 8px;
+  border-radius: var(--radius-pill);
+  padding: 0.16rem 0.65rem;
 }
 
 /* Metric row without nested boxes: clean hairline dividers */
@@ -793,19 +787,26 @@
   padding: var(--space-4);
   background: var(--surface);
   border: 1px solid var(--gold-ornament);
-  border-radius: var(--radius-md);
+  border-radius: 120px 120px var(--radius-md) var(--radius-md) / 50px 50px var(--radius-md)
+    var(--radius-md);
   box-shadow: var(--shadow-md);
   overflow: hidden;
 }
 
 .ag3-cusped-arch {
-  display: none;
+  position: absolute;
+  top: 0;
+  inset-inline: 24%;
+  height: 4px;
+  border-radius: 0 0 999px 999px;
+  background: var(--gold-ornament);
 }
 
 .ag3-invite-frame {
   border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  padding: var(--space-5) var(--space-4);
+  border-radius: 104px 104px var(--radius-sm) var(--radius-sm) / 42px 42px var(--radius-sm)
+    var(--radius-sm);
+  padding: var(--space-6) var(--space-4) var(--space-5);
   display: grid;
   gap: var(--space-3);
   background: var(--bg);
@@ -927,13 +928,13 @@
 .ag3-directions-pill {
   width: 100%;
   justify-content: center;
-  border-radius: var(--radius-btn);
-  font-size: var(--text-sm);
+  border-radius: var(--radius-pill);
+  font-size: var(--text-base);
   gap: 0.5rem;
 }
 
 .ag3-pill-btn {
-  border-radius: var(--radius-btn);
+  border-radius: var(--radius-pill);
 }
 
 /* ── Crew role card (#crew= — quiet ivory + gold) ─────────────────────────── */

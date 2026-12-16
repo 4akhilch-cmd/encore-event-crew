@@ -15,10 +15,10 @@ describe('ui/ag2/tab-groups', () => {
     ];
     const groups = groupTabs(tabs);
     expect(groups.map((g) => g.label)).toEqual([
-      '3.1 The plan',
-      '3.2 Proof',
-      '3.3 Risks',
-      '3.4 Day of',
+      'The plan',
+      'Proof',
+      'Risks',
+      'Make it happen',
       'More',
     ]);
     expect(groups[0]?.tabs.map((t) => t.key)).toEqual(['schedule', 'budget', 'checklist']);
