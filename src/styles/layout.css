@@ -1,6 +1,6 @@
 /* ── App shell, hero shell, panels & footer (Encore Mela) ─────────────────── */
 .app-shell {
-  max-width: 78rem;
+  max-width: 1240px;
   margin: 0 auto;
   padding: 0 var(--space-5) var(--space-7);
 }

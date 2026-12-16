@@ -1,10 +1,10 @@
 /*
- * Encore Mela — Design Tokens
- * Light ("Jaipur day"): warm sandstone cream (#FFF6EC), deep kohl-brown ink (#1E0F0A),
- *   saturated Jaipur wall fills (rani, marigold, peacock), Rozha One poster display.
- * Dark ("Jaipur night"): warm kohl-black with oxblood undertone (#120807), gold jaali
- *   lattice, amber lamplight glow, zero blue/purple.
- * Occasion-reactive via html[data-occasion="..."].
+ * Encore — Quiet Luxury Mela Design Tokens (Round 9)
+ * Sabyasachi / Raw Mango / Taj restraint:
+ *   Base: ivory (#FBF5EC), warm white (#FFFDF8), kohl ink (#1E0F0A), antique gold (#B08D57).
+ *   Dark ("Jaipur night"): kohl (#120807), surface (#1C0E0B), ivory text, antique gold (#D4B483).
+ *   ONE jewel accent: deep rani (#B0174F / #FF6B9E). Occasion swaps ONLY this one accent.
+ *   Status colours (small chips/dots only): mehendi, sindoor, marigold.
  */
 
 /* ── Self-hosted fonts (OFL, woff2) ───────────────────────────────────────── */
@@ -21,21 +21,6 @@
   font-display: swap;
   unicode-range: U+0900-097F, U+1CD0-1CF4, U+1CF7-1CF9, U+200C-200D, U+20B9, U+25CC;
   src: url('/fonts/RozhaOne-devanagari.woff2') format('woff2');
-}
-
-@font-face {
-  font-family: 'Baloo 2';
-  font-weight: 700 800;
-  font-display: swap;
-  src: url('/fonts/Baloo2-latin.woff2') format('woff2');
-}
-
-@font-face {
-  font-family: 'Baloo 2';
-  font-weight: 700 800;
-  font-display: swap;
-  unicode-range: U+0900-097F, U+1CD0-1CF4, U+1CF7-1CF9, U+200C-200D, U+20B9, U+25CC;
-  src: url('/fonts/Baloo2-devanagari.woff2') format('woff2');
 }
 
 @font-face {
@@ -76,62 +61,65 @@
 :root {
   color-scheme: light;
 
-  /* ── Base surfaces & kohl-brown / ivory ink (Jaipur day / Jaipur night) ─── */
-  --bg: light-dark(#fff6ec, #120807);
-  --surface: light-dark(#ffffff, #1c0e0b);
-  --surface-raised: light-dark(#ffebd6, #26140f);
-  --surface-inset: light-dark(#f9dec2, #2f1912);
-  --surface-hover: light-dark(#ffebd6, #321a13);
-  --text: light-dark(#1e0f0a, #fff3e6);
-  --text-secondary: light-dark(#5a3a2e, #e7cdb8);
-  --muted: light-dark(#6e4c3f, #bfa08c);
-  --border: light-dark(rgb(30 15 10 / 12%), rgb(232 193 90 / 14%));
-  --border-strong: light-dark(rgb(30 15 10 / 24%), rgb(232 193 90 / 26%));
-  --border-bright: light-dark(#1e0f0a, #e8c15a);
+  /* ── Quiet Luxury Base: ivory, warm white, kohl, antique gold ───────────── */
+  --bg: light-dark(#fbf5ec, #120807);
+  --surface: light-dark(#fffdf8, #1c0e0b);
+  --surface-raised: light-dark(#f5ecdf, #24130f);
+  --surface-inset: light-dark(#efe4d4, #2c1712);
+  --surface-hover: light-dark(#f5ecdf, #2b1712);
+  --text: light-dark(#1e0f0a, #fbf5ec);
+  --text-secondary: light-dark(#533a2e, #e2cebb);
+  --muted: light-dark(#6c5244, #b99e8a);
+  --border: light-dark(rgb(176 141 87 / 24%), rgb(212 180 131 / 20%));
+  --border-strong: light-dark(rgb(176 141 87 / 42%), rgb(212 180 131 / 34%));
+  --border-bright: light-dark(#1e0f0a, #d4b483);
 
-  /* ── Mela saturated brights (AA >= 4.5:1 on surfaces & tints) ───────────── */
-  --marigold: light-dark(#f29f05, #ffb23f);
-  --marigold-tint: light-dark(rgb(242 159 5 / 14%), rgb(255 178 63 / 18%));
-  --marigold-text: light-dark(#8a5200, #ffb23f);
+  /* ── Antique gold (lines, rules, ornaments, focus) ──────────────────────── */
+  --gold: light-dark(#826230, #d4b483);
+  --gold-ornament: light-dark(#b08d57, #d4b483);
+  --gold-tint: light-dark(rgb(176 141 87 / 10%), rgb(212 180 131 / 14%));
+  --on-gold: light-dark(#fffdf8, #120807);
+
+  /* ── ONE jewel accent: deep rani ────────────────────────────────────────── */
+  --rani: light-dark(#b0174f, #ff6b9e);
+  --rani-tint: light-dark(rgb(176 23 79 / 8%), rgb(255 107 158 / 15%));
+  --on-rani: light-dark(#fffdf8, #120807);
+
+  /* ── Status-only colours (small chips, dots & avatar rings only) ────────── */
+  --mehendi: light-dark(#3b6b0e, #9bd65a);
+  --mehendi-tint: light-dark(rgb(76 122 18 / 9%), rgb(155 214 90 / 15%));
+  --on-mehendi: light-dark(#fffdf8, #120807);
+
+  --sindoor: light-dark(#b3261e, #ff8577);
+  --sindoor-tint: light-dark(rgb(179 38 30 / 9%), rgb(255 133 119 / 15%));
+  --on-sindoor: light-dark(#fffdf8, #120807);
+
+  --marigold: light-dark(#c77700, #e5a93b);
+  --marigold-tint: light-dark(rgb(199 119 0 / 10%), rgb(229 169 59 / 15%));
+  --marigold-text: light-dark(#8a5200, #e5a93b);
   --on-marigold: #1e0f0a;
 
-  --rani: light-dark(#be185d, #ff5c9a);
-  --rani-tint: light-dark(rgb(190 24 93 / 9%), rgb(255 92 154 / 18%));
-  --on-rani: light-dark(#ffffff, #120807);
+  /* Muted teal alias (for corporate accent & legacy --peacock references) */
+  --peacock: light-dark(#0f5257, #68c5c0);
+  --peacock-tint: light-dark(rgb(15 82 87 / 9%), rgb(104 197 192 / 15%));
+  --on-peacock: light-dark(#fffdf8, #120807);
 
-  --peacock: light-dark(#006b69, #2ec4b6);
-  --peacock-tint: light-dark(rgb(0 107 105 / 9%), rgb(46 196 182 / 18%));
-  --on-peacock: light-dark(#ffffff, #120807);
+  /* ── Wall fills: ONLY ONE rani wall for "How it works"; others quiet ivory */
+  --wall-rani: light-dark(#8e1240, #380b1c);
+  --wall-marigold: var(--surface-raised);
+  --wall-peacock: var(--bg);
+  --wall-on-dark: #fbf5ec;
+  --wall-on-marigold: var(--text);
+  --hero-wall: var(--bg);
+  --hero-arch-fill: var(--surface-raised);
 
-  --sindoor: light-dark(#b91c1c, #ff8577);
-  --sindoor-tint: light-dark(rgb(185 28 28 / 9%), rgb(255 133 119 / 18%));
-  --on-sindoor: light-dark(#ffffff, #120807);
-
-  --mehendi: light-dark(#3b6b0e, #9bd65a);
-  --mehendi-tint: light-dark(rgb(59 107 14 / 9%), rgb(155 214 90 / 18%));
-  --on-mehendi: light-dark(#ffffff, #120807);
-
-  --gold: light-dark(#9a6f06, #e8c15a);
-  --gold-ornament: light-dark(#b8860b, #e8c15a);
-  --gold-tint: light-dark(rgb(184 134 11 / 13%), rgb(232 193 90 / 18%));
-  --on-gold: #1e0f0a;
-
-  /* ── Full-bleed painted Jaipur wall fills ───────────────────────────────── */
-  --wall-rani: light-dark(#c2185b, #5e0d2e);
-  --wall-marigold: light-dark(#f59e0b, #4a2a04);
-  --wall-peacock: light-dark(#00695c, #083833);
-  --wall-on-dark: #fff6ec;
-  --wall-on-marigold: light-dark(#1e0f0a, #fff3e6);
-  --hero-wall: light-dark(#fff6ec, #120807);
-  --hero-arch-fill: var(--wall-marigold);
-
-  /* ── Semantic roles (default = wedding: rani + marigold) ────────────────── */
+  /* ── Semantic roles (default = deep rani) ───────────────────────────────── */
   --primary: var(--rani);
   --primary-tint: var(--rani-tint);
   --on-primary: var(--on-rani);
-  --accent: var(--marigold);
-  --accent-tint: var(--marigold-tint);
-  --on-accent: var(--on-marigold);
+  --accent: var(--gold-ornament);
+  --accent-tint: var(--gold-tint);
+  --on-accent: var(--on-gold);
   --info: var(--peacock);
   --info-tint: var(--peacock-tint);
   --on-info: var(--on-peacock);
@@ -141,148 +129,109 @@
   --success: var(--mehendi);
   --success-tint: var(--mehendi-tint);
   --on-success: var(--on-mehendi);
-  --hero-art-a: var(--rani);
-  --hero-art-b: var(--marigold);
+  --hero-art-a: var(--primary);
+  --hero-art-b: var(--gold-ornament);
 
-  /* ── Legacy token aliases (keep all peer sheets coherent) ───────────────── */
+  /* ── Legacy token aliases (keep all peer sheets automatically quiet-luxury) */
   --paper: var(--bg);
   --paper-card: var(--surface);
   --paper-sunken: var(--surface-raised);
   --paper-dot: transparent;
   --paper-vignette: transparent;
   --ink: var(--text);
-  --on-ink: light-dark(#ffffff, #120807);
+  --on-ink: light-dark(#fffdf8, #120807);
   --graphite: var(--text-secondary);
   --pen: var(--danger);
   --pen-text: var(--danger);
   --on-pen: var(--on-danger);
   --pen-tint: var(--danger-tint);
-  --pen-glow: light-dark(transparent, rgb(255 133 119 / 32%));
+  --pen-glow: transparent;
   --blue-ink: var(--info);
   --blue-tint: var(--info-tint);
   --green-ink: var(--success);
   --green-tint: var(--success-tint);
-  --highlighter-soft: var(--accent-tint);
-  --highlighter-bar: var(--accent);
+  --highlighter-soft: var(--gold-tint);
+  --highlighter-bar: var(--gold-ornament);
   --tape: var(--gold-tint);
   --tape-pink: var(--rani-tint);
   --tape-blue: var(--peacock-tint);
   --rule-line: var(--border);
-  --card-border-color: var(--border-strong);
-  --card-shadow-color: rgb(60 20 5 / 14%);
+  --card-border-color: var(--border);
+  --card-shadow-color: rgb(30 15 10 / 6%);
   --inv-bg: var(--primary);
   --inv-text: var(--on-primary);
 
-  /* ── Shape & warm deep elevation ────────────────────────────────────────── */
-  --radius-sm: 12px;
-  --radius-btn: 14px;
-  --radius-md: 18px;
-  --radius-lg: 24px;
+  /* ── Single radius (16px cards) & quiet elevation (<= 8% shadow) ────────── */
+  --radius-sm: 10px;
+  --radius-btn: 12px;
+  --radius-md: 16px;
+  --radius-lg: 16px;
   --radius-pill: 999px;
-  --shadow-sm: 0 6px 18px rgb(60 20 5 / 11%);
-  --shadow-md: 0 18px 40px rgb(60 20 5 / 18%);
+  --shadow-sm: 0 2px 10px rgb(30 15 10 / 5%);
+  --shadow-md: 0 8px 24px rgb(30 15 10 / 8%);
   --shadow-card: var(--shadow-md);
   --shadow-card-sm: var(--shadow-sm);
   --shadow-card-pen: var(--shadow-sm);
 
-  /* ── Typography: Rozha One poster + Baloo 2 subheads + Inter Tight UI ───── */
-  --font-poster: 'Rozha One', 'Baloo 2', Georgia, serif;
-  --font-display: 'Baloo 2', 'Inter Tight', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  /* ── Typography: Rozha One ONLY for hero/titles/big numbers; Inter Tight UI */
+  --font-poster: 'Rozha One', Georgia, serif;
+  --font-display: 'Inter Tight', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-sans: 'Inter Tight', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-mono: 'IBM Plex Mono', ui-monospace, 'Cascadia Mono', menlo, consolas, monospace;
-  --font-hand: var(--font-display);
+  --font-hand: var(--font-sans);
 
   /* Type scale */
   --text-xs: 0.8125rem;
   --text-sm: 0.9375rem;
   --text-base: 1.0625rem;
   --text-md: 1.25rem;
-  --text-lg: 1.625rem;
-  --text-xl: 2.25rem;
-  --text-2xl: 2.85rem;
-  --text-display: clamp(3.15rem, 6.8vw, 5.8rem);
+  --text-lg: 1.5rem;
+  --text-xl: 2.125rem;
+  --text-2xl: 2.625rem;
+  --text-display: clamp(3rem, 6.2vw, 5.2rem);
 
-  /* Spacing scale (4px base) */
-  --space-1: 0.25rem;
-  --space-2: 0.5rem;
-  --space-3: 0.75rem;
-  --space-4: 1rem;
-  --space-5: 1.5rem;
-  --space-6: 2rem;
-  --space-7: 3rem;
-  --space-8: 4rem;
+  /* Spacing scale: 4 / 8 / 12 / 16 / 24 / 32 / 48 / 64 */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
 
-  /* Targets, motion & focus */
+  /* Targets, motion & focus (antique gold) */
   --target-min: 44px;
   --duration-fast: 160ms;
-  --duration-med: 280ms;
-  --duration-slow: 380ms;
+  --duration-med: 240ms;
+  --duration-slow: 340ms;
   --ease-out: cubic-bezier(0.2, 0.75, 0.2, 1);
-  --focus-ring: 3px solid light-dark(#006b69, #ffb23f);
+  --focus-ring: 2.5px solid var(--gold-ornament);
   --focus-offset: 2px;
 }
 
-/* ── Theme mode (Jaipur Day / Jaipur Night) ───────────────────────────────── */
+/* ── Theme mode (Ivory Day / Jaipur Night) ────────────────────────────────── */
 html[data-theme='light'] {
   color-scheme: light;
 }
 
 html[data-theme='dark'] {
   color-scheme: dark;
-  --shadow-sm: 0 8px 22px rgb(0 0 0 / 52%), inset 0 0 0 1px rgb(232 193 90 / 18%);
-  --shadow-md: 0 20px 46px rgb(0 0 0 / 68%), inset 0 0 0 1px rgb(232 193 90 / 28%);
+  --shadow-sm: 0 4px 16px rgb(0 0 0 / 35%), inset 0 0 0 1px rgb(212 180 131 / 14%);
+  --shadow-md: 0 8px 24px rgb(0 0 0 / 48%), inset 0 0 0 1px rgb(212 180 131 / 22%);
 }
 
-/* ── Occasion themes (swap primary, accent & hero wall colour) ────────────── */
-html[data-occasion='birthday'] {
-  --primary: var(--marigold);
-  --primary-tint: var(--marigold-tint);
-  --on-primary: var(--on-marigold);
-  --accent: var(--peacock);
-  --accent-tint: var(--peacock-tint);
-  --hero-arch-fill: var(--wall-peacock);
-  --hero-art-a: var(--marigold);
-  --hero-art-b: var(--peacock);
-}
-
-html[data-occasion='party'] {
-  --primary: light-dark(#ad1457, #ff6fa8);
-  --primary-tint: light-dark(rgb(173 20 87 / 10%), rgb(255 111 168 / 19%));
-  --on-primary: light-dark(#ffffff, #120807);
-  --accent: var(--marigold);
-  --hero-arch-fill: var(--wall-rani);
-  --hero-art-a: var(--primary);
-  --hero-art-b: var(--marigold);
-}
-
-html[data-occasion='corporate'] {
-  --primary: var(--peacock);
-  --primary-tint: var(--peacock-tint);
-  --on-primary: var(--on-peacock);
-  --accent: var(--gold-ornament);
-  --accent-tint: var(--gold-tint);
-  --hero-arch-fill: var(--wall-peacock);
-  --hero-art-a: var(--peacock);
-  --hero-art-b: var(--gold-ornament);
-}
-
+/* ── Occasion themes: swap ONLY the ONE accent (never the whole page) ─────── */
+html[data-occasion='corporate'],
 html[data-occasion='conference'] {
   --primary: var(--peacock);
   --primary-tint: var(--peacock-tint);
   --on-primary: var(--on-peacock);
-  --accent: var(--marigold);
-  --hero-arch-fill: var(--wall-peacock);
-  --hero-art-a: var(--peacock);
-  --hero-art-b: var(--marigold);
 }
 
-html[data-occasion='meetup'],
-html[data-occasion='other'] {
-  --primary: var(--peacock);
-  --primary-tint: var(--peacock-tint);
-  --on-primary: var(--on-peacock);
-  --accent: var(--marigold);
-  --hero-arch-fill: var(--wall-marigold);
-  --hero-art-a: var(--peacock);
-  --hero-art-b: var(--marigold);
+html[data-occasion='party'],
+html[data-occasion='birthday'] {
+  --primary: var(--gold);
+  --primary-tint: var(--gold-tint);
+  --on-primary: var(--on-gold);
 }
