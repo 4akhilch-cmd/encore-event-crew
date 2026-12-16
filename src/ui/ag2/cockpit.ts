@@ -32,7 +32,9 @@ function openTargetTab(tabKey: string): void {
   const tabBtn = document.getElementById(`tab-${tabKey}`);
   if (!tabBtn) return;
   tabBtn.click();
-  document.getElementById(`panel-${tabKey}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  document
+    .getElementById(`panel-${tabKey}`)
+    ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
 function isReducedMotion(): boolean {
