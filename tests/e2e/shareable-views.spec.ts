@@ -131,10 +131,16 @@ for (const [prefix, label] of [
   });
 }
 
-test('#plan= garbage payload does not crash or render a blank page', async ({ page }) => {
+test('#plan= garbage payload shows dismissible notice above the form', async ({ page }) => {
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto('/#plan=truncated_garbage_payload!!!');
-  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  const notice = page.locator('.ag3-plan-notice[role="status"]');
+  await expect(notice).toBeVisible();
+  await expect(notice).toContainText(
+    'That shared plan link is broken or incomplete. Start a new plan below.',
+  );
+  await notice.getByRole('button', { name: /Dismiss/i }).click();
+  await expect(notice).toBeHidden();
   await assertNoOverflowAndNoErrors(page, errors);
 });

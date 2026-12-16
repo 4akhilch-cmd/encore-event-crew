@@ -82,17 +82,42 @@ export function mountApp(root: HTMLElement): void {
 }
 
 /** Plays the demo for `#demo`, or hydrates and runs a shared `#plan=` link. */
-function startFromHash(
-  form: { setValues(input: EventInput): void },
+export function startFromHash(
+  form: { setValues(input: EventInput): void; readonly section?: HTMLElement },
   submit: (input: EventInput) => void,
+  hash: string = window.location.hash,
 ): void {
-  if (DEMO_HASH.test(window.location.hash)) {
+  if (DEMO_HASH.test(hash)) {
     void startDemo();
     return;
   }
-  const shared = decodePlanHash(window.location.hash, todayIso());
+  const shared = decodePlanHash(hash, todayIso());
   if (shared) {
     form.setValues(shared);
     submit(shared);
+    return;
+  }
+  if (hash.startsWith('#plan=')) {
+    const notice = el('div', {
+      className: 'ag3-plan-notice',
+      attrs: { role: 'status', 'aria-live': 'polite' },
+    });
+    const closeBtn = el('button', {
+      className: 'btn btn-secondary btn-compact',
+      text: 'Dismiss',
+      attrs: { type: 'button', 'aria-label': 'Dismiss broken link notice' },
+    });
+    closeBtn.addEventListener('click', () => {
+      notice.remove();
+    });
+    notice.append(
+      el('p', {
+        text: 'That shared plan link is broken or incomplete. Start a new plan below.',
+      }),
+      closeBtn,
+    );
+    const parent = form.section?.parentElement ?? document.getElementById('main');
+    if (parent && form.section) parent.insertBefore(notice, form.section);
+    else parent?.prepend(notice);
   }
 }
