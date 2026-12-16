@@ -1,35 +1,17 @@
-/* ── Crew verdict strip (Encore Utsav, soft mehendi tint + rangoli mandala) ── */
+/* ── Crew verdict strip (Encore Mela, above the Plan cockpit) ─────────────── */
 .verdict-strip {
-  position: relative;
-  overflow: hidden;
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-3);
   align-items: center;
   justify-content: space-between;
   margin-bottom: var(--space-4);
-  padding: var(--space-4);
+  padding: var(--space-3) var(--space-4);
   border-radius: var(--radius-md);
-  border: 1.5px solid var(--mehendi);
-  background: var(--mehendi-tint);
+  border: 1px solid var(--border);
+  border-inline-start: 4px solid var(--mehendi);
+  background: var(--surface);
   box-shadow: var(--shadow-sm);
-}
-
-.verdict-mandala {
-  position: absolute;
-  inset-inline-end: -36px;
-  inset-block-start: -44px;
-  width: 170px;
-  height: 170px;
-  opacity: 0.14;
-  pointer-events: none;
-}
-
-.verdict-avatars,
-.verdict-text,
-.verdict-badge-row {
-  position: relative;
-  z-index: 1;
 }
 
 .verdict-avatars {
@@ -37,12 +19,17 @@
   align-items: center;
 }
 
-.verdict-avatars .utsav-avatar {
-  margin-inline-end: -8px;
-  border-color: var(--surface);
+.verdict-avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 2px solid var(--surface);
+  background: var(--surface-raised);
+  object-fit: cover;
+  margin-inline-end: -6px;
 }
 
-.verdict-avatars .utsav-avatar:last-child {
+.verdict-avatar:last-child {
   margin-inline-end: 0;
 }
 
@@ -52,30 +39,16 @@
   font-size: var(--text-sm);
   font-weight: 700;
   color: var(--text);
-  line-height: 1.38;
-}
-
-.verdict-badge-row {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-}
-
-.verdict-diyas {
-  display: none;
-  flex: none;
-}
-
-html[data-theme='dark'] .verdict-diyas {
-  display: inline-block;
+  line-height: 1.35;
 }
 
 .verdict-stamp {
   font-weight: 800;
+  letter-spacing: 0.04em;
   border-radius: var(--radius-pill);
 }
 
-/* ── Plan cockpit KPI dashboard (Encore Utsav) ────────────────────────────── */
+/* ── Plan cockpit asymmetric Bento grid (Encore Mela) ─────────────────────── */
 .cockpit-section {
   display: flex;
   flex-direction: column;
@@ -86,6 +59,7 @@ html[data-theme='dark'] .verdict-diyas {
 .cockpit-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-auto-flow: dense;
   gap: var(--space-3);
 }
 
@@ -101,25 +75,62 @@ html[data-theme='dark'] .verdict-diyas {
   text-align: left;
   color: var(--text);
   cursor: pointer;
+  overflow: hidden;
   border-radius: var(--radius-md);
   border: 1px solid var(--border);
   background: var(--surface);
   box-shadow: var(--shadow-sm);
   transition:
-    transform var(--duration-fast) var(--ease-out),
-    box-shadow var(--duration-fast) var(--ease-out),
+    transform var(--duration-med) var(--ease-out),
+    box-shadow var(--duration-med) var(--ease-out),
     border-color var(--duration-fast) var(--ease-out);
 }
 
+/* Light sheen overlay on hover */
+.cockpit-tile::after {
+  content: '';
+  position: absolute;
+  inset: -40% -80%;
+  background: linear-gradient(115deg, transparent 35%, rgb(255 246 236 / 26%) 50%, transparent 65%);
+  transform: translateX(-60%);
+  pointer-events: none;
+  opacity: 0;
+  transition:
+    transform 520ms var(--ease-out),
+    opacity var(--duration-fast) var(--ease-out);
+}
+
 .cockpit-tile:hover {
-  transform: translateY(-2px);
+  transform: perspective(720px) rotateX(2deg) rotateY(-2deg) translateY(-3px);
   box-shadow: var(--shadow-md);
-  border-color: var(--border-strong);
+  border-color: var(--gold-ornament);
+}
+
+.cockpit-tile:hover::after {
+  opacity: 1;
+  transform: translateX(60%);
 }
 
 .cockpit-tile:focus-visible {
   outline: var(--focus-ring);
   outline-offset: var(--focus-offset);
+}
+
+/* Asymmetric bento sizes: Plan health = big arch tile, Budget odds & Countdown = medium */
+.cockpit-tile-health {
+  grid-column: span 2;
+  grid-row: span 2;
+  justify-content: space-between;
+  padding: var(--space-5);
+  border: 1.5px solid var(--gold-ornament);
+  border-radius: 110px 110px var(--radius-md) var(--radius-md) / 46px 46px var(--radius-md)
+    var(--radius-md);
+  background: linear-gradient(180deg, var(--surface-raised) 0%, var(--surface) 45%);
+}
+
+.cockpit-tile-budget-odds,
+.cockpit-tile-countdown {
+  grid-column: span 2;
 }
 
 .cockpit-tile-head {
@@ -170,7 +181,7 @@ html[data-theme='dark'] .verdict-diyas {
 .cockpit-icon-date-clashes,
 .cockpit-icon-countdown {
   background: var(--marigold-tint);
-  color: var(--text);
+  color: var(--marigold-text);
 }
 
 .cockpit-icon-permissions {
@@ -193,16 +204,21 @@ html[data-theme='dark'] .verdict-diyas {
 .cockpit-value-row {
   display: flex;
   align-items: center;
-  gap: var(--space-2);
+  gap: var(--space-3);
 }
 
+/* Poster numerals (Rozha One) */
 .cockpit-tile-value {
-  font-family: var(--font-display);
-  font-size: clamp(1.55rem, 2.5vw, 1.95rem);
-  font-weight: 800;
-  line-height: 1.05;
+  font-family: var(--font-poster);
+  font-size: clamp(1.75rem, 2.8vw, 2.25rem);
+  font-weight: 400;
+  line-height: 1.02;
   color: var(--text);
   font-variant-numeric: tabular-nums;
+}
+
+.cockpit-tile-health .cockpit-tile-value {
+  font-size: clamp(2.4rem, 4vw, 3.1rem);
 }
 
 .cockpit-tile-sub {
@@ -211,18 +227,19 @@ html[data-theme='dark'] .verdict-diyas {
   line-height: 1.38;
 }
 
-/* ── Health score SVG ring (mehendi) ──────────────────────────────────────── */
+/* ── 3D Health score SVG ring (mehendi with elevated depth) ───────────────── */
 .cockpit-health-ring {
-  width: 44px;
-  height: 44px;
+  width: 68px;
+  height: 68px;
   flex-shrink: 0;
   transform: rotate(-90deg);
+  filter: drop-shadow(0 6px 10px rgb(59 107 14 / 28%));
 }
 
 .cockpit-ring-track,
 .cockpit-ring-fill {
   fill: none;
-  stroke-width: 4.5;
+  stroke-width: 5;
 }
 
 .cockpit-ring-track {
@@ -277,11 +294,11 @@ html[data-theme='dark'] .verdict-diyas {
 .cockpit-mini-list {
   margin: var(--space-1) 0 0;
   padding-left: 1rem;
-  font-size: 0.78rem;
+  font-size: 0.8rem;
   color: var(--text-secondary);
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 3px;
   max-width: 100%;
 }
 
@@ -291,7 +308,7 @@ html[data-theme='dark'] .verdict-diyas {
   white-space: nowrap;
 }
 
-/* ── Budget split donut card (Utsav palette + clean tabular legend) ───────── */
+/* ── Budget split card (hosts AG1's Rangoli donut or fallback donut) ──────── */
 .cockpit-donut-card {
   display: grid;
   gap: var(--space-3);
@@ -304,10 +321,14 @@ html[data-theme='dark'] .verdict-diyas {
 
 .cockpit-donut-title {
   margin: 0;
-  font-family: var(--font-display);
-  font-size: var(--text-md);
-  font-weight: 800;
+  font-family: var(--font-poster);
+  font-size: var(--text-lg);
+  font-weight: 400;
   color: var(--text);
+}
+
+.cockpit-rangoli-host {
+  width: 100%;
 }
 
 .cockpit-donut-row {
@@ -317,7 +338,7 @@ html[data-theme='dark'] .verdict-diyas {
   gap: var(--space-5);
 }
 
-.cockpit-donut-ring {
+.cockpit-donut-ring:not(.cockpit-rangoli-host) {
   position: relative;
   width: 144px;
   height: 144px;
@@ -330,7 +351,7 @@ html[data-theme='dark'] .verdict-diyas {
   box-shadow: var(--shadow-sm);
 }
 
-.cockpit-donut-ring::after {
+.cockpit-donut-ring:not(.cockpit-rangoli-host)::after {
   content: '';
   position: absolute;
   inset: 24px;
@@ -341,9 +362,8 @@ html[data-theme='dark'] .verdict-diyas {
 .cockpit-donut-center {
   position: relative;
   z-index: 1;
-  font-family: var(--font-display);
-  font-size: 0.92rem;
-  font-weight: 800;
+  font-family: var(--font-poster);
+  font-size: 0.96rem;
   color: var(--text);
   text-align: center;
   padding: 0 6px;
@@ -388,6 +408,16 @@ html[data-theme='dark'] .verdict-diyas {
   flex-shrink: 0;
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .cockpit-tile:hover {
+    transform: none;
+  }
+
+  .cockpit-tile::after {
+    display: none;
+  }
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .cockpit-section.is-revealed .cockpit-ring-fill {
     animation: cockpit-ring-fill 560ms var(--ease-out) both;
@@ -407,11 +437,23 @@ html[data-theme='dark'] .verdict-diyas {
   .cockpit-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+
+  .cockpit-tile-health {
+    grid-column: span 2;
+    grid-row: span 1;
+  }
 }
 
-@media (max-width: 480px) {
+@media (max-width: 540px) {
   .cockpit-grid {
     grid-template-columns: 1fr;
+  }
+
+  .cockpit-tile-health,
+  .cockpit-tile-budget-odds,
+  .cockpit-tile-countdown {
+    grid-column: span 1;
+    grid-row: span 1;
   }
 
   .cockpit-donut-row {

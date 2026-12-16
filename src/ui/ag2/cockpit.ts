@@ -5,6 +5,7 @@
  * (first-draft -> final), and conic-gradient budget donut with table fallback.
  */
 import type { FinalPlan } from '../../core/types';
+import { buildRangoliDonut } from '../ag1/rangoli-donut';
 import { buildUtsavIcon, type UtsavIconName } from '../ag3/icons';
 import { el, setCssVar } from '../dom';
 import { formatRupees } from '../format';
@@ -160,17 +161,7 @@ function appendTileExtras(btn: HTMLElement, tile: CockpitKpi): void {
   }
 }
 
-function buildDonutCard(
-  slices: readonly DonutSlice[],
-  gradient: string,
-  total: number,
-): HTMLElement {
-  const card = el('div', { className: 'cockpit-donut-card' });
-  const heading = el('h3', { className: 'cockpit-donut-title', text: 'Budget split' });
-  const visualRow = el('div', { className: 'cockpit-donut-row' });
-  const ring = el('div', { className: 'cockpit-donut-ring', attrs: { 'aria-hidden': 'true' } });
-  setCssVar(ring, '--donut-gradient', gradient);
-  ring.append(el('span', { className: 'cockpit-donut-center mono', text: formatRupees(total) }));
+function buildDonutTable(slices: readonly DonutSlice[]): HTMLTableElement {
   const table = el('table', {
     className: 'cockpit-donut-table',
     attrs: { 'aria-label': 'Budget split breakdown' },
@@ -190,7 +181,28 @@ function buildDonutCard(
     tbody.append(tr);
   }
   table.append(tbody);
-  visualRow.append(ring, table);
+  return table;
+}
+
+function buildDonutCard(
+  plan: FinalPlan,
+  slices: readonly DonutSlice[],
+  gradient: string,
+  total: number,
+): HTMLElement {
+  const card = el('div', { className: 'cockpit-donut-card' });
+  const heading = el('h3', { className: 'cockpit-donut-title', text: 'Budget split' });
+  if (typeof document !== 'undefined' && typeof document.createElementNS === 'function') {
+    const rangoliHost = el('div', { className: 'cockpit-donut-ring cockpit-rangoli-host' });
+    rangoliHost.append(buildRangoliDonut(plan));
+    card.append(heading, rangoliHost);
+    return card;
+  }
+  const visualRow = el('div', { className: 'cockpit-donut-row' });
+  const ring = el('div', { className: 'cockpit-donut-ring', attrs: { 'aria-hidden': 'true' } });
+  setCssVar(ring, '--donut-gradient', gradient);
+  ring.append(el('span', { className: 'cockpit-donut-center mono', text: formatRupees(total) }));
+  visualRow.append(ring, buildDonutTable(slices));
   card.append(heading, visualRow);
   return card;
 }
@@ -241,7 +253,7 @@ export function buildCockpitSection(plan: FinalPlan, env: CockpitEnv = {}): HTML
   section.append(
     heading,
     grid,
-    buildDonutCard(model.donutSlices, model.donutGradient, model.totalBudget),
+    buildDonutCard(plan, model.donutSlices, model.donutGradient, model.totalBudget),
   );
   triggerWhenVisible(section, () => {
     for (const c of counters) runCounter(c);
