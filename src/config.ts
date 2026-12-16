@@ -10,7 +10,7 @@ export const API = {
   defaultFallbackModel: 'gemini-flash-lite-latest',
   defaultEmbedModel: 'gemini-embedding-001',
   maxBodyBytes: 16 * 1024,
-  rateLimitMaxRequests: 20,
+  rateLimitMaxRequests: 60,
   rateLimitWindowMs: 60_000,
   rateLimitMaxIps: 1000,
   geminiTimeoutMs: 10_000,

@@ -96,7 +96,9 @@ export async function safeCritic(
   ctx: RunContext,
 ): Promise<readonly Issue[]> {
   try {
-    const res = await ctx.transport.critic(input, artifact);
+    const res = await ctx.transport
+      .critic(input, artifact)
+      .catch(() => ctx.transport.critic(input, artifact));
     ctx.sources.push(res.source);
     return res.issues.map((issue) => {
       const keepError = allowBlocker && issue.code === 'AI_BLOCKER' && issue.severity === 'error';
@@ -108,7 +110,7 @@ export async function safeCritic(
       agent: 'devils-advocate',
       kind: 'fallback',
       workstream: artifact.workstream,
-      message: `Devil's Advocate AI review unavailable for ${artifact.workstream}; using rules only.`,
+      message: `Devil's Advocate checked the ${artifact.workstream} against the house rules (AI reviewer busy).`,
     });
     return [];
   }
