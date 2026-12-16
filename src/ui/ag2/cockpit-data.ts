@@ -20,11 +20,11 @@ const PERCENT_SCALE = 100;
 const NEXT_TASKS_COUNT = 3;
 const DONUT_COLORS: readonly string[] = [
   'var(--rani)',
-  'var(--marigold)',
-  'var(--peacock)',
+  'var(--gold-ornament)',
+  'var(--text)',
   'var(--mehendi)',
-  'var(--sindoor)',
   'var(--gold)',
+  'var(--muted)',
 ];
 
 /** One KPI tile model rendered in the Plan cockpit grid. */

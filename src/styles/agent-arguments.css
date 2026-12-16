@@ -1,6 +1,6 @@
-/* ── N4: Compact collapsible Send-backs & fixes bar under the group chat ──── */
+/* ── Quiet Luxury Collapsible Send-backs & fixes bar (no box-in-box) ──────── */
 .arg-panel {
-  border: 1px solid var(--border-strong);
+  border: 1px solid var(--border);
   border-radius: var(--radius-md);
   background: var(--surface);
   box-shadow: var(--shadow-sm);
@@ -16,7 +16,7 @@
   padding: 10px var(--space-4);
   cursor: pointer;
   list-style: none;
-  background: var(--surface-raised);
+  background: var(--surface);
   color: var(--text);
 }
 
@@ -26,28 +26,23 @@
 
 .arg-summary-title {
   margin: 0;
-  font-family: var(--font-display);
-  font-size: 0.92rem;
-  font-weight: 800;
+  font-family: var(--font-sans);
+  font-size: 0.9rem;
+  font-weight: 700;
   color: var(--text);
 }
 
 .arg-summary-counts {
-  font-size: 0.76rem;
-  font-weight: 700;
-  color: var(--text-secondary);
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-pill);
-  padding: 0.14rem 0.65rem;
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--muted);
 }
 
 .arg-list {
   list-style: none;
   margin: 0;
-  padding: var(--space-3);
+  padding: 0 var(--space-4);
   display: grid;
-  gap: var(--space-2);
   max-height: 240px;
   overflow-y: auto;
   border-top: 1px solid var(--border);
@@ -56,30 +51,28 @@
 .arg-pair-row {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-2);
+  gap: var(--space-4);
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.arg-pair-row:last-child {
+  border-bottom: none;
 }
 
 .arg-chip {
   display: grid;
   gap: 3px;
-  padding: 7px 10px;
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--border);
-  background: var(--surface-raised);
+  padding-inline-start: 10px;
+  border-inline-start: 2px solid var(--border);
 }
 
 .arg-chip-sent {
-  background: var(--sindoor-tint);
-  border-color: var(--sindoor);
+  border-inline-start-color: var(--sindoor);
 }
 
 .arg-chip-fixed {
-  background: var(--surface);
-  border-color: var(--mehendi);
-}
-
-.arg-chip-pending {
-  border-style: dashed;
+  border-inline-start-color: var(--mehendi);
 }
 
 .arg-chip-tag {
@@ -87,8 +80,7 @@
   align-items: center;
   gap: 4px;
   font-size: 0.7rem;
-  font-weight: 800;
-  letter-spacing: 0.02em;
+  font-weight: 700;
 }
 
 .arg-chip-sent .arg-chip-tag {
@@ -105,19 +97,19 @@
 
 .arg-chip-text {
   margin: 0;
-  font-size: 0.8rem;
-  line-height: 1.38;
+  font-size: 0.82rem;
+  line-height: 1.4;
   color: var(--text);
 }
 
 .arg-before-struck .arg-objection-text {
   text-decoration: line-through;
   text-decoration-color: var(--sindoor);
-  text-decoration-thickness: 1.5px;
-  color: var(--text-secondary);
+  text-decoration-thickness: 1px;
+  color: var(--muted);
 }
 
-/* Rupee diff: old ₹ muted struck -> new ₹ in Rozha One poster numerals */
+/* Rupee diff: old ₹ muted struck -> new ₹ in kohl Rozha One poster numerals */
 .rupee-diff {
   display: inline-flex;
   align-items: baseline;
@@ -128,12 +120,12 @@
 .rupee-before {
   color: var(--muted);
   text-decoration: line-through;
-  text-decoration-thickness: 1.5px;
+  text-decoration-thickness: 1px;
 }
 
 .rupee-arrow {
   color: var(--muted);
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .rupee-after {
@@ -146,5 +138,6 @@
 @media (max-width: 640px) {
   .arg-pair-row {
     grid-template-columns: 1fr;
+    gap: var(--space-2);
   }
 }

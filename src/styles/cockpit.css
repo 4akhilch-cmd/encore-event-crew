@@ -1,66 +1,121 @@
-/* ── Crew verdict strip (Encore Mela, above the Plan cockpit) ─────────────── */
+/* ── Quiet Luxury Verdict Banner (ivory + gold jaali corners + sindoor wax seal) */
 .verdict-strip {
+  position: relative;
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-3);
   align-items: center;
   justify-content: space-between;
-  margin-bottom: var(--space-4);
-  padding: var(--space-3) var(--space-4);
+  margin-bottom: var(--space-5);
+  padding: var(--space-4) var(--space-5);
   border-radius: var(--radius-md);
   border: 1px solid var(--border);
-  border-inline-start: 4px solid var(--mehendi);
   background: var(--surface);
   box-shadow: var(--shadow-sm);
+  overflow: hidden;
+}
+
+/* Thin antique-gold L-shaped jaali corner brackets */
+.verdict-strip::before,
+.verdict-strip::after {
+  content: '';
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  border-color: var(--gold-ornament);
+  border-style: solid;
+  pointer-events: none;
+  opacity: 0.72;
+}
+
+.verdict-strip::before {
+  top: 8px;
+  left: 8px;
+  border-width: 1.5px 0 0 1.5px;
+}
+
+.verdict-strip::after {
+  right: 8px;
+  bottom: 8px;
+  border-width: 0 1.5px 1.5px 0;
+}
+
+.verdict-mandala {
+  position: absolute;
+  right: -28px;
+  top: -28px;
+  width: 132px;
+  height: 132px;
+  opacity: 0.08;
+  pointer-events: none;
 }
 
 .verdict-avatars {
+  position: relative;
+  z-index: 1;
   display: inline-flex;
   align-items: center;
 }
 
-.verdict-avatar {
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  border: 2px solid var(--surface);
-  background: var(--surface-raised);
-  object-fit: cover;
+.verdict-avatars .agent-avatar {
+  width: 34px;
+  height: 34px;
   margin-inline-end: -6px;
 }
 
-.verdict-avatar:last-child {
+.verdict-avatars .agent-avatar:last-child {
   margin-inline-end: 0;
 }
 
 .verdict-text {
+  position: relative;
+  z-index: 1;
   margin: 0;
   flex: 1 1 200px;
   font-size: var(--text-sm);
-  font-weight: 700;
+  font-weight: 600;
   color: var(--text);
-  line-height: 1.35;
+  line-height: 1.4;
+}
+
+.verdict-badge-row {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.verdict-diyas {
+  width: 44px;
+  height: 18px;
+  opacity: 0.75;
+}
+
+.verdict-wax-seal {
+  width: 42px;
+  height: 42px;
+  flex-shrink: 0;
 }
 
 .verdict-stamp {
-  font-weight: 800;
-  letter-spacing: 0.04em;
+  font-weight: 700;
   border-radius: var(--radius-pill);
 }
 
-/* ── Plan cockpit asymmetric Bento grid (Encore Mela) ─────────────────────── */
+/* ── Quiet Luxury Cockpit Bento (ivory tiles, kohl numerals, status dots) ─── */
 .cockpit-section {
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
-  margin-bottom: var(--space-5);
+  margin-bottom: var(--space-6);
 }
 
 .cockpit-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   grid-auto-flow: dense;
-  gap: var(--space-3);
+  gap: var(--space-4);
 }
 
 .cockpit-tile {
@@ -81,34 +136,15 @@
   background: var(--surface);
   box-shadow: var(--shadow-sm);
   transition:
-    transform var(--duration-med) var(--ease-out),
-    box-shadow var(--duration-med) var(--ease-out),
+    transform var(--duration-fast) var(--ease-out),
+    box-shadow var(--duration-fast) var(--ease-out),
     border-color var(--duration-fast) var(--ease-out);
 }
 
-/* Light sheen overlay on hover */
-.cockpit-tile::after {
-  content: '';
-  position: absolute;
-  inset: -40% -80%;
-  background: linear-gradient(115deg, transparent 35%, rgb(255 246 236 / 26%) 50%, transparent 65%);
-  transform: translateX(-60%);
-  pointer-events: none;
-  opacity: 0;
-  transition:
-    transform 520ms var(--ease-out),
-    opacity var(--duration-fast) var(--ease-out);
-}
-
 .cockpit-tile:hover {
-  transform: perspective(720px) rotateX(2deg) rotateY(-2deg) translateY(-3px);
+  transform: translateY(-2px);
   box-shadow: var(--shadow-md);
   border-color: var(--gold-ornament);
-}
-
-.cockpit-tile:hover::after {
-  opacity: 1;
-  transform: translateX(60%);
 }
 
 .cockpit-tile:focus-visible {
@@ -116,16 +152,21 @@
   outline-offset: var(--focus-offset);
 }
 
-/* Asymmetric bento sizes: Plan health = big arch tile, Budget odds & Countdown = medium */
+/* Big health tile with faint mandala watermark behind the number */
 .cockpit-tile-health {
   grid-column: span 2;
   grid-row: span 2;
   justify-content: space-between;
   padding: var(--space-5);
-  border: 1.5px solid var(--gold-ornament);
-  border-radius: 110px 110px var(--radius-md) var(--radius-md) / 46px 46px var(--radius-md)
+  border: 1px solid var(--border-strong);
+  border-radius: 96px 96px var(--radius-md) var(--radius-md) / 40px 40px var(--radius-md)
     var(--radius-md);
-  background: linear-gradient(180deg, var(--surface-raised) 0%, var(--surface) 45%);
+  background-color: var(--surface);
+  background-image: repeating-radial-gradient(
+    circle at 82% 58%,
+    transparent 0 18px,
+    color-mix(in srgb, var(--gold-ornament) 10%, transparent) 18px 19px
+  );
 }
 
 .cockpit-tile-budget-odds,
@@ -149,56 +190,30 @@
   min-width: 0;
 }
 
+/* Quiet ivory/gold icon circle; only a small status dot carries colour */
 .cockpit-icon-circle {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 30px;
-  height: 30px;
+  width: 28px;
+  height: 28px;
   border-radius: 50%;
-  background: var(--primary-tint);
-  color: var(--primary);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  color: var(--gold);
   flex-shrink: 0;
-}
-
-.cockpit-icon-health {
-  background: var(--mehendi-tint);
-  color: var(--mehendi);
-}
-
-.cockpit-icon-budget-odds,
-.cockpit-icon-guests {
-  background: var(--rani-tint);
-  color: var(--rani);
-}
-
-.cockpit-icon-rain-odds,
-.cockpit-icon-vendors {
-  background: var(--peacock-tint);
-  color: var(--peacock);
-}
-
-.cockpit-icon-date-clashes,
-.cockpit-icon-countdown {
-  background: var(--marigold-tint);
-  color: var(--marigold-text);
-}
-
-.cockpit-icon-permissions {
-  background: var(--sindoor-tint);
-  color: var(--sindoor);
 }
 
 .cockpit-tile-label {
   font-family: var(--font-sans);
   font-size: var(--text-xs);
-  font-weight: 700;
-  color: var(--text-secondary);
+  font-weight: 600;
+  color: var(--muted);
 }
 
 .cockpit-badge {
   font-size: 0.68rem;
-  padding: 0.12rem 0.45rem;
+  padding: 0.1rem 0.45rem;
 }
 
 .cockpit-value-row {
@@ -207,39 +222,38 @@
   gap: var(--space-3);
 }
 
-/* Poster numerals (Rozha One) */
+/* Big kohl numerals in Rozha One */
 .cockpit-tile-value {
   font-family: var(--font-poster);
   font-size: clamp(1.75rem, 2.8vw, 2.25rem);
   font-weight: 400;
-  line-height: 1.02;
+  line-height: 1.05;
   color: var(--text);
   font-variant-numeric: tabular-nums;
 }
 
 .cockpit-tile-health .cockpit-tile-value {
-  font-size: clamp(2.4rem, 4vw, 3.1rem);
+  font-size: clamp(2.5rem, 4.2vw, 3.25rem);
 }
 
 .cockpit-tile-sub {
   font-size: var(--text-xs);
   color: var(--muted);
-  line-height: 1.38;
+  line-height: 1.4;
 }
 
-/* ── 3D Health score SVG ring (mehendi with elevated depth) ───────────────── */
+/* ── Health score SVG ring (mehendi status stroke, no heavy glow) ─────────── */
 .cockpit-health-ring {
-  width: 68px;
-  height: 68px;
+  width: 64px;
+  height: 64px;
   flex-shrink: 0;
   transform: rotate(-90deg);
-  filter: drop-shadow(0 6px 10px rgb(59 107 14 / 28%));
 }
 
 .cockpit-ring-track,
 .cockpit-ring-fill {
   fill: none;
-  stroke-width: 5;
+  stroke-width: 4.5;
 }
 
 .cockpit-ring-track {
@@ -253,10 +267,10 @@
   stroke-dashoffset: var(--ring-to, 0);
 }
 
-/* ── Thin rounded progress bars in role colour ────────────────────────────── */
+/* ── Hairline progress bar (single jewel rani accent) ─────────────────────── */
 .cockpit-bar-track {
   width: 100%;
-  height: 6px;
+  height: 4px;
   background: var(--surface-inset);
   border-radius: var(--radius-pill);
   overflow: hidden;
@@ -271,24 +285,14 @@
   background: var(--primary);
 }
 
-.cockpit-tile-budget-odds .cockpit-bar-fill {
-  background: var(--rani);
-}
-
-.cockpit-tile-rain-odds .cockpit-bar-fill,
-.cockpit-tile-vendors .cockpit-bar-fill {
-  background: var(--peacock);
-}
-
 .cockpit-tile-cta {
   display: inline-flex;
   margin-top: var(--space-1);
-  padding: 0.2rem 0.65rem;
   font-size: var(--text-xs);
   font-weight: 700;
   color: var(--primary);
-  background: var(--primary-tint);
-  border-radius: var(--radius-pill);
+  text-decoration: underline;
+  text-underline-offset: 2px;
 }
 
 .cockpit-mini-list {
@@ -308,11 +312,11 @@
   white-space: nowrap;
 }
 
-/* ── Budget split card (hosts AG1's Rangoli donut or fallback donut) ──────── */
+/* ── Budget split card (ivory + Rangoli donut) ────────────────────────────── */
 .cockpit-donut-card {
   display: grid;
   gap: var(--space-3);
-  padding: var(--space-4) var(--space-5);
+  padding: var(--space-5);
   box-shadow: var(--shadow-sm);
   background: var(--surface);
   border: 1px solid var(--border);
@@ -348,7 +352,6 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: var(--shadow-sm);
 }
 
 .cockpit-donut-ring:not(.cockpit-rangoli-host)::after {
@@ -401,8 +404,8 @@
 
 .cockpit-swatch {
   display: inline-block;
-  width: 11px;
-  height: 11px;
+  width: 10px;
+  height: 10px;
   border-radius: 50%;
   background: var(--swatch-color, var(--primary));
   flex-shrink: 0;
@@ -411,10 +414,6 @@
 @media (prefers-reduced-motion: reduce) {
   .cockpit-tile:hover {
     transform: none;
-  }
-
-  .cockpit-tile::after {
-    display: none;
   }
 }
 

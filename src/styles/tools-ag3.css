@@ -1,76 +1,36 @@
 /*
- * Encore Utsav — AG3 Tool Tabs & Shareable Views stylesheet (light + Diwali-night dark).
- * All dynamic sizing uses CSS custom properties set via setCssVar().
+ * Encore — Quiet Luxury Mela Tool Tabs & Shareable Views (Round 9)
+ * Ivory / Warm White / Kohl / Antique Gold + ONE jewel accent (deep rani).
+ * Status colours (mehendi, sindoor, marigold) on small chips/dots only.
+ * No box-in-box, no coloured walls, no shadows > 0 8px 24px rgb(30 15 10 / 8%).
  */
 
 .ag3-panel {
   display: grid;
-  gap: var(--space-4);
+  gap: var(--space-5);
 }
 
-/* ── Mela tool-tab headers (arch-framed icon + subtle colour-coded wall) ──── */
+/* ── Quiet Luxury Tool-Tab Header: small gold icon + title, hairline rule ─── */
 .mela-tab-header {
-  border: 1px solid var(--border);
-  background: var(--surface-raised);
-}
-
-.mela-wall-peacock {
-  background: var(--peacock-tint);
-  border-inline-start: 4px solid var(--peacock);
-}
-
-.mela-wall-sindoor {
-  background: var(--sindoor-tint);
-  border-inline-start: 4px solid var(--sindoor);
-}
-
-.mela-wall-marigold {
-  background: var(--marigold-tint);
-  border-inline-start: 4px solid var(--marigold);
-}
-
-.mela-wall-rani {
-  background: var(--rani-tint);
-  border-inline-start: 4px solid var(--rani);
-}
-
-.mela-wall-mehendi {
-  background: var(--mehendi-tint);
-  border-inline-start: 4px solid var(--mehendi);
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: 0 0 var(--space-3);
+  border-bottom: 1px solid var(--border);
+  background: transparent;
 }
 
 .mela-arch-badge {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 40px;
-  height: 44px;
+  width: 34px;
+  height: 36px;
   flex-shrink: 0;
-  border-radius: 22px 22px 8px 8px;
-  border: 1.5px solid var(--gold-ornament);
+  border-radius: 18px 18px 6px 6px;
+  border: 1px solid var(--gold-ornament);
   background: var(--surface);
-  color: var(--primary);
-  box-shadow: var(--shadow-sm);
-}
-
-.mela-arch-peacock {
-  color: var(--peacock);
-}
-
-.mela-arch-sindoor {
-  color: var(--sindoor);
-}
-
-.mela-arch-marigold {
-  color: var(--marigold-text);
-}
-
-.mela-arch-rani {
-  color: var(--rani);
-}
-
-.mela-arch-mehendi {
-  color: var(--mehendi);
+  color: var(--gold);
 }
 
 .mela-tab-header-text {
@@ -88,19 +48,19 @@
   color: var(--text);
 }
 
+/* ── Single-level ivory cards (no box-in-box) ─────────────────────────────── */
 .ag3-card {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
   box-shadow: var(--shadow-sm);
-  padding: var(--space-4);
+  padding: var(--space-5);
   display: grid;
-  gap: var(--space-3);
+  gap: var(--space-4);
 }
 
 .ag3-error-card {
   border-color: var(--sindoor);
-  background: var(--sindoor-tint);
 }
 
 .ag3-city-bar {
@@ -111,8 +71,8 @@
 }
 
 .ag3-label {
-  font-weight: 700;
-  font-size: 0.9rem;
+  font-weight: 600;
+  font-size: 0.88rem;
   color: var(--text);
 }
 
@@ -125,7 +85,7 @@
   border-radius: var(--radius-sm);
   padding: var(--space-2) var(--space-3);
   font-family: var(--font-sans);
-  font-size: 0.95rem;
+  font-size: 0.94rem;
   min-height: var(--target-min);
 }
 
@@ -138,18 +98,18 @@
 }
 
 .ag3-headline {
-  font-family: var(--font-display);
-  font-weight: 800;
-  font-size: 1.4rem;
+  font-family: var(--font-poster);
+  font-weight: 400;
+  font-size: 1.45rem;
   line-height: 1.2;
   margin: 0;
   color: var(--text);
 }
 
 .ag3-subhead {
-  font-family: var(--font-display);
+  font-family: var(--font-sans);
   font-weight: 700;
-  font-size: 1.05rem;
+  font-size: 0.98rem;
   margin: 0;
   color: var(--text);
 }
@@ -157,7 +117,7 @@
 .ag3-muted {
   color: var(--muted);
   margin: 0;
-  font-size: 0.9rem;
+  font-size: 0.88rem;
 }
 
 .ag3-stamp {
@@ -165,44 +125,50 @@
   align-items: center;
   width: fit-content;
   font-family: var(--font-sans);
-  font-size: 0.78rem;
-  font-weight: 800;
-  letter-spacing: 0.04em;
+  font-size: 0.74rem;
+  font-weight: 700;
   color: var(--sindoor);
-  border: 1.5px solid var(--sindoor);
+  border: 1px solid var(--sindoor);
   background: var(--surface);
   border-radius: var(--radius-pill);
-  padding: 0.22rem 0.75rem;
+  padding: 0.16rem 0.65rem;
 }
 
+/* Metric row without nested boxes: clean hairline dividers */
 .ag3-chip-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(124px, 1fr));
-  gap: var(--space-2);
+  gap: var(--space-3);
   margin: 0;
+  padding: var(--space-3) 0;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
 }
 
 .ag3-chip {
-  background: var(--surface-raised);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  padding: var(--space-2) var(--space-3);
+  padding: 0 var(--space-2);
+  border-inline-start: 1px solid var(--border);
+}
+
+.ag3-chip:first-child {
+  border-inline-start: none;
+  padding-inline-start: 0;
 }
 
 .ag3-chip-label {
-  font-size: 0.78rem;
+  font-size: 0.76rem;
   color: var(--muted);
 }
 
 .ag3-chip-val {
-  margin: 0;
-  font-family: var(--font-display);
-  font-size: 1.1rem;
-  font-weight: 800;
+  margin: 2px 0 0;
+  font-family: var(--font-poster);
+  font-size: 1.18rem;
+  font-weight: 400;
   color: var(--text);
 }
 
-/* ── Weather odds (peacock rain bars, marigold golden hour, AQI pill scale) ─ */
+/* ── Weather odds (restrained rani/gold chart + status-only AQI pills) ────── */
 .ag3-weather-head {
   display: grid;
   gap: var(--space-2);
@@ -218,10 +184,9 @@
   grid-template-columns: repeat(10, minmax(0, 1fr));
   gap: var(--space-1);
   align-items: end;
-  height: 144px;
+  height: 140px;
   padding: var(--space-3) var(--space-2) var(--space-2);
-  background: var(--surface-raised);
-  border: 1px solid var(--border);
+  background: var(--bg);
   border-radius: var(--radius-sm);
 }
 
@@ -236,20 +201,20 @@
 
 .ag3-strip-bar {
   width: 100%;
-  max-width: 28px;
+  max-width: 24px;
   height: var(--bar-h, 8%);
   background: var(--border-strong);
-  border-radius: 6px 6px 2px 2px;
+  border-radius: 4px 4px 1px 1px;
 }
 
 .ag3-strip-rain {
-  background: var(--peacock);
+  background: var(--primary);
 }
 
 .ag3-strip-count,
 .ag3-strip-year {
   font-size: 0.72rem;
-  color: var(--text-secondary);
+  color: var(--muted);
 }
 
 .ag3-weather-callouts {
@@ -259,68 +224,56 @@
 
 .ag3-callout {
   margin: 0;
-  padding: var(--space-3) var(--space-4);
-  background: var(--surface-raised);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
+  padding: var(--space-2) 0 var(--space-2) var(--space-3);
+  border-inline-start: 2px solid var(--border-strong);
   display: grid;
   gap: var(--space-1);
   color: var(--text);
 }
 
 .ag3-callout-golden {
-  background: var(--marigold-tint);
-  border-color: var(--marigold);
-  border-inline-start: 4px solid var(--marigold);
+  border-inline-start-color: var(--gold-ornament);
   font-weight: 600;
 }
 
 .ag3-callout-alert {
-  border-color: var(--sindoor);
-  background: var(--sindoor-tint);
+  border-inline-start-color: var(--sindoor);
 }
 
 .ag3-aqi-pill {
   display: inline-flex;
   align-items: center;
   width: fit-content;
-  padding: 0.22rem 0.75rem;
+  padding: 0.16rem 0.65rem;
   border-radius: var(--radius-pill);
-  font-size: 0.78rem;
+  font-size: 0.74rem;
   font-weight: 700;
-  border: 1px solid transparent;
+  background: var(--surface);
+  border: 1px solid var(--border);
 }
 
 .ag3-aqi-good,
 .ag3-aqi-satisfactory {
-  background: var(--surface);
   color: var(--mehendi);
   border-color: var(--mehendi);
 }
 
 .ag3-aqi-moderate {
-  background: var(--marigold-tint);
-  color: var(--text);
+  color: var(--marigold-text);
   border-color: var(--marigold);
 }
 
 .ag3-aqi-poor,
-.ag3-aqi-very-poor {
-  background: var(--surface);
+.ag3-aqi-very-poor,
+.ag3-aqi-severe {
   color: var(--sindoor);
   border-color: var(--sindoor);
-}
-
-.ag3-aqi-severe {
-  background: var(--surface);
-  color: var(--rani);
-  border-color: var(--rani);
 }
 
 .ag3-band-track {
   position: relative;
   width: 100%;
-  max-width: 24px;
+  max-width: 20px;
   flex: 1;
   background: var(--surface);
   border: 1px solid var(--border);
@@ -334,13 +287,13 @@
   right: 0;
   bottom: var(--bar-bottom, 0%);
   height: var(--bar-h, 12%);
-  background: var(--peacock);
+  background: var(--primary);
   border-radius: var(--radius-pill);
 }
 
 .ag3-details summary {
   cursor: pointer;
-  font-weight: 700;
+  font-weight: 600;
   padding: var(--space-1) 0;
   color: var(--text);
 }
@@ -354,19 +307,20 @@
 .ag3-table th,
 .ag3-table td {
   border-bottom: 1px solid var(--border);
-  padding: var(--space-1) var(--space-2);
+  padding: var(--space-2);
   text-align: left;
 }
 
 .ag3-credit {
-  font-size: 0.82rem;
+  font-size: 0.8rem;
   color: var(--muted);
   margin: 0;
 }
 
 .ag3-link {
-  color: var(--peacock);
+  color: var(--primary);
   text-decoration: underline;
+  text-underline-offset: 2px;
   font-weight: 600;
 }
 
@@ -379,7 +333,7 @@
 }
 
 .ag3-skeleton-bar {
-  height: 18px;
+  height: 16px;
   border-radius: var(--radius-pill);
   background: var(--surface-raised);
 }
@@ -388,16 +342,15 @@
   width: 60%;
 }
 
-/* ── F6 Plan B drills ──────────────────────────────────────────────────────── */
+/* ── Plan B drills (clean rows, gold lotus bullets, no box-in-box) ────────── */
 .ag3-drill-grid {
   display: grid;
-  gap: var(--space-3);
+  gap: var(--space-4);
 }
 
 .ag3-drill-likely {
-  border-color: var(--sindoor);
-  border-inline-start: 4px solid var(--sindoor);
-  box-shadow: var(--shadow-md);
+  border-color: var(--gold-ornament);
+  border-inline-start: 3px solid var(--sindoor);
 }
 
 .ag3-drill-head {
@@ -411,15 +364,13 @@
 .ag3-drill-back {
   display: grid;
   gap: var(--space-3);
-  border-top: 1px dashed var(--border-strong);
+  border-top: 1px solid var(--border);
   padding-top: var(--space-3);
 }
 
 .ag3-before-after {
-  background: var(--sindoor-tint);
-  border: 1px solid var(--sindoor);
-  border-radius: var(--radius-sm);
-  padding: var(--space-3);
+  padding: var(--space-2) 0 var(--space-2) var(--space-3);
+  border-inline-start: 2.5px solid var(--sindoor);
   display: grid;
   gap: var(--space-1);
 }
@@ -429,10 +380,10 @@
 }
 
 .ag3-ba-tag {
-  font-family: var(--font-display);
-  font-weight: 800;
+  font-family: var(--font-sans);
+  font-weight: 700;
   color: var(--sindoor);
-  font-size: 0.95rem;
+  font-size: 0.82rem;
 }
 
 .ag3-pen-text {
@@ -444,6 +395,7 @@
   font-size: 0.9rem;
 }
 
+/* Subtle gold lotus bullets for lists in tool tabs */
 .ag3-step-list {
   margin: 0;
   padding-left: var(--space-5);
@@ -451,18 +403,22 @@
   gap: var(--space-1);
 }
 
+.ag3-step-list li::marker {
+  color: var(--gold-ornament);
+  content: '✦ ';
+}
+
 .ag3-msg-box {
-  background: var(--surface-raised);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
   padding: var(--space-3);
+  background: var(--bg);
+  border-radius: var(--radius-sm);
   display: grid;
   gap: var(--space-2);
 }
 
 .ag3-msg-text {
   margin: 0;
-  font-size: 0.92rem;
+  font-size: 0.9rem;
   white-space: pre-wrap;
 }
 
@@ -473,7 +429,7 @@
   gap: var(--space-2);
 }
 
-/* ── F9 Event-day tab & Live full-screen mode (Diwali-night + marigold glow) */
+/* ── Event-day run sheet & quiet hairline rows (no nested boxes) ──────────── */
 .ag3-runsheet-list,
 .ag3-live-list,
 .ag3-guest-list {
@@ -481,17 +437,20 @@
   margin: 0;
   padding: 0;
   display: grid;
-  gap: var(--space-2);
 }
 
 .ag3-runsheet-item,
 .ag3-guest-row,
 .ag3-quote-row {
   display: grid;
-  padding: var(--space-2) var(--space-3);
-  background: var(--surface-raised);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.ag3-runsheet-item:last-child,
+.ag3-guest-row:last-child,
+.ag3-quote-row:last-child {
+  border-bottom: none;
 }
 
 .ag3-runsheet-item {
@@ -508,19 +467,20 @@
   display: inline-flex;
   align-items: center;
   width: fit-content;
-  padding: 0.18rem 0.6rem;
-  font-size: 0.76rem;
-  font-weight: 700;
-  color: var(--text-secondary);
-  background: var(--surface-raised);
+  padding: 0.14rem 0.55rem;
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--muted);
+  background: var(--bg);
   border: 1px solid var(--border);
   border-radius: var(--radius-pill);
 }
 
+/* ── Live Stage Mode (#live= — quiet Jaipur-night kohl + antique gold) ────── */
 .ag3-live-page {
   min-height: 100vh;
-  background: radial-gradient(ellipse 90% 45% at 50% 0%, #2b140d 0%, #120807 68%);
-  color: #fff3e6;
+  background: #120807;
+  color: #fbf5ec;
   padding: var(--space-5);
   display: grid;
   gap: var(--space-4);
@@ -528,19 +488,19 @@
 }
 
 .ag3-live-page .ag3-label {
-  color: #fff3e6;
+  color: #fbf5ec;
 }
 
 .ag3-live-page .ag3-input {
   background: #1c0e0b;
-  color: #fff3e6;
-  border-color: rgb(232 193 90 / 34%);
+  color: #fbf5ec;
+  border-color: rgb(212 180 131 / 32%);
 }
 
 .ag3-live-page .btn-secondary {
-  background: #26140f;
-  color: #fff3e6;
-  border-color: rgb(232 193 90 / 36%);
+  background: #24130f;
+  color: #fbf5ec;
+  border-color: rgb(212 180 131 / 32%);
 }
 
 .ag3-live-header {
@@ -550,7 +510,7 @@
   align-items: center;
   justify-content: space-between;
   padding-bottom: var(--space-3);
-  border-bottom: 1px solid rgb(232 193 90 / 24%);
+  border-bottom: 1px solid rgb(212 180 131 / 22%);
 }
 
 .ag3-live-heading {
@@ -558,15 +518,15 @@
   font-family: var(--font-poster);
   font-weight: 400;
   font-size: clamp(1.45rem, 3.2vw, 2.25rem);
-  color: #fff3e6;
+  color: #fbf5ec;
 }
 
 .ag3-live-clock {
   font-family: var(--font-poster);
-  font-size: clamp(2.1rem, 6vw, 3.8rem);
+  font-size: clamp(2.1rem, 6vw, 3.6rem);
   font-weight: 400;
   letter-spacing: 0.03em;
-  color: #ffb23f;
+  color: #d4b483;
   font-variant-numeric: tabular-nums;
 }
 
@@ -577,7 +537,7 @@
   gap: var(--space-3);
   padding: var(--space-2) var(--space-3);
   background: #1c0e0b;
-  border: 1px dashed rgb(232 193 90 / 32%);
+  border: 1px solid rgb(212 180 131 / 22%);
   border-radius: var(--radius-sm);
 }
 
@@ -593,69 +553,61 @@
   padding: var(--space-4);
   display: grid;
   gap: var(--space-2);
+  background: #1c0e0b;
+  color: #fbf5ec;
+  border: 1px solid rgb(212 180 131 / 22%);
 }
 
 .ag3-live-now {
-  background: radial-gradient(ellipse 85% 65% at 50% 0%, #3d2112 0%, #26140f 78%);
-  color: #fff3e6;
-  border: 2px solid #ffb23f;
-  box-shadow:
-    0 0 0 4px rgb(255 178 63 / 20%),
-    0 16px 36px rgb(10 4 2 / 60%);
-}
-
-.ag3-live-next {
-  background: #1c0e0b;
-  color: #fff3e6;
-  border: 1px solid rgb(232 193 90 / 20%);
+  border-color: #d4b483;
 }
 
 .ag3-live-badge {
   font-family: var(--font-mono);
-  font-weight: 700;
-  font-size: 0.78rem;
+  font-weight: 600;
+  font-size: 0.76rem;
   letter-spacing: 0.1em;
-  color: #ffb23f;
+  color: #d4b483;
 }
 
 .ag3-live-title {
   margin: 0;
   font-family: var(--font-poster);
   font-weight: 400;
-  font-size: clamp(1.5rem, 3.2vw, 2.3rem);
+  font-size: clamp(1.5rem, 3.2vw, 2.2rem);
 }
 
 .ag3-live-next-title {
   margin: 0;
-  font-family: var(--font-display);
+  font-family: var(--font-sans);
   font-weight: 700;
-  font-size: 1.3rem;
+  font-size: 1.2rem;
 }
 
 .ag3-live-countdown {
   margin: 0;
-  font-size: 1.3rem;
+  font-size: 1.2rem;
   font-weight: 700;
-  color: #2ec4b6;
+  color: #d4b483;
 }
 
 .ag3-live-meta,
 .ag3-live-cue {
   margin: 0;
-  color: #e7cdb8;
+  color: #e2cebb;
 }
 
 .ag3-live-progress {
-  height: 10px;
+  height: 6px;
   border-radius: var(--radius-pill);
-  background: rgb(255 243 230 / 16%);
+  background: rgb(251 245 236 / 14%);
   overflow: hidden;
 }
 
 .ag3-live-progress-fill {
   height: 100%;
   width: var(--progress-pct, 0%);
-  background: #ffb23f;
+  background: #d4b483;
   border-radius: var(--radius-pill);
 }
 
@@ -666,22 +618,18 @@
   align-items: center;
   padding: var(--space-3) var(--space-4);
   background: #1c0e0b;
-  border: 1px solid rgb(232 193 90 / 18%);
-  border-radius: var(--radius-sm);
+  border-bottom: 1px solid rgb(212 180 131 / 16%);
 }
 
 .ag3-live-done {
-  opacity: 0.55;
+  opacity: 0.5;
   text-decoration: line-through;
 }
 
 .ag3-live-active {
-  background: #ffb23f;
-  color: #1e0f0a;
-  border-color: #ffb23f;
-  box-shadow:
-    0 0 0 3px rgb(255 178 63 / 34%),
-    0 10px 28px rgb(242 159 5 / 32%);
+  background: #d4b483;
+  color: #120807;
+  border-radius: var(--radius-sm);
   font-weight: 700;
 }
 
@@ -693,25 +641,25 @@
 }
 
 .ag3-progress-ring {
-  width: 84px;
-  height: 84px;
+  width: 80px;
+  height: 80px;
   border-radius: 50%;
-  background: conic-gradient(#ffb23f var(--progress-pct, 0%), rgb(255 243 230 / 18%) 0);
+  background: conic-gradient(#d4b483 var(--progress-pct, 0%), rgb(251 245 236 / 14%) 0);
   display: grid;
   place-items: center;
   flex-shrink: 0;
 }
 
 .ag3-progress-ring-val {
-  width: 64px;
-  height: 64px;
+  width: 62px;
+  height: 62px;
   border-radius: 50%;
-  background: #26140f;
-  color: #fff3e6;
+  background: #1c0e0b;
+  color: #fbf5ec;
   display: grid;
   place-items: center;
-  font-weight: 800;
-  font-size: 0.95rem;
+  font-weight: 700;
+  font-size: 0.9rem;
 }
 
 .ag3-ticker-wrap {
@@ -721,13 +669,13 @@
 
 .ag3-ticker-banner {
   overflow: hidden;
-  border: 1px solid #ffb938;
+  border: 1px solid #d4b483;
   border-radius: var(--radius-sm);
-  background: #d61f69;
-  color: #ffffff;
+  background: #b0174f;
+  color: #fffdf8;
   padding: var(--space-2) var(--space-3);
-  font-weight: 800;
-  font-size: 1.1rem;
+  font-weight: 700;
+  font-size: 1.05rem;
 }
 
 .ag3-ticker-text {
@@ -767,14 +715,14 @@
   }
 }
 
-/* ── F10 Guest QR Pass (Printed Indian Invitation Card + Mandala Corners) ── */
+/* ── Guest QR Pass (#guest= — Quiet Luxury Printed 3D Flip Invitation) ────── */
 .ag3-print-card {
   display: grid;
   justify-items: center;
   gap: var(--space-2);
   padding: var(--space-4);
-  background: var(--surface-raised);
-  border: 1.5px solid var(--gold);
+  background: var(--bg);
+  border: 1px solid var(--gold-ornament);
   border-radius: var(--radius-md);
   max-width: 280px;
 }
@@ -790,9 +738,9 @@
 
 .ag3-print-title {
   text-align: center;
-  font-family: var(--font-display);
-  font-weight: 800;
-  font-size: 1.05rem;
+  font-family: var(--font-poster);
+  font-weight: 400;
+  font-size: 1.1rem;
 }
 
 .ag3-guest-page {
@@ -808,7 +756,6 @@
   max-width: 480px;
 }
 
-/* 3D flip invitation card (#guest=) */
 .ag3-flip-scene {
   width: 100%;
   max-width: 480px;
@@ -839,9 +786,9 @@
   position: relative;
   padding: var(--space-4);
   background: var(--surface);
-  border: 2px solid var(--gold-ornament);
-  border-radius: 130px 130px var(--radius-lg) var(--radius-lg) / 56px 56px var(--radius-lg)
-    var(--radius-lg);
+  border: 1px solid var(--gold-ornament);
+  border-radius: 120px 120px var(--radius-md) var(--radius-md) / 50px 50px var(--radius-md)
+    var(--radius-md);
   box-shadow: var(--shadow-md);
   overflow: hidden;
 }
@@ -849,16 +796,16 @@
 .ag3-cusped-arch {
   position: absolute;
   top: 0;
-  inset-inline: 18%;
-  height: 10px;
+  inset-inline: 24%;
+  height: 4px;
   border-radius: 0 0 999px 999px;
-  background: linear-gradient(90deg, var(--rani), var(--marigold), var(--rani));
+  background: var(--gold-ornament);
 }
 
 .ag3-invite-frame {
-  border: 1px solid var(--gold-ornament);
-  border-radius: 112px 112px var(--radius-md) var(--radius-md) / 46px 46px var(--radius-md)
-    var(--radius-md);
+  border: 1px solid var(--border);
+  border-radius: 104px 104px var(--radius-sm) var(--radius-sm) / 42px 42px var(--radius-sm)
+    var(--radius-sm);
   padding: var(--space-6) var(--space-4) var(--space-5);
   display: grid;
   gap: var(--space-3);
@@ -883,45 +830,46 @@
 
 .ag3-mandala-corner {
   position: absolute;
-  width: 40px;
-  height: 40px;
-  color: var(--gold);
+  width: 36px;
+  height: 36px;
+  color: var(--gold-ornament);
   pointer-events: none;
-  opacity: 0.78;
+  opacity: 0.5;
 }
 
 .ag3-mandala-tl {
-  top: 6px;
-  left: 6px;
+  top: 8px;
+  left: 8px;
 }
 
 .ag3-mandala-tr {
-  top: 6px;
-  right: 6px;
+  top: 8px;
+  right: 8px;
   transform: scaleX(-1);
 }
 
 .ag3-mandala-bl {
-  bottom: 6px;
-  left: 6px;
+  bottom: 8px;
+  left: 8px;
   transform: scaleY(-1);
 }
 
 .ag3-mandala-br {
-  bottom: 6px;
-  right: 6px;
+  bottom: 8px;
+  right: 8px;
   transform: scale(-1);
 }
 
 .ag3-invite-eyebrow {
   display: inline-flex;
   justify-self: center;
-  padding: 0.22rem 0.85rem;
+  padding: 0.16rem 0.75rem;
   border-radius: var(--radius-pill);
-  background: var(--gold-tint);
-  color: var(--text);
-  font-size: 0.72rem;
-  font-weight: 800;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--gold);
+  font-size: 0.7rem;
+  font-weight: 700;
   letter-spacing: 0.08em;
 }
 
@@ -931,7 +879,7 @@
   font-weight: 400;
   font-size: clamp(1.75rem, 5vw, 2.35rem);
   line-height: 1.12;
-  color: var(--primary);
+  color: var(--text);
 }
 
 .ag3-invite-meta {
@@ -945,15 +893,14 @@
 }
 
 .ag3-invite-meta .utsav-icon {
-  color: var(--gold);
+  color: var(--gold-ornament);
 }
 
 .ag3-guest-notes {
   margin: 0;
   padding: var(--space-2) var(--space-3);
-  border-radius: var(--radius-sm);
-  background: var(--marigold-tint);
-  color: var(--text);
+  border-inline-start: 2px solid var(--gold-ornament);
+  color: var(--text-secondary);
   font-size: var(--text-sm);
 }
 
@@ -962,15 +909,15 @@
   margin: 0;
   padding: 0;
   display: grid;
-  gap: var(--space-2);
 }
 
-.waiting-bar,
 .ag3-guest-highlights li {
-  padding: var(--space-2) var(--space-3);
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
+  padding: var(--space-2) 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.ag3-guest-highlights li:last-child {
+  border-bottom: none;
 }
 
 .ag3-invite-actions {
@@ -990,43 +937,27 @@
   border-radius: var(--radius-pill);
 }
 
-/* ── Crew role card (#crew=) ──────────────────────────────────────────────── */
+/* ── Crew role card (#crew= — quiet ivory + gold) ─────────────────────────── */
 .ag3-crew-card {
-  border-top: 5px solid var(--peacock);
-}
-
-.ag3-crew-role-host {
-  border-top-color: var(--peacock);
-}
-
-.ag3-crew-role-caterer {
-  border-top-color: var(--marigold);
-}
-
-.ag3-crew-role-dj {
-  border-top-color: var(--rani);
-}
-
-.ag3-crew-role-volunteer {
-  border-top-color: var(--mehendi);
+  border-top: 2px solid var(--gold-ornament);
 }
 
 .ag3-crew-done {
-  opacity: 0.6;
+  opacity: 0.55;
   text-decoration: line-through;
 }
 
 @media print {
   .ag3-print-card {
     break-inside: avoid;
-    border: 3px solid #000000;
+    border: 2px solid #000000;
     background: #ffffff;
     color: #000000;
     margin: 0 auto;
   }
 }
 
-/* ── F12 WhatsApp kit ──────────────────────────────────────────────────────── */
+/* ── WhatsApp kit (ivory bubbles, hairline border) ────────────────────────── */
 .ag3-pill-bar {
   display: flex;
   flex-wrap: wrap;
@@ -1036,7 +967,7 @@
 .ag3-wa-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-  gap: var(--space-3);
+  gap: var(--space-4);
 }
 
 .ag3-wa-head {
@@ -1047,32 +978,29 @@
 }
 
 .ag3-wa-bubble {
-  background: var(--mehendi-tint);
-  border: 1px solid var(--border);
-  border-radius: 4px var(--radius-md) var(--radius-md) var(--radius-md);
+  background: var(--bg);
+  border-inline-start: 2px solid var(--mehendi);
+  border-radius: 4px;
   padding: var(--space-3);
 }
 
-/* ── F13 Vendors & Quote tracker ───────────────────────────────────────────── */
+/* ── Vendors & Quote tracker ──────────────────────────────────────────────── */
 .ag3-vendor-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-  gap: var(--space-3);
+  gap: var(--space-4);
 }
 
 .ag3-quote-summary {
   margin: 0;
-  padding: var(--space-2) var(--space-3);
-  background: var(--marigold-tint);
-  border: 1px solid var(--marigold);
-  border-radius: var(--radius-sm);
+  padding: var(--space-2) 0 var(--space-2) var(--space-3);
+  border-inline-start: 2.5px solid var(--gold-ornament);
   font-weight: 700;
   color: var(--text);
 }
 
 .ag3-quote-list {
   display: grid;
-  gap: var(--space-2);
 }
 
 .ag3-quote-row {
@@ -1082,9 +1010,9 @@
 }
 
 .ag3-badge-quoted {
-  background: var(--mehendi);
-  color: var(--on-mehendi);
+  color: var(--mehendi);
   border-color: var(--mehendi);
+  background: var(--surface);
 }
 
 @media (max-width: 600px) {
@@ -1093,7 +1021,7 @@
   }
 }
 
-/* ── F14 Guests & RSVP ─────────────────────────────────────────────────────── */
+/* ── Guests & RSVP (tonal diet bar, clean hairline rows) ──────────────────── */
 .ag3-diet-wrap {
   display: grid;
   gap: var(--space-1);
@@ -1101,7 +1029,7 @@
 
 .ag3-diet-bar {
   display: flex;
-  height: 14px;
+  height: 10px;
   border-radius: var(--radius-pill);
   border: 1px solid var(--border);
   overflow: hidden;
@@ -1118,15 +1046,15 @@
 }
 
 .ag3-diet-jain {
-  background: var(--peacock);
+  background: var(--gold-ornament);
 }
 
 .ag3-diet-nonveg {
-  background: var(--sindoor);
+  background: var(--primary);
 }
 
 .ag3-diet-vegan {
-  background: var(--marigold);
+  background: var(--muted);
 }
 
 .ag3-guest-fields {
@@ -1152,7 +1080,7 @@
   }
 }
 
-/* ── R5 P1/P2 Performance & CLS containment (zero layout shift on mobile) ─── */
+/* ── Performance & CLS containment ────────────────────────────────────────── */
 .hero-vignette {
   contain: layout style;
   min-height: 440px;
@@ -1164,7 +1092,7 @@
   contain-intrinsic-size: auto 600px;
 }
 
-/* ── R5 P3 Broken #plan= notice banner ─────────────────────────────────────── */
+/* ── Broken #plan= notice banner ──────────────────────────────────────────── */
 .ag3-plan-notice {
   display: flex;
   flex-wrap: wrap;
@@ -1175,8 +1103,8 @@
   padding: var(--space-3) var(--space-4);
   border-radius: var(--radius-md);
   border: 1px solid var(--sindoor);
-  border-inline-start: 4px solid var(--sindoor);
-  background: var(--sindoor-tint);
+  border-inline-start: 3px solid var(--sindoor);
+  background: var(--surface);
   color: var(--text);
 }
 
