@@ -122,15 +122,6 @@
   display: none;
 }
 
-.occasion-pill {
-  font-family: var(--font-sans);
-  font-size: 0.72rem;
-  font-weight: 600;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--muted);
-}
-
 @media (max-width: 900px) {
   .landing-story {
     padding-top: 56px;

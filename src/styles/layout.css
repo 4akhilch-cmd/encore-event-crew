@@ -222,13 +222,17 @@
 }
 
 /* ── Panels ───────────────────────────────────────────────────────────────── */
-.panel {
+.panel,
+.vignette-stage {
   position: relative;
   background: var(--surface);
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-md);
   box-shadow: var(--shadow-sm);
   padding: var(--space-5);
+}
+
+.panel {
   margin-bottom: var(--space-6);
 }
 

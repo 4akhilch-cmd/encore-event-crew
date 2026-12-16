@@ -170,7 +170,8 @@ html[data-theme='dark'] body {
 .poster-eyebrow,
 .field-label,
 .brand-tag,
-.step-kicker {
+.step-kicker,
+.occasion-pill {
   font-family: var(--font-sans);
   font-size: 0.72rem;
   font-weight: 600;

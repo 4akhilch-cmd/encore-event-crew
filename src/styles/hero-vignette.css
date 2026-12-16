@@ -141,12 +141,7 @@ html[data-theme='dark'] .mela-skyline-wrap {
 }
 
 .vignette-stage {
-  position: relative;
-  background: var(--surface);
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius-md);
   box-shadow: var(--shadow-md);
-  padding: var(--space-5);
 }
 
 .vignette-topbar,
