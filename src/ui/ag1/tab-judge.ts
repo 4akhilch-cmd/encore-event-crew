@@ -55,40 +55,56 @@ function buildFixLinks(objections: readonly ObjectionEntry[]): HTMLElement {
   return list;
 }
 
+function buildMarksheetStamp(report: PlanHealthReport): HTMLElement {
+  const stamp = el('div', {
+    className: 'ag1-score-stamp',
+    attrs: { 'aria-label': `Plan health score ${String(report.finalScore)} out of 100` },
+  });
+  setCssVar(stamp, '--arc-pct', `${String(report.finalScore)}%`);
+  const num = el('span', {
+    className: 'ag1-score-num ag1-poster-num mono',
+    text: String(report.finalScore),
+  });
+  stamp.append(
+    el('span', { className: 'ag1-score-kicker', text: 'HEALTH SCORE' }),
+    num,
+    el('span', { className: 'ag1-score-denom mono', text: '/ 100' }),
+  );
+  if (report.finalScore === 100) {
+    stamp.append(el('span', { className: 'ag1-distinction-stamp', text: 'Pass with distinction' }));
+  }
+  animateScore(num, report.firstDraftScore, report.finalScore);
+  return stamp;
+}
+
 function buildHealthStamp(report: PlanHealthReport): HTMLElement {
-  const header = el('div', { className: 'ag1-judge-hero' });
+  const header = el('div', { className: 'ag1-judge-hero ag1-marksheet-header' });
   const copy = el('div', { className: 'ag1-judge-intro' });
   const story = el('p', { className: 'ag1-judge-story' });
   story.append(
     'First draft ',
-    el('strong', { className: 'ag1-judge-big-num', text: String(report.firstDraftScore) }),
+    el('strong', {
+      className: 'ag1-judge-big-num ag1-poster-num',
+      text: String(report.firstDraftScore),
+    }),
     ' → Final ',
     el('strong', {
-      className: 'ag1-judge-big-num ag1-judge-big-final',
+      className: 'ag1-judge-big-num ag1-judge-big-final ag1-poster-num',
       text: String(report.finalScore),
     }),
   );
   copy.append(
+    el('p', {
+      className: 'ag1-marksheet-board',
+      text: 'Encore Board of Planning · Marksheet',
+    }),
     el('h3', { className: 'ag1-judge-title', text: 'Plan Audit & Trust Ledger' }),
     story,
     el('p', { className: 'ag1-judge-sub ag1-blue-ink', text: report.storyHeadline }),
     el('p', { className: 'ag1-judge-formula mono', text: report.formulaText }),
   );
   if (report.objections.length > 0) copy.append(buildFixLinks(report.objections));
-
-  const stamp = el('div', {
-    className: 'ag1-score-stamp',
-    attrs: { 'aria-label': `Plan health score ${String(report.finalScore)} out of 100` },
-  });
-  setCssVar(stamp, '--arc-pct', `${String(report.finalScore)}%`);
-  const num = el('span', { className: 'ag1-score-num mono', text: String(report.finalScore) });
-  stamp.append(
-    el('span', { className: 'ag1-score-kicker', text: 'HEALTH SCORE' }),
-    num,
-    el('span', { className: 'ag1-score-denom mono', text: '/ 100' }),
-  );
-  animateScore(num, report.firstDraftScore, report.finalScore);
-  header.append(copy, stamp);
+  header.append(copy, buildMarksheetStamp(report));
   return header;
 }
 

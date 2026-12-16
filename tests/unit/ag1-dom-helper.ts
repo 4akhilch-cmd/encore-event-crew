@@ -67,6 +67,7 @@ export class FakeElement {
   setAttribute(name: string, val: string): void {
     this.attrs.set(name, val);
     if (name === 'id') this.id = val;
+    if (name === 'class') this.className = val;
     if (name === 'value') this.value = val;
     if (name === 'type') this.type = val;
     if (name === 'placeholder') this.placeholder = val;

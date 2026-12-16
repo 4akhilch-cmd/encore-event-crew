@@ -1205,7 +1205,7 @@
 .ag1-edit-range {
   appearance: none;
   -webkit-appearance: none;
-  block-size: 10px;
+  block-size: 14px;
   border-radius: 999px;
   background: var(--primary-tint, rgba(217, 70, 118, 0.16));
 }
@@ -1213,19 +1213,216 @@
 .ag1-edit-range::-webkit-slider-thumb {
   appearance: none;
   -webkit-appearance: none;
-  inline-size: 20px;
-  block-size: 20px;
+  inline-size: 22px;
+  block-size: 22px;
   border-radius: 999px;
-  background: var(--primary, var(--rani, #be185d));
+  background: var(--mela-gold, var(--gold, #c9971c));
   border: 2.5px solid #fff;
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+  box-shadow: 0 1px 5px rgba(0, 0, 0, 0.28);
   cursor: pointer;
 }
 
 .ag1-edit-range::-moz-range-thumb {
-  inline-size: 1.25rem;
-  block-size: 1.25rem;
+  inline-size: 1.375rem;
+  block-size: 1.375rem;
   border-radius: 50%;
-  background: var(--primary, var(--rani, #be185d));
+  background: var(--mela-gold, var(--gold, #c9971c));
   border: 2px solid #fff;
+}
+
+/* ── R7 Mela metaphors (B1-B5) ───────────────────────────────────────────── */
+.ag1-poster-num {
+  font-family: var(--font-poster, var(--font-display, 'Baloo 2', var(--font-sans)));
+  font-variant-numeric: tabular-nums;
+}
+
+.ag1-marksheet-header {
+  border-block-start: 4px solid var(--mela-gold, var(--gold, #c9971c));
+}
+
+.ag1-marksheet-board {
+  margin: 0 0 0.2rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.ag1-distinction-stamp {
+  margin-block-start: 0.35rem;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--gold-tint, rgba(201, 151, 28, 0.16));
+  border: 1.5px solid var(--mela-gold, var(--gold, #c9971c));
+  color: var(--ink);
+  font-size: 0.7rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.ag1-cricket-score {
+  margin: 0.25rem 0;
+  font-size: 1.9rem;
+  font-weight: 800;
+  line-height: 1.05;
+}
+
+.ag1-over-balls {
+  list-style: none;
+  margin: 0.35rem 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+}
+
+.ag1-ball {
+  inline-size: 24px;
+  block-size: 24px;
+  border-radius: 999px;
+  display: inline-grid;
+  place-items: center;
+  font-size: 0.72rem;
+  font-weight: 800;
+}
+
+.ag1-ball-dot {
+  background: var(--mehendi-tint);
+  border: 1.5px solid var(--mehendi);
+  color: var(--mehendi);
+}
+
+.ag1-ball-wicket {
+  background: var(--sindoor);
+  color: #fff;
+}
+
+.ag1-cricket-result {
+  display: block;
+  font-size: 1.05rem;
+}
+
+.ag1-cricket-sub {
+  display: block;
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+.ag1-rangoli-card {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: var(--space-4);
+  margin-block-end: var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md, 14px);
+  background: var(--surface, var(--paper));
+  border: 1px solid var(--border, var(--ink-line));
+  box-shadow: var(--shadow-warm, 0 3px 12px rgba(120, 53, 15, 0.08));
+}
+
+@media (max-width: 620px) {
+  .ag1-rangoli-card {
+    grid-template-columns: 1fr;
+    justify-items: center;
+  }
+}
+
+.ag1-rangoli-dial {
+  position: relative;
+  inline-size: 210px;
+  block-size: 210px;
+}
+
+.ag1-rangoli-svg {
+  inline-size: 100%;
+  block-size: 100%;
+}
+
+.ag1-rangoli-core {
+  fill: var(--surface, var(--paper));
+}
+
+.ag1-rangoli-center {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  text-align: center;
+  pointer-events: none;
+}
+
+.ag1-rangoli-kicker {
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+}
+
+.ag1-rangoli-total {
+  font-size: 1.15rem;
+  font-weight: 800;
+}
+
+.ag1-rangoli-legend {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  inline-size: 100%;
+  display: grid;
+  gap: 0.45rem;
+}
+
+.ag1-rangoli-legend-row {
+  display: grid;
+  grid-template-columns: 12px 1fr auto;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.85rem;
+}
+
+.ag1-rangoli-swatch {
+  inline-size: 12px;
+  block-size: 12px;
+  border-radius: 999px;
+}
+
+.ag1-rangoli-swatch-0 {
+  background: var(--rani, #be185d);
+}
+.ag1-rangoli-swatch-1 {
+  background: var(--marigold, #f59e0b);
+}
+.ag1-rangoli-swatch-2 {
+  background: var(--peacock, #0b6b74);
+}
+.ag1-rangoli-swatch-3 {
+  background: var(--mehendi, #346a1a);
+}
+.ag1-rangoli-swatch-4 {
+  background: var(--gold, #c9971c);
+}
+
+.ag1-rangoli-amt {
+  font-variant-numeric: tabular-nums;
+}
+
+.ag1-arch-stat {
+  border-radius: 18px 18px 10px 10px;
+}
+
+.ag1-arch-card {
+  border-radius: 28px 28px 14px 14px;
+}
+
+.ag1-event-time {
+  display: inline-block;
+  margin-inline-start: 0.5rem;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--rani, #be185d);
+  color: #fff;
+  font-size: 0.95rem;
 }

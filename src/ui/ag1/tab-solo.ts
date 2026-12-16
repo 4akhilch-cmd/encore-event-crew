@@ -73,6 +73,11 @@ function buildScorecardRows(
 ): readonly (readonly [string, string, string])[] {
   return [
     [
+      'Innings score (runs/wickets)',
+      `${String(solo.rulesPassed)}/${String(solo.errorCount)}`,
+      `${String(trio.rulesPassed)}/${String(trio.errorCount)}`,
+    ],
+    [
       'Rules passed / failed',
       `${String(solo.rulesPassed)} passed · ${String(solo.rulesFailed)} failed`,
       `${String(trio.rulesPassed)} passed · ${String(trio.rulesFailed)} failed`,
@@ -88,6 +93,35 @@ function buildScorecardRows(
   ];
 }
 
+function buildOverBalls(card: PlanScorecard): HTMLElement {
+  const over = el('ol', {
+    className: 'ag1-over-balls',
+    attrs: { 'aria-label': 'Rule-by-rule ball breakdown' },
+  });
+  for (let i = 0; i < card.rulesPassed; i += 1) {
+    over.append(
+      el('li', { className: 'ag1-ball ag1-ball-dot', text: '•', attrs: { title: 'Pass' } }),
+    );
+  }
+  for (let i = 0; i < card.errorCount; i += 1) {
+    over.append(
+      el('li', { className: 'ag1-ball ag1-ball-wicket', text: 'W', attrs: { title: 'Error' } }),
+    );
+  }
+  return over;
+}
+
+function buildInningsIssues(card: PlanScorecard): HTMLElement {
+  if (card.issues.length === 0) {
+    return el('p', { className: 'ag1-blue-ink', text: '✓ Zero rule errors' });
+  }
+  const ul = el('ul', { className: 'ag1-solo-issues' });
+  for (const issue of card.issues.slice(0, 5)) {
+    ul.append(el('li', { className: 'ag1-pen-strike', text: `${issue.code}: ${issue.message}` }));
+  }
+  return ul;
+}
+
 function buildSideCard(
   title: string,
   badge: string,
@@ -95,7 +129,7 @@ function buildSideCard(
   isWinner: boolean,
 ): HTMLElement {
   const box = el('article', {
-    className: `ag1-solo-col ${isWinner ? 'ag1-solo-winner-col' : ''}`,
+    className: `ag1-solo-col ag1-cricket-innings ${isWinner ? 'ag1-solo-winner-col' : ''}`,
   });
   const head = el('div', { className: 'ag1-solo-col-head' });
   head.append(
@@ -110,39 +144,22 @@ function buildSideCard(
       }),
     );
   }
+  const score = el('p', {
+    className: 'ag1-cricket-score ag1-poster-num',
+    text: `${String(card.rulesPassed)}/${String(card.errorCount)}`,
+    attrs: {
+      'aria-label': `${String(card.rulesPassed)} runs for ${String(card.errorCount)} wickets`,
+    },
+  });
   const summary = el('p', {
     className: 'ag1-solo-col-stat mono',
     text: `${String(card.rulesPassed)}/${String(card.totalRules)} rules passed · ${String(card.errorCount)} errors`,
   });
-  box.append(head, summary);
-  if (card.issues.length > 0) {
-    const ul = el('ul', { className: 'ag1-solo-issues' });
-    for (const issue of card.issues.slice(0, 5)) {
-      ul.append(el('li', { className: 'ag1-pen-strike', text: `${issue.code}: ${issue.message}` }));
-    }
-    box.append(ul);
-  } else {
-    box.append(el('p', { className: 'ag1-blue-ink', text: '✓ Zero rule errors' }));
-  }
+  box.append(head, score, buildOverBalls(card), summary, buildInningsIssues(card));
   return box;
 }
 
-function renderComparison(container: HTMLElement, plan: FinalPlan, solo: SoloResponse): void {
-  clear(container);
-  const cmp = compareSoloVsTrio(plan.input, solo, {
-    schedule: plan.schedule,
-    budget: plan.budget,
-    checklist: plan.checklist,
-  });
-  const banner = el('div', { className: 'ag1-winner-banner', attrs: { role: 'status' } });
-  banner.append(el('strong', { text: cmp.headline }));
-
-  const split = el('div', { className: 'ag1-solo-split' });
-  split.append(
-    buildSideCard('SOLO AI', solo.label, cmp.solo, cmp.winner === 'solo'),
-    buildSideCard('ENCORE TRIO', '3 agents + rules', cmp.trio, cmp.winner === 'trio'),
-  );
-
+function buildScorecardTable(solo: PlanScorecard, trio: PlanScorecard): HTMLElement {
   const tableWrap = scrollRegion('Solo vs Trio scorecard');
   const table = el('table', { className: 'ag1-ledger-table' });
   const thead = el('thead');
@@ -152,7 +169,7 @@ function renderComparison(container: HTMLElement, plan: FinalPlan, solo: SoloRes
   }
   thead.append(hr);
   const tbody = el('tbody');
-  for (const [metric, left, right] of buildScorecardRows(cmp.solo, cmp.trio)) {
+  for (const [metric, left, right] of buildScorecardRows(solo, trio)) {
     const tr = el('tr');
     tr.append(
       el('td', { text: metric }),
@@ -163,7 +180,32 @@ function renderComparison(container: HTMLElement, plan: FinalPlan, solo: SoloRes
   }
   table.append(thead, tbody);
   tableWrap.append(table);
-  container.append(banner, split, tableWrap);
+  return tableWrap;
+}
+
+function renderComparison(container: HTMLElement, plan: FinalPlan, solo: SoloResponse): void {
+  clear(container);
+  const cmp = compareSoloVsTrio(plan.input, solo, {
+    schedule: plan.schedule,
+    budget: plan.budget,
+    checklist: plan.checklist,
+  });
+  const banner = el('div', { className: 'ag1-winner-banner', attrs: { role: 'status' } });
+  const wicketDiff = Math.max(1, cmp.solo.errorCount - cmp.trio.errorCount);
+  const resultText =
+    cmp.winner === 'trio'
+      ? `Trio won by ${String(wicketDiff)} wicket${wicketDiff === 1 ? '' : 's'}`
+      : cmp.headline;
+  banner.append(
+    el('strong', { className: 'ag1-cricket-result', text: resultText }),
+    el('span', { className: 'ag1-cricket-sub mono', text: cmp.headline }),
+  );
+  const split = el('div', { className: 'ag1-solo-split' });
+  split.append(
+    buildSideCard('SOLO AI', solo.label, cmp.solo, cmp.winner === 'solo'),
+    buildSideCard('ENCORE TRIO', '3 agents + rules', cmp.trio, cmp.winner === 'trio'),
+  );
+  container.append(banner, split, buildScorecardTable(cmp.solo, cmp.trio));
 }
 
 /**

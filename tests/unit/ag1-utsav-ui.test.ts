@@ -1,7 +1,11 @@
 import { describe, expect, it } from 'vitest';
+import { buildNaiveSoloPlan } from '../../src/core/ag1/naive-plan';
+import { baselineBudget, baselineChecklist, baselineSchedule } from '../../src/core/baseline';
 import type { EventInput, FinalPlan } from '../../src/core/types';
+import { buildRangoliDonut } from '../../src/ui/ag1/rangoli-donut';
 import { JUDGE_TAB } from '../../src/ui/ag1/tab-judge';
 import { SOLO_TAB } from '../../src/ui/ag1/tab-solo';
+import { hashEventInput } from '../../src/ui/format';
 import { buildChecklistPanel } from '../../src/ui/tab-checklist-trail';
 import { buildBudgetPanel, buildSchedulePanel } from '../../src/ui/tab-schedule-budget';
 import { installFakeDom } from './ag1-dom-helper';
@@ -11,8 +15,8 @@ function makeFixturePlan(): FinalPlan {
     eventType: 'wedding',
     eventDate: '2027-02-14',
     today: '2026-12-16',
-    guests: 200,
-    budget: 800_000,
+    guests: 150,
+    budget: 600_000,
     city: 'Hyderabad',
     venue: 'outdoor',
     startTime: '18:00',
@@ -20,23 +24,25 @@ function makeFixturePlan(): FinalPlan {
   return {
     input,
     mastermind: { summary: 'Fixture plan', tasks: [] },
-    source: 'fallback',
     schedule: [
       { id: 's1', date: '2026-12-20', title: 'Shortlist venues', phase: 'planning' },
-      { id: 's2', date: '2027-01-10', title: 'Book caterer', phase: 'booking' },
-      { id: 's3', date: '2027-02-10', title: 'Confirm sound', phase: 'final-week' },
-      { id: 's4', date: '2027-02-14', title: 'Ceremony & reception', phase: 'event-day' },
+      { id: 's2', date: '2027-01-02', title: 'Lock venue', phase: 'booking' },
+      { id: 's3', date: '2027-01-10', title: 'Book caterer', phase: 'booking' },
+      { id: 's4', date: '2027-01-25', title: 'Send invitations', phase: 'booking' },
+      { id: 's5', date: '2027-02-10', title: 'Confirm sound', phase: 'final-week' },
+      { id: 's6', date: '2027-02-14', title: 'Ceremony & reception', phase: 'event-day' },
     ],
     budget: [
-      { category: 'Catering & Food', amount: 360_000, note: 'Veg + non-veg' },
-      { category: 'Venue Rental', amount: 220_000, note: 'Lawn' },
-      { category: 'Decor & Lighting', amount: 120_000, note: 'Marigold' },
-      { category: 'Contingency', amount: 100_000, note: '12.5%' },
+      { category: 'Catering & Food', amount: 240_000, note: 'Veg + non-veg' },
+      { category: 'Venue Rental', amount: 150_000, note: 'Lawn' },
+      { category: 'Decor & Lighting', amount: 150_000, note: 'Marigold' },
+      { category: 'Contingency', amount: 60_000, note: '10%' },
     ],
-    checklist: [
-      { id: 'c1', text: 'Sign venue contract', dueDate: '2026-12-22' },
-      { id: 'c2', text: 'Book photography', dueDate: '2027-01-15' },
-    ],
+    checklist: Array.from({ length: 10 }, (_, idx) => ({
+      id: `c${String(idx + 1)}`,
+      text: `Checklist task ${String(idx + 1)}`,
+      dueDate: '2027-01-15',
+    })),
     events: [
       {
         round: 1,
@@ -64,31 +70,39 @@ function makeFixturePlan(): FinalPlan {
     ],
     repaired: [],
     rounds: { schedule: 1, budget: 2, checklist: 1 },
+    source: 'fallback',
   };
 }
 
-describe('Utsav R6 B1-B4 result tabs', () => {
-  it('renders B1 schedule timeline with marigold beads, phase pills, date chips, and event-day card', () => {
+describe('Utsav + Mela R7 B1-B5 result tabs', () => {
+  it('renders B4 invitation schedule timeline with marigold thread, phase pills, and event-day arch', () => {
     const cleanup = installFakeDom();
     try {
-      const panel = buildSchedulePanel(makeFixturePlan().schedule);
-      expect(panel.className).toContain('ag1-utsav-schedule');
+      const panel = buildSchedulePanel(makeFixturePlan().schedule, '19:30');
+      expect(panel.className).toContain('ag1-invitation-schedule');
       expect(panel.querySelector('.ag1-marigold-timeline')).not.toBeNull();
       expect(panel.querySelector('.ag1-tl-item')).not.toBeNull();
       expect(panel.querySelector('.ag1-phase-planning')).not.toBeNull();
       expect(panel.querySelector('.ag1-date-chip')).not.toBeNull();
-      expect(panel.querySelector('.ag1-event-day-card')).not.toBeNull();
-      expect(panel.querySelector('.ag1-toran-mini')).not.toBeNull();
+      expect(panel.querySelector('.ag1-arch-card')).not.toBeNull();
+      expect(panel.querySelector('.ag1-event-time')?.textContent).toBe('19:30');
     } finally {
       cleanup();
     }
   });
 
-  it('renders B2 budget stat cards, Utsav category bars, and market check source links', () => {
+  it('renders B3 Rangoli donut, arch stat cards, Utsav bars, and market check links', () => {
     const cleanup = installFakeDom();
     try {
-      const panel = buildBudgetPanel(makeFixturePlan());
-      expect(panel.querySelectorAll('.insight-item').length).toBe(3);
+      const plan = makeFixturePlan();
+      const rangoli = buildRangoliDonut(plan);
+      expect(rangoli.querySelectorAll('.ag1-rangoli-petal').length).toBe(4);
+      expect(rangoli.querySelector('.ag1-rangoli-total')?.textContent).toContain('₹6,00,000');
+      expect(rangoli.querySelectorAll('.ag1-rangoli-legend-row').length).toBe(4);
+
+      const panel = buildBudgetPanel(plan);
+      expect(panel.querySelectorAll('.ag1-arch-stat').length).toBe(3);
+      expect(panel.querySelector('.ag1-rangoli-card')).not.toBeNull();
       expect(panel.querySelector('.ag1-utsav-bar-0')).not.toBeNull();
       expect(panel.querySelector('.ag1-market-card')).not.toBeNull();
       expect(panel.querySelector('.ag1-source-link')).not.toBeNull();
@@ -97,30 +111,53 @@ describe('Utsav R6 B1-B4 result tabs', () => {
     }
   });
 
-  it('renders B3 checklist progress bar with compatible count text', () => {
+  it('renders B5 checklist progress bar with compatible count text', () => {
     const cleanup = installFakeDom();
     try {
       const panel = buildChecklistPanel(makeFixturePlan());
       expect(panel.querySelector('.checklist-progress-card')).not.toBeNull();
       expect(panel.querySelector('.checklist-progress-fill')).not.toBeNull();
       const text = panel.querySelector('.checklist-progress')?.textContent ?? '';
-      expect(text).toContain('0 / 2');
-      expect(text).toContain('0 of 2 done');
+      expect(text).toContain('0 / 10');
+      expect(text).toContain('0 of 10 done');
     } finally {
       cleanup();
     }
   });
 
-  it('renders B4 Judge big numbers and Solo tab mount', () => {
+  it('renders B1 Judge marksheet with distinction stamp and B2 Solo cricket scoreboard', () => {
     const cleanup = installFakeDom();
     try {
       const plan = makeFixturePlan();
-      const judge = JUDGE_TAB.build(plan);
-      const nums = judge.querySelectorAll('.ag1-judge-big-num');
-      expect(nums.length).toBe(2);
-      expect(judge.querySelector('.ag1-judge-story')?.textContent).toContain('→ Final');
+      const baseInput: EventInput = { ...plan.input, city: undefined };
+      const perfectPlan: FinalPlan = {
+        ...plan,
+        input: baseInput,
+        schedule: baselineSchedule(baseInput),
+        budget: baselineBudget(baseInput),
+        checklist: baselineChecklist(baseInput),
+        events: [],
+      };
+      const judge = JUDGE_TAB.build(perfectPlan);
+      expect(judge.querySelector('.ag1-marksheet-board')?.textContent).toContain(
+        'Encore Board of Planning · Marksheet',
+      );
+      expect(judge.querySelectorAll('.ag1-poster-num').length).toBeGreaterThanOrEqual(2);
+      expect(judge.querySelector('.ag1-distinction-stamp')?.textContent).toBe(
+        'Pass with distinction',
+      );
+
+      const naive = buildNaiveSoloPlan(plan.input);
+      (globalThis as Record<string, unknown>)['sessionStorage'] = window.sessionStorage;
+      window.sessionStorage.setItem(
+        `encore:solo:${hashEventInput(plan.input)}`,
+        JSON.stringify({ source: 'fallback', label: 'offline sample', ...naive }),
+      );
       const solo = SOLO_TAB.build(plan);
-      expect(solo.querySelector('.ag1-solo-run')?.textContent).toContain('Run the same brief');
+      expect(solo.querySelectorAll('.ag1-cricket-score').length).toBe(2);
+      expect(solo.querySelector('.ag1-ball-dot')).not.toBeNull();
+      expect(solo.querySelector('.ag1-ball-wicket')).not.toBeNull();
+      expect(solo.querySelector('.ag1-cricket-result')?.textContent).toContain('Trio won by');
     } finally {
       cleanup();
     }

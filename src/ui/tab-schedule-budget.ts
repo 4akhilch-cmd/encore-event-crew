@@ -7,6 +7,7 @@
 import { formatDateLong, isIsoDate } from '../core/dates';
 import type { BudgetLine, FinalPlan, ScheduleItem, SchedulePhase } from '../core/types';
 import { buildMarketCheckCard } from './ag1/market-check';
+import { buildRangoliDonut } from './ag1/rangoli-donut';
 import { calendarIcon, sparklesIcon, statIcon } from './ag1/utsav-icons';
 import { PHASE_LABELS, PHASE_ORDER, UI } from './constants';
 import { el, scrollRegion, setCssVar } from './dom';
@@ -17,10 +18,14 @@ function safeFormatDate(iso: string): string {
   return isIsoDate(iso) ? formatDateLong(iso) : iso;
 }
 
-function buildScheduleItem(item: ScheduleItem, phase: SchedulePhase): HTMLElement {
+function buildScheduleItem(
+  item: ScheduleItem,
+  phase: SchedulePhase,
+  startTime?: string,
+): HTMLElement {
   const isEventDay = phase === 'event-day';
   const li = el('li', {
-    className: `timeline-item ag1-tl-item ${isEventDay ? 'ag1-event-day-card' : ''}`,
+    className: `timeline-item ag1-tl-item ${isEventDay ? 'ag1-event-day-card ag1-arch-card' : ''}`,
   });
   const dateChip = el('span', { className: 'ag1-date-chip' });
   dateChip.append(
@@ -37,17 +42,31 @@ function buildScheduleItem(item: ScheduleItem, phase: SchedulePhase): HTMLElemen
     titleWrap.append(toran, sparklesIcon());
   }
   titleWrap.append(el('span', { className: 'timeline-title', text: item.title }));
+  if (isEventDay) {
+    titleWrap.append(
+      el('span', {
+        className: 'ag1-poster-num ag1-event-time',
+        text: startTime ?? '18:00',
+      }),
+    );
+  }
   li.append(dateChip, titleWrap);
   return li;
 }
 
 /**
- * Builds the vertical Schedule timeline grouped by phase on a marigold thread.
+ * Builds the invitation-style Schedule timeline grouped by phase on a marigold garland thread.
  * @param items Dated schedule items.
+ * @param startTime Optional 24h event start time shown in poster numerals on the event-day arch.
  * @returns Container element with phase groups and timelines.
  */
-export function buildSchedulePanel(items: readonly ScheduleItem[]): HTMLElement {
-  const wrap = el('div', { className: 'schedule-phases ag1-utsav-schedule' });
+export function buildSchedulePanel(
+  items: readonly ScheduleItem[],
+  startTime?: string,
+): HTMLElement {
+  const wrap = el('div', {
+    className: 'schedule-phases ag1-utsav-schedule ag1-invitation-schedule',
+  });
   for (const phase of PHASE_ORDER) {
     const group = items.filter((item) => item.phase === phase);
     if (group.length === 0) continue;
@@ -60,7 +79,7 @@ export function buildSchedulePanel(items: readonly ScheduleItem[]): HTMLElement 
     );
     const list = el('ol', { className: 'timeline ag1-marigold-timeline' });
     for (const item of group) {
-      list.append(buildScheduleItem(item, phase));
+      list.append(buildScheduleItem(item, phase, startTime));
     }
     section.append(list);
     wrap.append(section);
@@ -79,7 +98,7 @@ function buildInsightStrip(insights: BudgetInsights): HTMLElement {
     ['Largest share', `${insights.largestCategory} (${insights.largestPct.toFixed(1)}%)`, 'pie'],
   ];
   for (const [label, value, iconKind] of pairs) {
-    const item = el('div', { className: 'insight-item' });
+    const item = el('div', { className: 'insight-item ag1-arch-stat' });
     const dt = el('dt', { className: 'insight-label' });
     dt.append(statIcon(iconKind), el('span', { text: label }));
     item.append(dt, el('dd', { className: 'insight-value mono', text: value }));
@@ -169,6 +188,7 @@ export function buildBudgetPanel(plan: FinalPlan): HTMLElement {
   const insights = computeBudgetInsights(plan);
   wrap.append(
     buildInsightStrip(insights),
+    buildRangoliDonut(plan),
     buildBudgetBars(plan.budget, insights.total),
     buildBudgetTable(plan.budget, insights.total),
     buildMarketCheckCard(plan),
