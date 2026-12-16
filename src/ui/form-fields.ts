@@ -9,6 +9,7 @@ import { EVENT_TYPES, UI } from './constants';
 import { el } from './dom';
 import type { FormErrors } from './form-validate';
 import { addYearsIso, formatEventType, todayIso } from './format';
+import { buildIcon, occasionIconName } from './icons';
 
 /** References to all interactive controls and error slots inside the form. */
 export interface FormFields {
@@ -52,7 +53,16 @@ function buildSelectField() {
   for (const type of EVENT_TYPES) {
     select.append(el('option', { text: formatEventType(type), attrs: { value: type } }));
   }
-  const { wrap, errorEl } = buildFieldWrap('event-type', 'Event type', select);
+  const iconSlot = el('span', { className: 'select-icon-slot', attrs: { 'aria-hidden': 'true' } });
+  const syncIcon = (): void => {
+    iconSlot.replaceChildren(buildIcon(occasionIconName(select.value), 18));
+  };
+  syncIcon();
+  select.addEventListener('change', syncIcon);
+  const controlWrap = el('div', { className: 'select-with-icon' });
+  controlWrap.append(iconSlot, select);
+  const { wrap, errorEl } = buildFieldWrap('event-type', 'Event type', controlWrap);
+  select.setAttribute('aria-describedby', 'event-type-error');
   return { wrap, select, errorEl };
 }
 

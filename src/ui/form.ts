@@ -13,6 +13,7 @@ import { el } from './dom';
 import { buildFormElements, type FormFields } from './form-fields';
 import { type FormErrors, type RawEventForm, validateEventForm } from './form-validate';
 import { addDaysIso, todayIso } from './format';
+import { applyOccasionTheme, bindOccasionThemeToForm } from './occasion-theme';
 
 export type { FormErrors, RawEventForm };
 export { validateEventForm };
@@ -50,6 +51,8 @@ function readRawForm(fields: FormFields): RawEventForm {
 function populateFormValues(fields: FormFields, input: EventInput): void {
   const notes = input.notes ?? '';
   fields.eventType.value = input.eventType;
+  applyOccasionTheme(input.eventType);
+  fields.eventType.dispatchEvent(new Event('change'));
   fields.eventDate.value = input.eventDate;
   fields.budget.value = String(input.budget);
   fields.guests.value = String(input.guests);
@@ -110,7 +113,11 @@ function applyParsedBrief(
   parsed: ParsedBriefFields,
   origins: Partial<Record<ParsedBriefKey, 'parser' | 'ai'>>,
 ): void {
-  if (parsed.eventType) fields.eventType.value = parsed.eventType;
+  if (parsed.eventType) {
+    fields.eventType.value = parsed.eventType;
+    applyOccasionTheme(parsed.eventType);
+    fields.eventType.dispatchEvent(new Event('change'));
+  }
   if (parsed.eventDate) fields.eventDate.value = parsed.eventDate;
   if (parsed.budget !== undefined) fields.budget.value = String(parsed.budget);
   if (parsed.guests !== undefined) fields.guests.value = String(parsed.guests);
@@ -137,6 +144,7 @@ function wireFormListeners(
     setActivePlan(null);
     onSubmit(nextInput);
   });
+  bindOccasionThemeToForm(fields.eventType);
   fields.notes.addEventListener('input', () => {
     fields.counter.textContent = `${String(fields.notes.value.length)} / ${String(EVENT.maxNotesChars)}`;
   });
@@ -165,7 +173,11 @@ export function createEventForm(onSubmit: (input: EventInput) => void): EventFor
     className: 'panel form-panel',
     attrs: { 'aria-labelledby': 'form-heading' },
   });
-  const heading = el('h2', { className: 'sr-only', id: 'form-heading', text: 'Event details' });
+  const heading = el('h2', {
+    className: 'panel-heading form-title',
+    id: 'form-heading',
+    text: 'Tell us about your celebration',
+  });
   const { form, fields } = buildFormElements();
   const crewBox = createTellCrewBox({
     applyParsedFields: (parsed, origins) => {
