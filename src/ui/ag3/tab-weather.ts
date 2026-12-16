@@ -15,7 +15,7 @@ import { formatDateLong, isIsoDate } from '../../core/dates';
 import type { FinalPlan } from '../../core/types';
 import { clear, el, setCssVar } from '../dom';
 import type { ToolTab } from '../tools/types';
-import { buildCityForm, buildExternalLink, resolvePlanCity } from './shared';
+import { buildCityForm, buildExternalLink, buildMelaTabHeader, resolvePlanCity } from './shared';
 
 const PERCENT_SCALE = 100;
 const MIN_BAR_PCT = 8;
@@ -330,6 +330,12 @@ export function buildWeatherPanel(plan: FinalPlan): HTMLElement {
     });
   };
   wrap.append(
+    buildMelaTabHeader({
+      title: 'Weather & air odds',
+      subtitle: '10 years of real Open-Meteo rainfall, golden hour & Indian CPCB AQI',
+      icon: 'cloud-rain',
+      accent: 'peacock',
+    }),
     buildCityForm({
       id: 'ag3-weather-city',
       initialCity: activeCity,

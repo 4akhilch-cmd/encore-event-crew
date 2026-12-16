@@ -164,15 +164,21 @@ function buildMetaLine(icon: 'calendar' | 'map-pin', text: string, className: st
   return row;
 }
 
-function mountGuestView(guest: GuestPayload, root: HTMLElement): void {
-  const page = el('main', { className: 'ag3-guest-page' });
-  const card = el('article', { className: 'ag3-card ag3-guest-card ag3-invite-card' });
+function buildInviteFront(guest: GuestPayload, onFlip: () => void): HTMLElement {
+  const front = el('section', { className: 'ag3-flip-face ag3-flip-front ag3-invite-card' });
   const frame = el('div', { className: 'ag3-invite-frame' });
   const dateLabel = isIsoDate(guest.d) ? formatDateLong(guest.d) : guest.d;
   const timeLabel = formatClockMin(parseStartTimeMin(guest.s));
   const venueLabel = guest.v ? `${guest.v} · ${guest.c}` : guest.c;
+  const flipBtn = el('button', {
+    className: 'btn btn-primary ag3-flip-btn ag3-pill-btn',
+    text: 'Flip for directions, RSVP & QR ↻',
+    attrs: { type: 'button' },
+  });
+  flipBtn.addEventListener('click', onFlip);
 
-  card.append(
+  front.append(
+    el('span', { className: 'ag3-cusped-arch', attrs: { 'aria-hidden': 'true' } }),
     buildMandalaCorner('tl'),
     buildMandalaCorner('tr'),
     buildMandalaCorner('bl'),
@@ -193,9 +199,43 @@ function mountGuestView(guest: GuestPayload, root: HTMLElement): void {
   if (guest.n) {
     frame.append(el('p', { className: 'ag3-guest-notes', text: `Note / dress code: ${guest.n}` }));
   }
-  frame.append(buildGuestActions(guest));
-  card.append(frame);
-  page.append(card);
+  frame.append(flipBtn);
+  front.append(frame);
+  return front;
+}
+
+function buildInviteBack(guest: GuestPayload, onFlip: () => void): HTMLElement {
+  const back = el('section', { className: 'ag3-flip-face ag3-flip-back ag3-invite-card' });
+  const frame = el('div', { className: 'ag3-invite-frame ag3-invite-back-frame' });
+  const flipBtn = el('button', {
+    className: 'btn btn-secondary btn-compact ag3-pill-btn',
+    text: '← View invitation front',
+    attrs: { type: 'button' },
+  });
+  flipBtn.addEventListener('click', onFlip);
+  const qrUrl =
+    typeof window !== 'undefined' && window.location.href ? window.location.href : '#guest';
+  frame.append(
+    el('span', { className: 'ag3-invite-eyebrow', text: 'DIRECTIONS · RSVP · PASS QR' }),
+    el('h2', { className: 'ag3-subhead ag3-invite-back-title', text: guest.t }),
+    buildQrSvg(qrUrl, `QR code for ${guest.t} guest pass`),
+    buildGuestActions(guest),
+    flipBtn,
+  );
+  back.append(frame);
+  return back;
+}
+
+function mountGuestView(guest: GuestPayload, root: HTMLElement): void {
+  const page = el('main', { className: 'ag3-guest-page' });
+  const scene = el('div', { className: 'ag3-flip-scene' });
+  const card = el('article', { className: 'ag3-guest-card ag3-flip-card' });
+  const toggleFlip = (): void => {
+    card.classList.toggle('is-flipped');
+  };
+  card.append(buildInviteFront(guest, toggleFlip), buildInviteBack(guest, toggleFlip));
+  scene.append(card);
+  page.append(scene);
   clear(root);
   root.append(page);
 }

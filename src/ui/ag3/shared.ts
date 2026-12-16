@@ -6,6 +6,7 @@
 import type { FinalPlan } from '../../core/types';
 import { clear, el } from '../dom';
 import { hashEventInput } from '../format';
+import { buildArchIconBadge, type UtsavIconName } from './icons';
 
 /** Default Indian city when `plan.input.city` is absent. */
 export const DEFAULT_CITY = 'Hyderabad';
@@ -269,4 +270,29 @@ export function buildCityForm(options: {
   });
   form.append(label, input, submit);
   return form;
+}
+
+/**
+ * Builds a Mela tool-tab header with an arch-framed icon and subtle colour-coded
+ * section wall tint.
+ *
+ * @param options - Title, subtitle, icon key, and wall accent key.
+ * @returns Styled header element.
+ */
+export function buildMelaTabHeader(options: {
+  readonly title: string;
+  readonly subtitle: string;
+  readonly icon: UtsavIconName;
+  readonly accent: 'peacock' | 'sindoor' | 'marigold' | 'rani' | 'mehendi';
+}): HTMLElement {
+  const header = el('header', {
+    className: `mela-tab-header mela-wall-${options.accent}`,
+  });
+  const textWrap = el('div', { className: 'mela-tab-header-text' });
+  textWrap.append(
+    el('h3', { className: 'mela-tab-title', text: options.title }),
+    el('p', { className: 'ag3-muted', text: options.subtitle }),
+  );
+  header.append(buildArchIconBadge(options.icon, `mela-arch-${options.accent}`), textWrap);
+  return header;
 }

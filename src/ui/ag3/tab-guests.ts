@@ -24,6 +24,7 @@ import { formatRupees } from '../format';
 import type { ToolTab } from '../tools/types';
 import {
   buildExternalLink,
+  buildMelaTabHeader,
   buildWhatsAppUrl,
   planStorageKey,
   readLocalJson,
@@ -447,6 +448,12 @@ export function buildGuestsPanel(plan: FinalPlan): HTMLElement {
     csvBtn,
   );
   wrap.append(
+    buildMelaTabHeader({
+      title: 'Guests, RSVPs & plate counts',
+      subtitle: 'Track confirmed heads, diet splits, wedding functions & catering impact',
+      icon: 'users',
+      accent: 'rani',
+    }),
     inviteBar,
     buildAddGuestForm(store.addOne),
     buildBulkPasteBox(store.addBulk),

@@ -22,6 +22,7 @@ import type { ToolTab } from '../tools/types';
 import {
   buildCityForm,
   buildExternalLink,
+  buildMelaTabHeader,
   buildWhatsAppUrl,
   planStorageKey,
   readLocalJson,
@@ -260,6 +261,13 @@ function buildOsmCredit(): HTMLElement {
   return credit;
 }
 
+const VENDORS_HEADER = {
+  title: 'Nearby vendors & quote tracker',
+  subtitle: 'Real OpenStreetMap venues, caterers & decorators plus live quote tracking',
+  icon: 'store' as const,
+  accent: 'marigold' as const,
+};
+
 /**
  * Builds the "Vendors" Results tab panel.
  *
@@ -285,16 +293,18 @@ export function buildVendorsPanel(plan: FinalPlan): HTMLElement {
     });
     loadVendorResults({ host: results, plan, city, category, isCurrent: () => token === seq });
   };
+  const cityForm = buildCityForm({
+    id: 'ag3-vendor-city',
+    initialCity: city,
+    buttonLabel: 'Find vendors',
+    onSubmit: (next) => {
+      city = next;
+      refresh();
+    },
+  });
   wrap.append(
-    buildCityForm({
-      id: 'ag3-vendor-city',
-      initialCity: city,
-      buttonLabel: 'Find vendors',
-      onSubmit: (next) => {
-        city = next;
-        refresh();
-      },
-    }),
+    buildMelaTabHeader(VENDORS_HEADER),
+    cityForm,
     pills,
     results,
     buildOsmCredit(),

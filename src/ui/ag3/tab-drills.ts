@@ -9,7 +9,7 @@ import type { FinalPlan } from '../../core/types';
 import { el } from '../dom';
 import { formatRupees } from '../format';
 import type { ToolTab } from '../tools/types';
-import { buildMessageActions } from './shared';
+import { buildMessageActions, buildMelaTabHeader } from './shared';
 
 function buildAffectedList(title: string, items: readonly string[]): HTMLElement | null {
   if (items.length === 0) return null;
@@ -104,9 +104,11 @@ function buildDrillCard(drill: DrillResult): HTMLElement {
 export function buildDrillsPanel(plan: FinalPlan): HTMLElement {
   const wrap = el('div', { className: 'ag3-panel ag3-drills-panel' });
   wrap.append(
-    el('p', {
-      className: 'ag3-muted',
-      text: 'Flip any index card to stress-test your budget, contingency, and crew response.',
+    buildMelaTabHeader({
+      title: 'Plan B drills',
+      subtitle: 'Flip any index card to stress-test your budget, contingency, and crew response.',
+      icon: 'shield',
+      accent: 'sindoor',
     }),
   );
   const grid = el('div', { className: 'ag3-drill-grid' });

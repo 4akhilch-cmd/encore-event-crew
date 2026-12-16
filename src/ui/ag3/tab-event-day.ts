@@ -22,7 +22,12 @@ import {
 import { clear, el } from '../dom';
 import { formatIsoDate, hashEventInput } from '../format';
 import type { ToolTab } from '../tools/types';
-import { buildExternalLink, copyTextWithStatus, resolvePlanCity } from './shared';
+import {
+  buildExternalLink,
+  buildMelaTabHeader,
+  copyTextWithStatus,
+  resolvePlanCity,
+} from './shared';
 import { buildQrSvg } from './view-guest';
 
 const GUEST_HIGHLIGHT_COUNT = 4;
@@ -224,6 +229,24 @@ function buildCrewLinksCard(plan: FinalPlan): HTMLElement {
   return card;
 }
 
+function buildRunSheetList(sheet: readonly RunSheetItem[]): HTMLOListElement {
+  const list = el('ol', { className: 'ag3-runsheet-list' });
+  for (const item of sheet) {
+    const li = el('li', { className: 'ag3-runsheet-item' });
+    li.append(
+      el('span', { className: 'mono ag3-runsheet-time', text: formatClockMin(item.startMin) }),
+      el('strong', { text: item.title }),
+      el('span', {
+        className: 'ag3-badge mono',
+        text: `${String(item.durationMin)}m · ${item.owner}`,
+      }),
+      el('span', { className: 'ag3-muted', text: item.cue }),
+    );
+    list.append(li);
+  }
+  return list;
+}
+
 /**
  * Builds the "Event day" Results tab panel.
  *
@@ -243,23 +266,19 @@ export function buildEventDayPanel(plan: FinalPlan): HTMLElement {
       text: `Minute-by-minute cues for ${String(plan.input.guests)} guests. Open full-screen live mode on a laptop or tablet on event day.`,
     }),
     actions,
+    buildRunSheetList(sheet),
   );
-  const list = el('ol', { className: 'ag3-runsheet-list' });
-  for (const item of sheet) {
-    const li = el('li', { className: 'ag3-runsheet-item' });
-    li.append(
-      el('span', { className: 'mono ag3-runsheet-time', text: formatClockMin(item.startMin) }),
-      el('strong', { text: item.title }),
-      el('span', {
-        className: 'ag3-badge mono',
-        text: `${String(item.durationMin)}m · ${item.owner}`,
-      }),
-      el('span', { className: 'ag3-muted', text: item.cue }),
-    );
-    list.append(li);
-  }
-  liveCard.append(list);
-  wrap.append(liveCard, buildCrewLinksCard(plan), buildGuestQrCard(plan, sheet));
+  wrap.append(
+    buildMelaTabHeader({
+      title: 'Event-day command & guest pass',
+      subtitle: 'Big-screen live run-sheet, role crew links & printable guest QR pass',
+      icon: 'clock',
+      accent: 'marigold',
+    }),
+    liveCard,
+    buildCrewLinksCard(plan),
+    buildGuestQrCard(plan, sheet),
+  );
   return wrap;
 }
 

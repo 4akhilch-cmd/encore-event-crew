@@ -7,7 +7,7 @@ import { buildWhatsAppKit, type WhatsAppLang, type WhatsAppMessage } from '../..
 import type { FinalPlan } from '../../core/types';
 import { clear, el } from '../dom';
 import type { ToolTab } from '../tools/types';
-import { buildMessageActions } from './shared';
+import { buildMessageActions, buildMelaTabHeader } from './shared';
 
 function buildMessageCard(msg: WhatsAppMessage): HTMLElement {
   const card = el('article', { className: 'ag3-card ag3-wa-card' });
@@ -74,7 +74,16 @@ export function buildWhatsAppPanel(plan: FinalPlan): HTMLElement {
     }
   };
 
-  wrap.append(toggleBar, grid);
+  wrap.append(
+    buildMelaTabHeader({
+      title: 'WhatsApp kit',
+      subtitle: 'Ready-to-send English and Hinglish messages for guests and vendors',
+      icon: 'message-circle',
+      accent: 'mehendi',
+    }),
+    toggleBar,
+    grid,
+  );
   render();
   return wrap;
 }
