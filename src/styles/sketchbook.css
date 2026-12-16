@@ -41,6 +41,12 @@ html[data-theme='dark'] .stamp-reject {
     0 0 12px var(--pen-glow);
 }
 
+html[data-theme='dark'] select,
+html[data-theme='dark'] option {
+  background-color: var(--paper-card);
+  color: var(--ink);
+}
+
 ::selection {
   background: var(--highlighter-soft);
   color: var(--ink);
