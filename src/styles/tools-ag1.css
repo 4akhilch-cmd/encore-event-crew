@@ -963,22 +963,145 @@
 }
 
 .ag1-mkt-within {
-  border-color: var(--blue-ink);
-  color: var(--blue-ink);
+  background: var(--mehendi-tint, rgba(21, 128, 61, 0.1));
+  border-color: var(--mehendi, #15803d);
+  color: var(--mehendi, #15803d);
 }
 
 .ag1-mkt-below {
-  background: var(--pen-tint);
-  border-color: var(--pen);
-  color: var(--pen-text);
+  background: var(--marigold-tint, rgba(245, 158, 11, 0.14));
+  border-color: var(--marigold, #d97706);
+  color: var(--ink);
 }
 
 .ag1-mkt-above {
-  background: var(--highlighter-soft);
+  background: var(--sindoor-tint, rgba(220, 38, 38, 0.1));
+  border-color: var(--sindoor, #dc2626);
+  color: var(--sindoor, #dc2626);
 }
 
 .ag1-mkt-no-data {
+  background: var(--surface, var(--paper));
+  border-color: var(--border, var(--ink-line));
   color: var(--muted);
+}
+
+.ag1-market-source-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.28rem;
+  font-weight: 600;
+}
+
+.ag1-utsav-icon {
+  flex: 0 0 auto;
+  vertical-align: middle;
+}
+
+/* ── B1: Utsav schedule timeline ─────────────────────────────────────────── */
+.ag1-utsav-schedule {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.ag1-phase-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.25rem 0.75rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  border: 1.5px solid transparent;
+  margin-block-end: var(--space-2);
+}
+
+.ag1-phase-pill--planning {
+  background: var(--peacock-tint, rgba(14, 116, 144, 0.12));
+  border-color: var(--peacock, #0e7490);
+  color: var(--peacock, #0e7490);
+}
+
+.ag1-phase-pill--booking {
+  background: var(--marigold-tint, rgba(245, 158, 11, 0.15));
+  border-color: var(--marigold, #d97706);
+  color: var(--ink);
+}
+
+.ag1-phase-pill--final-week {
+  background: var(--mehendi-tint, rgba(21, 128, 61, 0.12));
+  border-color: var(--mehendi, #15803d);
+  color: var(--mehendi, #15803d);
+}
+
+.ag1-phase-pill--event-day {
+  background: var(--rani-tint, rgba(217, 70, 118, 0.14));
+  border-color: var(--rani, #be185d);
+  color: var(--rani, #be185d);
+}
+
+.ag1-marigold-timeline {
+  position: relative;
+  display: grid;
+  gap: var(--space-2);
+  padding-inline-start: 1.35rem;
+  border-inline-start: 3px solid var(--marigold, #f59e0b);
+}
+
+.ag1-timeline-item {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md, 10px);
+  background: var(--surface, var(--paper));
+  border: 1px solid var(--border, var(--ink-line));
+  box-shadow: var(--shadow-warm, 0 2px 8px rgba(120, 53, 15, 0.07));
+}
+
+.ag1-timeline-bead {
+  position: absolute;
+  inset-inline-start: calc(-1.35rem - 7px);
+  inline-size: 11px;
+  block-size: 11px;
+  border-radius: 999px;
+  background: var(--marigold, #f59e0b);
+  border: 2px solid var(--paper);
+}
+
+.ag1-date-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.18rem 0.55rem;
+  border-radius: 999px;
+  background: var(--paper-alt, rgba(245, 158, 11, 0.08));
+  border: 1px solid var(--border, var(--ink-line));
+  font-size: 0.78rem;
+}
+
+.ag1-event-day-card {
+  position: relative;
+  overflow: hidden;
+  padding: var(--space-3);
+  border-radius: var(--radius-md, 12px);
+  background: var(--rani-tint, rgba(217, 70, 118, 0.08));
+  border: 1.5px solid var(--rani, #be185d);
+  box-shadow: var(--shadow-warm, 0 4px 14px rgba(190, 24, 93, 0.1));
+}
+
+.ag1-toran-mini {
+  block-size: 6px;
+  margin: calc(var(--space-3) * -1) calc(var(--space-3) * -1) var(--space-2);
+  background: repeating-linear-gradient(
+    90deg,
+    var(--marigold, #f59e0b) 0 12px,
+    var(--rani, #be185d) 12px 24px,
+    var(--mehendi, #15803d) 24px 36px
+  );
 }
 
 .ag1-mkt-warn {

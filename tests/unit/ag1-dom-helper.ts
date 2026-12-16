@@ -167,6 +167,7 @@ export function installFakeDom(): () => void {
   };
   (globalThis as Record<string, unknown>)['document'] = {
     createElement: (tag: string) => new FakeElement(tag),
+    createElementNS: (_ns: string, tag: string) => new FakeElement(tag),
   };
   (globalThis as Record<string, unknown>)['window'] = {
     matchMedia: () => ({ matches: true }),

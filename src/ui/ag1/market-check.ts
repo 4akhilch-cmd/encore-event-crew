@@ -13,6 +13,7 @@ import {
 import type { FinalPlan } from '../../core/types';
 import { el, scrollRegion } from '../dom';
 import { formatRupees } from '../format';
+import { externalLinkIcon } from './utsav-icons';
 
 const STATUS_LABELS: Readonly<Record<MarketCheckStatus, string>> = {
   within: 'Within range',
@@ -24,18 +25,17 @@ const STATUS_LABELS: Readonly<Record<MarketCheckStatus, string>> = {
 function buildSourceCell(line: MarketLineCheck): HTMLElement {
   const sourceTd = el('td');
   if (line.sourceUrl && line.sourceName) {
-    sourceTd.append(
-      el('a', {
-        className: 'ag1-fix-link',
-        text: 'source',
-        attrs: {
-          href: line.sourceUrl,
-          target: '_blank',
-          rel: 'noopener noreferrer',
-          'aria-label': `${line.sourceName} (opens in new tab)`,
-        },
-      }),
-    );
+    const anchor = el('a', {
+      className: 'ag1-fix-link ag1-source-link',
+      attrs: {
+        href: line.sourceUrl,
+        target: '_blank',
+        rel: 'noopener noreferrer',
+        'aria-label': `${line.sourceName} (opens in new tab)`,
+      },
+    });
+    anchor.append(el('span', { text: 'source' }), externalLinkIcon());
+    sourceTd.append(anchor);
   } else {
     sourceTd.textContent = '—';
   }

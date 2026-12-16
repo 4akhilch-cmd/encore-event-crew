@@ -1,44 +1,66 @@
 /**
  * @module ui/tab-schedule-budget
- * Pure DOM builders for the Schedule timeline tab and the Budget split tab
- * (including the per-guest / contingency / largest-category insight strip).
+ * Pure DOM builders for the Schedule timeline tab (marigold thread, coloured
+ * phase pills, calendar chips, event-day celebration card) and the Budget tab
+ * (3 stat cards with icons, Utsav palette bars, 1px ledger table, Market check).
  */
 import { formatDateLong, isIsoDate } from '../core/dates';
-import type { BudgetLine, FinalPlan, ScheduleItem } from '../core/types';
+import type { BudgetLine, FinalPlan, ScheduleItem, SchedulePhase } from '../core/types';
+import { buildMarketCheckCard } from './ag1/market-check';
+import { calendarIcon, sparklesIcon, statIcon } from './ag1/utsav-icons';
 import { PHASE_LABELS, PHASE_ORDER, UI } from './constants';
 import { el, scrollRegion, setCssVar } from './dom';
 import { formatRupees } from './format';
 import { type BudgetInsights, computeBudgetInsights } from './insights';
-import { buildMarketCheckCard } from './ag1/market-check';
 
 function safeFormatDate(iso: string): string {
   return isIsoDate(iso) ? formatDateLong(iso) : iso;
 }
 
+function buildScheduleItem(item: ScheduleItem, phase: SchedulePhase): HTMLElement {
+  const isEventDay = phase === 'event-day';
+  const li = el('li', {
+    className: `timeline-item ag1-tl-item ${isEventDay ? 'ag1-event-day-card' : ''}`,
+  });
+  const dateChip = el('span', { className: 'ag1-date-chip' });
+  dateChip.append(
+    calendarIcon(),
+    el('time', {
+      className: 'timeline-date',
+      text: safeFormatDate(item.date),
+      attrs: { datetime: item.date },
+    }),
+  );
+  const titleWrap = el('span', { className: 'ag1-tl-title-wrap' });
+  if (isEventDay) {
+    const toran = el('span', { className: 'ag1-toran-mini', attrs: { 'aria-hidden': 'true' } });
+    titleWrap.append(toran, sparklesIcon());
+  }
+  titleWrap.append(el('span', { className: 'timeline-title', text: item.title }));
+  li.append(dateChip, titleWrap);
+  return li;
+}
+
 /**
- * Builds the vertical Schedule timeline grouped by phase.
+ * Builds the vertical Schedule timeline grouped by phase on a marigold thread.
  * @param items Dated schedule items.
  * @returns Container element with phase groups and timelines.
  */
 export function buildSchedulePanel(items: readonly ScheduleItem[]): HTMLElement {
-  const wrap = el('div', { className: 'schedule-phases' });
+  const wrap = el('div', { className: 'schedule-phases ag1-utsav-schedule' });
   for (const phase of PHASE_ORDER) {
     const group = items.filter((item) => item.phase === phase);
     if (group.length === 0) continue;
-    const section = el('section', { className: 'phase-group' });
-    section.append(el('h3', { className: 'phase-title', text: PHASE_LABELS[phase] }));
-    const list = el('ol', { className: 'timeline' });
+    const section = el('section', { className: `phase-group phase-${phase}` });
+    section.append(
+      el('h3', {
+        className: `phase-title ag1-phase-pill ag1-phase-${phase}`,
+        text: PHASE_LABELS[phase],
+      }),
+    );
+    const list = el('ol', { className: 'timeline ag1-marigold-timeline' });
     for (const item of group) {
-      const li = el('li', { className: 'timeline-item' });
-      li.append(
-        el('time', {
-          className: 'timeline-date',
-          text: safeFormatDate(item.date),
-          attrs: { datetime: item.date },
-        }),
-        el('span', { className: 'timeline-title', text: item.title }),
-      );
-      list.append(li);
+      list.append(buildScheduleItem(item, phase));
     }
     section.append(list);
     wrap.append(section);
@@ -51,29 +73,32 @@ function buildInsightStrip(insights: BudgetInsights): HTMLElement {
     className: 'insight-strip',
     attrs: { 'aria-label': 'Budget insights' },
   });
-  const pairs: readonly [string, string][] = [
-    ['Per guest', formatRupees(insights.perGuest)],
-    ['Contingency', `${insights.contingencyPct.toFixed(1)}%`],
-    ['Largest share', `${insights.largestCategory} (${insights.largestPct.toFixed(1)}%)`],
+  const pairs: readonly [string, string, 'guest' | 'shield' | 'pie'][] = [
+    ['Per guest', formatRupees(insights.perGuest), 'guest'],
+    ['Contingency', `${insights.contingencyPct.toFixed(1)}%`, 'shield'],
+    ['Largest share', `${insights.largestCategory} (${insights.largestPct.toFixed(1)}%)`, 'pie'],
   ];
-  for (const [label, value] of pairs) {
+  for (const [label, value, iconKind] of pairs) {
     const item = el('div', { className: 'insight-item' });
-    item.append(
-      el('dt', { className: 'insight-label', text: label }),
-      el('dd', { className: 'insight-value mono', text: value }),
-    );
+    const dt = el('dt', { className: 'insight-label' });
+    dt.append(statIcon(iconKind), el('span', { text: label }));
+    item.append(dt, el('dd', { className: 'insight-value mono', text: value }));
     strip.append(item);
   }
   return strip;
 }
 
+const UTSAV_PALETTE_COUNT = 5;
+
 function buildBudgetBars(lines: readonly BudgetLine[], total: number): HTMLElement {
   const list = el('ul', { className: 'budget-bars', attrs: { 'aria-label': 'Budget shares' } });
   const safeTotal = total > 0 ? total : 1;
-  for (const line of lines) {
+  lines.forEach((line, idx) => {
     const rawPct = (line.amount / safeTotal) * UI.percentMultiplier;
     const pct = Math.max(0, Math.min(UI.percentMultiplier, rawPct));
-    const row = el('li', { className: 'budget-bar-row' });
+    const row = el('li', {
+      className: `budget-bar-row ag1-utsav-bar-${String(idx % UTSAV_PALETTE_COUNT)}`,
+    });
     const head = el('div', { className: 'budget-bar-head' });
     head.append(
       el('span', { className: 'budget-bar-cat', text: line.category }),
@@ -88,7 +113,7 @@ function buildBudgetBars(lines: readonly BudgetLine[], total: number): HTMLEleme
     track.append(fill);
     row.append(head, track);
     list.append(row);
-  }
+  });
   return list;
 }
 
@@ -109,7 +134,7 @@ function buildBudgetTableBody(lines: readonly BudgetLine[], safeTotal: number): 
 }
 
 function buildBudgetTable(lines: readonly BudgetLine[], total: number): HTMLElement {
-  const scrollWrap = scrollRegion('Budget table');
+  const wrap = scrollRegion('Budget breakdown table');
   const table = el('table', { className: 'budget-table' });
   const thead = el('thead');
   const headRow = el('tr');
@@ -129,12 +154,13 @@ function buildBudgetTable(lines: readonly BudgetLine[], total: number): HTMLElem
   );
   tfoot.append(totalRow);
   table.append(thead, buildBudgetTableBody(lines, total > 0 ? total : 1), tfoot);
-  scrollWrap.append(table);
-  return scrollWrap;
+  wrap.append(table);
+  return wrap;
 }
 
 /**
- * Builds the Budget tab panel with insight strip, horizontal bars, and exact-sum table.
+ * Builds the Budget tab panel with 3 stat cards, Utsav bars, 1px ledger table,
+ * and Market check card.
  * @param plan Finished event plan.
  * @returns Budget panel container element.
  */
