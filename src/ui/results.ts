@@ -9,6 +9,7 @@ import type { FinalPlan, Source } from '../core/types';
 import { createTourButton } from './ag1/tour';
 import { buildCockpitSection } from './ag2/cockpit';
 import { applyDemoDeepLink } from './ag2/demo-deep-link';
+import { buildCrewVerdictStrip } from './ag2/verdict';
 import { WORKSTREAM_LABELS, WORKSTREAMS } from './constants';
 import { clear, el, revealSection } from './dom';
 import { formatEventType, formatRupees } from './format';
@@ -127,7 +128,8 @@ export function createResultsView(): ResultsViewHandle {
       const tabsWrap = el('div', { className: 'tablist-wrap' });
       tabsWrap.append(groupNav, tablist);
       const cockpit = buildCockpitSection(plan);
-      section.append(topRow, buildSummaryStrip(plan), cockpit, tabsWrap, panelsWrap);
+      const verdict = buildCrewVerdictStrip(plan);
+      section.append(topRow, buildSummaryStrip(plan), verdict, cockpit, tabsWrap, panelsWrap);
       section.classList.remove('is-hidden');
       const hash = typeof window === 'undefined' ? '' : window.location.hash;
       if (!applyDemoDeepLink(hash, section)) {
