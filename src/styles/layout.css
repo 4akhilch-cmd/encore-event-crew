@@ -46,12 +46,6 @@
 .brand-tag {
   padding: 0 0 0 var(--space-3);
   border-left: 1px solid var(--border-strong);
-  font-family: var(--font-sans);
-  font-size: 0.72rem;
-  font-weight: 600;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--muted);
 }
 
 .brand-bar .theme-toggle {
@@ -76,6 +70,145 @@
   color: var(--text-secondary);
   max-width: 52ch;
   line-height: 1.55;
+}
+
+/* ── E2: Sticky 4-step editorial stepper (reserves height, CLS = 0) ───────── */
+.editorial-stepper {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: var(--bg);
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border-strong);
+  margin-bottom: var(--space-6);
+}
+
+.stepper-inner {
+  min-height: 54px;
+  display: flex;
+  align-items: center;
+}
+
+.stepper-mobile-toggle {
+  display: none;
+}
+
+.stepper-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+
+.stepper-item {
+  display: flex;
+}
+
+.stepper-btn {
+  width: 100%;
+  min-height: 52px;
+  padding: var(--space-2) var(--space-3);
+  display: inline-flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: var(--space-2);
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: var(--muted);
+}
+
+.stepper-num {
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  font-weight: 600;
+  color: var(--gold);
+}
+
+.stepper-label {
+  font-family: var(--font-sans);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.stepper-btn.is-current {
+  color: var(--primary);
+  border-bottom-color: var(--primary);
+}
+
+.stepper-btn.is-current .stepper-num {
+  color: var(--primary);
+}
+
+.stepper-btn.is-completed {
+  color: var(--text);
+}
+
+.stepper-btn.is-disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.stepper-progress-track {
+  height: 2px;
+  background: var(--border);
+  width: 100%;
+}
+
+.stepper-progress-fill {
+  display: block;
+  height: 100%;
+  width: var(--step-pct, 25%);
+  background: var(--primary);
+  transition: width 240ms var(--ease-out);
+}
+
+@media (max-width: 720px) {
+  .stepper-inner {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .stepper-mobile-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    min-height: 48px;
+    padding: var(--space-2) 0;
+    border: 0;
+    background: transparent;
+    color: var(--text);
+    font-family: var(--font-sans);
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    cursor: pointer;
+  }
+
+  .stepper-list {
+    display: none;
+    grid-template-columns: 1fr;
+    padding-bottom: var(--space-2);
+    border-top: 1px solid var(--border);
+  }
+
+  .stepper-list.is-open {
+    display: grid;
+  }
+
+  .stepper-btn {
+    justify-content: flex-start;
+    min-height: 44px;
+    border-bottom: 0;
+  }
 }
 
 /* ── Panels ───────────────────────────────────────────────────────────────── */

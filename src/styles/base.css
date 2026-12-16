@@ -167,7 +167,10 @@ html[data-theme='dark'] body {
 /* ── Shared small-caps editorial labels ───────────────────────────────────── */
 .section-eyebrow,
 .phase-title,
-.poster-eyebrow {
+.poster-eyebrow,
+.field-label,
+.brand-tag,
+.step-kicker {
   font-family: var(--font-sans);
   font-size: 0.72rem;
   font-weight: 600;
