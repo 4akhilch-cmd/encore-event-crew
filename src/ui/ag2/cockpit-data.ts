@@ -8,6 +8,7 @@ import { evaluateDateCheck } from '../../core/ag1/date-check';
 import { evaluatePlanHealth } from '../../core/ag1/health';
 import { runBudgetMonteCarlo } from '../../core/ag1/monte-carlo';
 import { evaluatePermissions } from '../../core/ag1/permissions';
+import { estimateSeasonalWeather } from '../../core/ag1/season-estimate';
 import type { ClimateSummary } from '../../core/ag3/climate';
 import { type GuestRecord, summarizeGuests } from '../../core/ag3/guests';
 import { summarizeQuotes } from '../../core/ag3/vendors';
@@ -145,13 +146,17 @@ function buildHealthAndBudgetTiles(plan: FinalPlan): readonly CockpitKpi[] {
 
 function buildWeatherTile(plan: FinalPlan, climate: ClimateSummary | null | undefined): CockpitKpi {
   if (!climate) {
+    const est = estimateSeasonalWeather(plan.input.city, plan.input.eventDate);
     return {
       id: 'rain-odds',
       label: 'Rain odds',
-      valueText: '—',
-      subtext: 'Check 10-yr rainfall for your date',
+      valueText: `~${String(est.percent)}%`,
+      numericTarget: est.percent,
+      numericSuffix: '%',
+      subtext: `${est.cityLabel} · Seasonal estimate`,
       targetTab: 'weather',
-      actionLabel: 'Check weather',
+      barPct: est.percent,
+      badge: 'ESTIMATE',
     };
   }
   const pct = Math.round(climate.rainChancePct);
@@ -162,7 +167,7 @@ function buildWeatherTile(plan: FinalPlan, climate: ClimateSummary | null | unde
     valueText: `${String(pct)}%`,
     numericTarget: pct,
     numericSuffix: '%',
-    subtext: `${cityLabel} · 10-yr Open-Meteo`,
+    subtext: `${cityLabel} · Historical 2016-2025`,
     targetTab: 'weather',
     barPct: pct,
   };

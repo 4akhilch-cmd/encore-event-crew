@@ -3,8 +3,8 @@
  * Pure geometry, colour-token mapping, compact rupee formatting, and market-band
  * status helpers for the Rangoli Budget interactive visualization.
  */
-import type { BudgetLine, EventInput } from '../types';
-import { checkBudgetAgainstMarket, type MarketStatus } from './market-rates';
+import type { BudgetLine, FinalPlan } from '../types';
+import { checkBudgetAgainstMarket } from './market-rates';
 
 const FULL_CIRCLE = Math.PI * 2;
 const START_ANGLE = -Math.PI / 2;
@@ -12,6 +12,9 @@ const PETAL_GAP_RAD = 0.04;
 const LAKH = 100_000;
 const THOUSAND = 1_000;
 const PERCENT = 100;
+
+/** Market status band for a Rangoli petal. */
+export type RangoliMarketStatus = 'within' | 'below' | 'above' | 'no-data';
 
 /** Ordered Mela festive palette tokens (no custom or purple/indigo colours). */
 export const RANGOLI_TOKENS: readonly string[] = [
@@ -38,7 +41,7 @@ export interface RangoliSegment {
   readonly startAngle: number;
   readonly endAngle: number;
   readonly color: string;
-  readonly marketStatus: MarketStatus;
+  readonly marketStatus: RangoliMarketStatus;
   readonly marketRangeShort: string | null;
   readonly detailText: string;
 }
@@ -76,6 +79,17 @@ export function polarPoint(
   return [cx + radius * Math.cos(angle), cy + radius * Math.sin(angle)];
 }
 
+function insetArcSpan(
+  startAngle: number,
+  endAngle: number,
+): { readonly a0: number; readonly a1: number; readonly largeArc: number } {
+  const span = endAngle - startAngle;
+  const inset = span > PETAL_GAP_RAD * 4 ? PETAL_GAP_RAD : 0;
+  const a0 = startAngle + inset;
+  const a1 = endAngle - inset;
+  return { a0, a1, largeArc: a1 - a0 > Math.PI ? 1 : 0 };
+}
+
 /** Builds a pointed lotus-petal SVG path between `innerR` and `outerR`. */
 export function buildPetalPath(opts: {
   readonly cx: number;
@@ -85,17 +99,13 @@ export function buildPetalPath(opts: {
   readonly startAngle: number;
   readonly endAngle: number;
 }): string {
-  const span = opts.endAngle - opts.startAngle;
-  const inset = span > PETAL_GAP_RAD * 4 ? PETAL_GAP_RAD : 0;
-  const a0 = opts.startAngle + inset;
-  const a1 = opts.endAngle - inset;
+  const { a0, a1, largeArc } = insetArcSpan(opts.startAngle, opts.endAngle);
   const mid = (a0 + a1) / 2;
   const [ix0, iy0] = polarPoint(opts.cx, opts.cy, opts.innerR, a0);
   const [ox0, oy0] = polarPoint(opts.cx, opts.cy, opts.outerR - 14, a0);
   const [tipX, tipY] = polarPoint(opts.cx, opts.cy, opts.outerR + 8, mid);
   const [ox1, oy1] = polarPoint(opts.cx, opts.cy, opts.outerR - 14, a1);
   const [ix1, iy1] = polarPoint(opts.cx, opts.cy, opts.innerR, a1);
-  const largeArc = a1 - a0 > Math.PI ? 1 : 0;
   return [
     `M ${ix0.toFixed(1)} ${iy0.toFixed(1)}`,
     `L ${ox0.toFixed(1)} ${oy0.toFixed(1)}`,
@@ -114,13 +124,9 @@ export function buildOuterArcPath(opts: {
   readonly startAngle: number;
   readonly endAngle: number;
 }): string {
-  const span = opts.endAngle - opts.startAngle;
-  const inset = span > PETAL_GAP_RAD * 4 ? PETAL_GAP_RAD : 0;
-  const a0 = opts.startAngle + inset;
-  const a1 = opts.endAngle - inset;
+  const { a0, a1, largeArc } = insetArcSpan(opts.startAngle, opts.endAngle);
   const [x0, y0] = polarPoint(opts.cx, opts.cy, opts.radius, a0);
   const [x1, y1] = polarPoint(opts.cx, opts.cy, opts.radius, a1);
-  const largeArc = a1 - a0 > Math.PI ? 1 : 0;
   return `M ${x0.toFixed(1)} ${y0.toFixed(1)} A ${String(opts.radius)} ${String(opts.radius)} 0 ${String(largeArc)} 1 ${x1.toFixed(1)} ${y1.toFixed(1)}`;
 }
 
@@ -129,13 +135,13 @@ export function buildOuterArcPath(opts: {
  * annotations for a budget split.
  */
 export function buildRangoliSegments(
-  input: Pick<EventInput, 'city' | 'guests'>,
+  plan: FinalPlan,
   lines: readonly BudgetLine[],
   formatAmount: (n: number) => string,
 ): readonly RangoliSegment[] {
   const total = lines.reduce((sum, l) => sum + Math.max(0, l.amount), 0);
   const safeTotal = total > 0 ? total : 1;
-  const market = checkBudgetAgainstMarket({ input: input as EventInput, budget: lines });
+  const market = checkBudgetAgainstMarket({ ...plan, budget: lines });
   let angle = START_ANGLE;
   return lines.map((line, index) => {
     const share = Math.max(0, line.amount) / safeTotal;
@@ -145,7 +151,7 @@ export function buildRangoliSegments(
     angle = endAngle;
     const pct = share * PERCENT;
     const mkt = market.lines[index];
-    const marketStatus: MarketStatus = mkt ? mkt.status : 'no-data';
+    const marketStatus: RangoliMarketStatus = mkt?.status ?? 'no-data';
     const marketRangeShort =
       mkt?.scaledLow !== undefined && mkt.scaledHigh !== undefined
         ? formatCompactRange(mkt.scaledLow, mkt.scaledHigh)

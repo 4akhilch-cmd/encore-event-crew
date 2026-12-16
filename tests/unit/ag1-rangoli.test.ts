@@ -8,6 +8,28 @@ import {
   polarPoint,
   RANGOLI_TOKENS,
 } from '../../src/core/ag1/rangoli-math';
+import type { FinalPlan } from '../../src/core/types';
+
+function makePlan(city: string | undefined, guests: number): FinalPlan {
+  return {
+    input: {
+      eventType: 'wedding',
+      eventDate: '2027-02-14',
+      today: '2026-12-16',
+      guests,
+      budget: 450_000,
+      city,
+    },
+    mastermind: { summary: 'Test', tasks: [] },
+    schedule: [],
+    budget: [],
+    checklist: [],
+    events: [],
+    repaired: [],
+    rounds: { schedule: 1, budget: 1, checklist: 1 },
+    source: 'fallback',
+  };
+}
 
 describe('core/ag1/rangoli-math', () => {
   it('formats compact rupees and ranges cleanly across lakhs, thousands, and rupees', () => {
@@ -65,7 +87,7 @@ describe('core/ag1/rangoli-math', () => {
 
   it('computes segment angles, token colours, market statuses, and zero-budget fallback', () => {
     const segments = buildRangoliSegments(
-      { city: 'Hyderabad', guests: 150 },
+      makePlan('Hyderabad', 150),
       [
         { category: 'Catering & Food', amount: 240_000, note: 'Veg' },
         { category: 'Decor', amount: 150_000, note: 'Stage' },
@@ -81,7 +103,7 @@ describe('core/ag1/rangoli-math', () => {
     expect(segments[2]?.marketRangeShort).toBeNull();
 
     const zeroSegments = buildRangoliSegments(
-      { city: undefined, guests: 50 },
+      makePlan(undefined, 50),
       [{ category: 'Misc', amount: 0, note: 'Zero' }],
       (n) => `₹${String(n)}`,
     );

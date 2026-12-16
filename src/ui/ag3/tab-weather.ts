@@ -5,6 +5,7 @@
  * guest comfort line, rain strip chart (or 10-year temperature band chart when
  * rain odds are 0%), accessible table, and Plan B stamp.
  */
+import { estimateSeasonalWeather } from '../../core/ag1/season-estimate';
 import {
   recordLatestClimateSummary,
   summarizeClimate,
@@ -19,6 +20,7 @@ import { buildCityForm, buildExternalLink, buildMelaTabHeader, resolvePlanCity }
 
 const PERCENT_SCALE = 100;
 const MIN_BAR_PCT = 8;
+const CLIMATE_TIMEOUT_MS = 6_000;
 
 function formatShortDayMonth(iso: string): string {
   if (!isIsoDate(iso)) return iso;
@@ -26,40 +28,34 @@ function formatShortDayMonth(iso: string): string {
   return parts.length >= 2 ? `${parts[0] ?? ''} ${parts[1] ?? ''}` : iso;
 }
 
-function buildSkeleton(): HTMLElement {
-  const box = el('div', {
-    className: 'ag3-skeleton',
+function buildSeasonalCard(opts: {
+  readonly city: string;
+  readonly eventDate: string;
+  readonly statusNote: string;
+  readonly onRetry?: () => void;
+}): HTMLElement {
+  const est = estimateSeasonalWeather(opts.city, opts.eventDate);
+  const card = el('article', {
+    className: 'ag3-card ag1-seasonal-card',
     attrs: { role: 'status', 'aria-live': 'polite' },
   });
-  box.append(
-    el('p', {
-      className: 'ag3-muted',
-      text: 'Checking 10 years of real rainfall, heat & air quality…',
-    }),
-    el('div', { className: 'ag3-skeleton-bar', attrs: { 'aria-hidden': 'true' } }),
-    el('div', {
-      className: 'ag3-skeleton-bar ag3-skeleton-short',
-      attrs: { 'aria-hidden': 'true' },
-    }),
+  const head = el('div', { className: 'ag3-weather-head' });
+  head.append(
+    el('span', { className: 'ag3-badge mono', text: 'Seasonal estimate' }),
+    el('h3', { className: 'ag3-headline', text: est.line }),
+    el('p', { className: 'ag3-muted', text: opts.statusNote }),
   );
-  return box;
-}
-
-function buildErrorState(message: string, onRetry: () => void): HTMLElement {
-  const box = el('div', { className: 'ag3-card ag3-error-card', attrs: { role: 'alert' } });
-  const offline =
-    typeof navigator !== 'undefined' && !navigator.onLine
-      ? ' You appear to be offline — reconnect to load weather data.'
-      : '';
-  box.append(el('p', { text: `${message}${offline}` }));
-  const retry = el('button', {
-    className: 'btn btn-secondary btn-compact',
-    text: 'Retry',
-    attrs: { type: 'button' },
-  });
-  retry.addEventListener('click', onRetry);
-  box.append(retry);
-  return box;
+  card.append(head);
+  if (opts.onRetry) {
+    const retry = el('button', {
+      className: 'btn btn-secondary btn-compact',
+      text: 'Retry',
+      attrs: { type: 'button' },
+    });
+    retry.addEventListener('click', opts.onRetry);
+    card.append(retry);
+  }
+  return card;
 }
 
 function buildTempChips(summary: ClimateSummary): HTMLElement {
@@ -231,7 +227,7 @@ function renderSummary(host: HTMLElement, summary: ClimateSummary, plan: FinalPl
     ? `${summary.place.name}, ${summary.place.admin1}`
     : summary.place.name;
   const head = el('div', { className: 'ag3-weather-head' });
-  const modeTag = summary.isForecast ? 'Live forecast' : '10-year history';
+  const modeTag = summary.isForecast ? 'Live forecast' : 'Historical 2016-2025';
   const subText = summary.isForecast
     ? `Live Open-Meteo forecast for ${placeLabel} (${String(summary.totalDays)} days around event).`
     : `Based on ${String(summary.totalDays)} real days from ${String(summary.yearStart)}–${String(summary.yearEnd)} (${placeLabel}).`;
@@ -263,17 +259,27 @@ function renderSummary(host: HTMLElement, summary: ClimateSummary, plan: FinalPl
 
 async function fetchClimate(city: string, date: string): Promise<ClimateResponse> {
   const url = `/api/climate?city=${encodeURIComponent(city)}&date=${encodeURIComponent(date)}`;
-  const res = await fetch(url);
-  const body = (await res.json()) as Partial<ClimateResponse> & { readonly error?: string };
-  if (!res.ok || !body.place || !Array.isArray(body.days)) {
-    throw new Error(body.error ?? 'Could not load historical weather.');
+  const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+  const timer = controller
+    ? setTimeout(() => {
+        controller.abort();
+      }, CLIMATE_TIMEOUT_MS)
+    : null;
+  try {
+    const res = await fetch(url, controller ? { signal: controller.signal } : undefined);
+    const body = (await res.json()) as Partial<ClimateResponse> & { readonly error?: string };
+    if (!res.ok || !body.place || !Array.isArray(body.days)) {
+      throw new Error(body.error ?? 'Could not load historical weather.');
+    }
+    return {
+      place: body.place,
+      days: body.days,
+      ...(body.isForecast !== undefined ? { isForecast: body.isForecast } : {}),
+      ...(body.airQuality ? { airQuality: body.airQuality } : {}),
+    };
+  } finally {
+    if (timer !== null) clearTimeout(timer);
   }
-  return {
-    place: body.place,
-    days: body.days,
-    ...(body.isForecast !== undefined ? { isForecast: body.isForecast } : {}),
-    ...(body.airQuality ? { airQuality: body.airQuality } : {}),
-  };
 }
 
 function loadWeatherInto(options: {
@@ -284,7 +290,13 @@ function loadWeatherInto(options: {
   readonly retry: () => void;
 }): void {
   clear(options.body);
-  options.body.append(buildSkeleton());
+  options.body.append(
+    buildSeasonalCard({
+      city: options.city,
+      eventDate: options.plan.input.eventDate,
+      statusNote: 'Loading Historical 2016-2025 Open-Meteo data…',
+    }),
+  );
   void fetchClimate(options.city, options.plan.input.eventDate)
     .then((response) => {
       if (!options.isCurrent()) return;
@@ -296,11 +308,17 @@ function loadWeatherInto(options: {
       recordLatestClimateSummary(summary, options.plan);
       renderSummary(options.body, summary, options.plan);
     })
-    .catch((error: unknown) => {
+    .catch(() => {
       if (!options.isCurrent()) return;
-      const msg = error instanceof Error ? error.message : 'Unable to fetch historical weather.';
       clear(options.body);
-      options.body.append(buildErrorState(msg, options.retry));
+      options.body.append(
+        buildSeasonalCard({
+          city: options.city,
+          eventDate: options.plan.input.eventDate,
+          statusNote: 'based on seasonal patterns (historical service unavailable right now).',
+          onRetry: options.retry,
+        }),
+      );
     });
 }
 

@@ -5,6 +5,8 @@ import type { EventInput, FinalPlan } from '../../src/core/types';
 import { buildRangoliDonut } from '../../src/ui/ag1/rangoli-donut';
 import { JUDGE_TAB } from '../../src/ui/ag1/tab-judge';
 import { SOLO_TAB } from '../../src/ui/ag1/tab-solo';
+import { computeCockpitData } from '../../src/ui/ag2/cockpit-data';
+import { buildWeatherPanel } from '../../src/ui/ag3/tab-weather';
 import { hashEventInput } from '../../src/ui/format';
 import { buildChecklistPanel } from '../../src/ui/tab-checklist-trail';
 import { buildBudgetPanel, buildSchedulePanel } from '../../src/ui/tab-schedule-budget';
@@ -91,22 +93,45 @@ describe('Utsav + Mela R7 B1-B5 result tabs', () => {
     }
   });
 
-  it('renders B3 Rangoli donut, arch stat cards, Utsav bars, and market check links', () => {
+  it('renders B3 Rangoli stage first in Budget tab, with petals, market arcs, and arch stat cards', () => {
     const cleanup = installFakeDom();
     try {
       const plan = makeFixturePlan();
       const rangoli = buildRangoliDonut(plan);
+      expect(rangoli.className).toContain('ag1-rangoli-stage');
       expect(rangoli.querySelectorAll('.ag1-rangoli-petal').length).toBe(4);
       expect(rangoli.querySelector('.ag1-rangoli-total')?.textContent).toContain('₹6,00,000');
-      expect(rangoli.querySelectorAll('.ag1-rangoli-legend-row').length).toBe(4);
+      expect(rangoli.querySelectorAll('.ag1-rangoli-legend-btn').length).toBe(4);
+      expect(rangoli.querySelector('.ag1-rangoli-market-arc')).not.toBeNull();
 
       const panel = buildBudgetPanel(plan);
+      expect(panel.children[0]?.className).toContain('ag1-rangoli-stage');
       expect(panel.querySelectorAll('.ag1-arch-stat').length).toBe(3);
-      expect(panel.querySelector('.ag1-rangoli-card')).not.toBeNull();
       expect(panel.querySelector('.ag1-utsav-bar-0')).not.toBeNull();
       expect(panel.querySelector('.ag1-market-card')).not.toBeNull();
       expect(panel.querySelector('.ag1-source-link')).not.toBeNull();
     } finally {
+      cleanup();
+    }
+  });
+
+  it('shows seasonal weather estimate immediately in Weather tab and Cockpit rain tile', async () => {
+    const cleanup = installFakeDom();
+    const prevFetch = (globalThis as Record<string, unknown>)['fetch'];
+    (globalThis as Record<string, unknown>)['fetch'] = () => Promise.reject(new Error('offline'));
+    try {
+      const plan = makeFixturePlan();
+      const cockpit = computeCockpitData(plan, { climateSummary: null });
+      const rainTile = cockpit.tiles.find((t) => t.id === 'rain-odds');
+      expect(rainTile?.valueText).toMatch(/^~\d+%$/);
+      expect(rainTile?.subtext).toContain('Seasonal estimate');
+
+      const weather = buildWeatherPanel(plan);
+      expect(weather.querySelector('.ag1-seasonal-card')).not.toBeNull();
+      expect(weather.querySelector('.ag3-headline')?.textContent).toContain('Seasonal outlook');
+      await new Promise((resolve) => setTimeout(resolve, 10));
+    } finally {
+      (globalThis as Record<string, unknown>)['fetch'] = prevFetch;
       cleanup();
     }
   });

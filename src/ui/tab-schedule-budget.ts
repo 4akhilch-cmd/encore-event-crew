@@ -140,7 +140,7 @@ function buildBudgetTableBody(lines: readonly BudgetLine[], safeTotal: number): 
   const tbody = el('tbody');
   for (const line of lines) {
     const pct = ((line.amount / safeTotal) * UI.percentMultiplier).toFixed(1);
-    const tr = el('tr');
+    const tr = el('tr', { attrs: { 'data-budget-category': line.category } });
     tr.append(
       el('td', { className: 'cell-strong', text: line.category }),
       el('td', { className: 'cell-muted', text: line.note }),
@@ -187,8 +187,8 @@ export function buildBudgetPanel(plan: FinalPlan): HTMLElement {
   const wrap = el('div', { className: 'budget-panel' });
   const insights = computeBudgetInsights(plan);
   wrap.append(
-    buildInsightStrip(insights),
     buildRangoliDonut(plan),
+    buildInsightStrip(insights),
     buildBudgetBars(plan.budget, insights.total),
     buildBudgetTable(plan.budget, insights.total),
     buildMarketCheckCard(plan),
