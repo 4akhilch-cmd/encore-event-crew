@@ -243,19 +243,19 @@
 
 .round-badge.is-rejected {
   border-color: var(--sindoor);
-  background: var(--sindoor-tint);
+  background: var(--surface);
   color: var(--sindoor);
 }
 
 .round-badge.is-approved {
   border-color: var(--mehendi);
-  background: var(--mehendi-tint);
+  background: var(--surface);
   color: var(--mehendi);
 }
 
 .round-badge.is-repaired {
   border-color: var(--peacock);
-  background: var(--peacock-tint);
+  background: var(--surface);
   color: var(--peacock);
 }
 
@@ -516,19 +516,19 @@
 }
 
 .stamp-reject {
-  background: var(--sindoor-tint);
+  background: var(--surface);
   color: var(--sindoor);
   border-color: var(--sindoor);
 }
 
 .stamp-approve {
-  background: var(--mehendi-tint);
+  background: var(--surface);
   color: var(--mehendi);
   border-color: var(--mehendi);
 }
 
 .stamp-repair {
-  background: var(--peacock-tint);
+  background: var(--surface);
   color: var(--peacock);
   border-color: var(--peacock);
 }

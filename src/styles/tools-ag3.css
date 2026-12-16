@@ -89,8 +89,8 @@
   font-weight: 800;
   letter-spacing: 0.04em;
   color: var(--sindoor);
-  border: 1px solid var(--sindoor);
-  background: var(--sindoor-tint);
+  border: 1.5px solid var(--sindoor);
+  background: var(--surface);
   border-radius: var(--radius-pill);
   padding: 0.22rem 0.75rem;
 }
@@ -213,7 +213,7 @@
 
 .ag3-aqi-good,
 .ag3-aqi-satisfactory {
-  background: var(--mehendi-tint);
+  background: var(--surface);
   color: var(--mehendi);
   border-color: var(--mehendi);
 }
@@ -226,13 +226,13 @@
 
 .ag3-aqi-poor,
 .ag3-aqi-very-poor {
-  background: var(--sindoor-tint);
+  background: var(--surface);
   color: var(--sindoor);
   border-color: var(--sindoor);
 }
 
 .ag3-aqi-severe {
-  background: var(--rani-tint);
+  background: var(--surface);
   color: var(--rani);
   border-color: var(--rani);
 }
@@ -445,6 +445,22 @@
   display: grid;
   gap: var(--space-4);
   align-content: start;
+}
+
+.ag3-live-page .ag3-label {
+  color: #fff5e6;
+}
+
+.ag3-live-page .ag3-input {
+  background: #1d1535;
+  color: #fff5e6;
+  border-color: rgb(255 245 230 / 32%);
+}
+
+.ag3-live-page .btn-secondary {
+  background: #271c45;
+  color: #fff5e6;
+  border-color: rgb(255 245 230 / 34%);
 }
 
 .ag3-live-header {

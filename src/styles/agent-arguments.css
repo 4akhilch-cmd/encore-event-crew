@@ -55,13 +55,15 @@
 }
 
 .arg-status-open {
-  background: var(--sindoor-tint);
+  background: var(--surface);
   color: var(--sindoor);
+  border: 1px solid var(--sindoor);
 }
 
 .arg-status-fixed {
-  background: var(--mehendi-tint);
+  background: var(--surface);
   color: var(--mehendi);
+  border: 1px solid var(--mehendi);
 }
 
 .arg-flow {
