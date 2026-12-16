@@ -156,6 +156,7 @@ async function main() {
     ['judge', 'judge.webp'],
     ['solo', 'solo.webp'],
     ['weather', 'weather.webp'],
+    ['vendors', 'vendors.webp'],
     ['budget-risk', 'budget-risk.webp'],
     ['edit-budget', 'edit-budget.webp'],
     ['event-day', 'event-day.webp'],
