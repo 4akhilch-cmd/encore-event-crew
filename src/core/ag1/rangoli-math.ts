@@ -16,20 +16,14 @@ const PERCENT = 100;
 /** Market status band for a Rangoli petal. */
 export type RangoliMarketStatus = 'within' | 'below' | 'above' | 'no-data';
 
-/** Ordered Mela festive palette tokens (no custom or purple/indigo colours). */
+/** Ordered Quiet Luxury tonal jewel palette (no rainbow, no blue/purple). */
 export const RANGOLI_TOKENS: readonly string[] = [
-  'var(--rani)',
-  'var(--marigold)',
-  'var(--peacock)',
-  'var(--mehendi)',
-  'var(--sindoor)',
-  'var(--gold)',
-  'var(--rani-tint)',
-  'var(--marigold-tint)',
-  'var(--peacock-tint)',
-  'var(--mehendi-tint)',
-  'var(--sindoor-tint)',
-  'var(--gold-tint)',
+  'var(--rani, #b0174f)',
+  'color-mix(in srgb, var(--rani, #b0174f) 70%, var(--surface, #fffdf8))',
+  'var(--gold, #b08d57)',
+  'color-mix(in srgb, var(--gold, #b08d57) 60%, var(--surface, #fffdf8))',
+  'color-mix(in srgb, var(--ink, #1e0f0a) 70%, var(--surface, #fffdf8))',
+  'color-mix(in srgb, var(--mehendi, #4c7a12) 65%, var(--surface, #fffdf8))',
 ];
 
 /** One computed petal segment of the Rangoli budget chart. */

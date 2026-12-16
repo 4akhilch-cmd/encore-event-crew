@@ -1553,3 +1553,99 @@
   color: #fff;
   font-size: 0.95rem;
 }
+
+/* ── R9 Quiet Luxury Mela: colour law, jaali corners, faint mandala, hairline rows */
+.ag1-rangoli-stage {
+  position: relative;
+  border-radius: 16px;
+  background: #120807;
+  color: #fbf5ec;
+  border: 1px solid var(--gold, #b08d57);
+  box-shadow: 0 8px 24px rgb(30 15 10 / 8%);
+}
+
+[data-theme='dark'] .ag1-rangoli-stage {
+  background: #1c0e0b;
+}
+
+.ag1-rangoli-stage::before,
+.ag1-rangoli-stage::after {
+  content: '';
+  position: absolute;
+  inline-size: 18px;
+  block-size: 18px;
+  border-color: var(--gold, #b08d57);
+  border-style: solid;
+  pointer-events: none;
+  opacity: 0.7;
+}
+
+.ag1-rangoli-stage::before {
+  inset-block-start: 8px;
+  inset-inline-start: 8px;
+  border-width: 1.5px 0 0 1.5px;
+}
+
+.ag1-rangoli-stage::after {
+  inset-block-end: 8px;
+  inset-inline-end: 8px;
+  border-width: 0 1.5px 1.5px 0;
+}
+
+.ag1-rangoli-mandala {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  inline-size: 132px;
+  block-size: 132px;
+  transform: translate(-50%, -50%);
+  color: var(--gold, #b08d57);
+  opacity: 0.1;
+  pointer-events: none;
+}
+
+.ag1-rangoli-market-gold {
+  fill: none;
+  stroke: var(--gold, #b08d57);
+  stroke-width: 1.5;
+  stroke-dasharray: 2 5;
+  opacity: 0.7;
+}
+
+.ag1-rangoli-market-arc {
+  stroke-width: 5;
+  stroke-dasharray: none;
+}
+
+.ag1-market-card {
+  padding: var(--space-3) 0;
+  border: 0;
+  border-block-start: 1px solid color-mix(in srgb, var(--gold, #b08d57) 40%, transparent);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.ag1-phase-pill,
+.ag1-event-day-card,
+.ag1-judge-hero,
+.ag1-solo-col,
+.ag1-winner-banner,
+.ag1-plan-card,
+.ag1-edit-row,
+.trail-entry,
+.ag1-tl-item {
+  border-radius: 16px;
+  background: var(--surface, #fffdf8);
+  border: 1px solid color-mix(in srgb, var(--gold, #b08d57) 40%, transparent);
+  box-shadow: 0 8px 24px rgb(30 15 10 / 8%);
+  color: var(--ink, #1e0f0a);
+}
+
+.ag1-phase-pill {
+  border-radius: 999px;
+  box-shadow: none;
+}
+
+.ag1-mc-bar {
+  background: var(--rani, #b0174f);
+}

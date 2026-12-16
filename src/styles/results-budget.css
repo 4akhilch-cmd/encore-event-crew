@@ -10,24 +10,45 @@
   margin: 0;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--space-4);
-  padding: var(--space-4);
-  border-radius: var(--radius-md, 12px);
-  box-shadow: var(--shadow-warm, var(--shadow-card-sm));
+  gap: 0;
+  padding: 0;
+  background: var(--surface, #fffdf8);
+  border: 1px solid var(--gold, #b08d57);
+  border-radius: 16px;
+  box-shadow: 0 8px 24px rgb(30 15 10 / 8%);
+  overflow: hidden;
 }
 
 .insight-strip::before {
-  top: -0.5rem;
-  right: 1.25rem;
-  width: 3.5rem;
-  height: 1rem;
+  display: none;
 }
 
 .insight-item {
   display: flex;
   flex-direction: column;
   gap: var(--space-1);
+  padding: var(--space-4);
+  border-inline-end: 1px solid color-mix(in srgb, var(--gold, #b08d57) 35%, transparent);
   min-width: 0;
+}
+
+.insight-item:last-child {
+  border-inline-end: 0;
+}
+
+@media (max-width: 640px) {
+  .insight-strip {
+    grid-template-columns: 1fr;
+  }
+
+  .insight-item {
+    border-inline-end: 0;
+    border-block-end: 1px solid color-mix(in srgb, var(--gold, #b08d57) 35%, transparent);
+  }
+
+  .insight-item:last-child {
+    border-block-end: 0;
+  }
 }
 
 .insight-label {
@@ -105,23 +126,23 @@
 }
 
 .ag1-utsav-bar-0 .budget-bar-fill {
-  background: var(--rani, #be185d);
+  background: var(--rani, #b0174f);
 }
 
 .ag1-utsav-bar-1 .budget-bar-fill {
-  background: var(--marigold, #d97706);
+  background: color-mix(in srgb, var(--rani, #b0174f) 70%, var(--surface, #fffdf8));
 }
 
 .ag1-utsav-bar-2 .budget-bar-fill {
-  background: var(--peacock, #0369a1);
+  background: var(--gold, #b08d57);
 }
 
 .ag1-utsav-bar-3 .budget-bar-fill {
-  background: var(--mehendi, #15803d);
+  background: color-mix(in srgb, var(--gold, #b08d57) 60%, var(--surface, #fffdf8));
 }
 
 .ag1-utsav-bar-4 .budget-bar-fill {
-  background: var(--sindoor, #dc2626);
+  background: color-mix(in srgb, var(--mehendi, #4c7a12) 65%, var(--surface, #fffdf8));
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -141,9 +162,9 @@
 
 .table-scroll {
   overflow-x: auto;
-  border: 1.5px solid var(--card-border-color);
-  border-radius: var(--radius-md, 12px);
-  background: var(--paper-card);
+  border: 1px solid color-mix(in srgb, var(--gold, #b08d57) 45%, transparent);
+  border-radius: 16px;
+  background: var(--surface, #fffdf8);
 }
 
 .budget-table {

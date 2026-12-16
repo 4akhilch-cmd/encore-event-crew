@@ -13,6 +13,7 @@ import {
 import type { BudgetLine, FinalPlan } from '../../core/types';
 import type { SoloResponse } from '../../lib/ag1/solo-schemas';
 import { clear, el, setCssVar } from '../dom';
+import { buildRangoliMandala } from '../festive';
 import { formatRupees, hashEventInput } from '../format';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
@@ -58,9 +59,8 @@ function highlightBudgetRow(stage: HTMLElement, category: string | null): void {
 }
 
 function appendMarketArc(svg: SVGSVGElement, seg: RangoliSegment): void {
-  if (seg.marketStatus === 'no-data') return;
-  const arc = svgEl('path');
-  arc.setAttribute(
+  const goldTrack = svgEl('path');
+  goldTrack.setAttribute(
     'd',
     buildOuterArcPath({
       cx: CENTER,
@@ -70,8 +70,23 @@ function appendMarketArc(svg: SVGSVGElement, seg: RangoliSegment): void {
       endAngle: seg.endAngle,
     }),
   );
-  arc.setAttribute('class', `ag1-rangoli-market-arc ag1-arc-${seg.marketStatus}`);
-  svg.append(arc);
+  goldTrack.setAttribute('class', 'ag1-rangoli-market-gold');
+  svg.append(goldTrack);
+  if (seg.marketStatus === 'no-data') return;
+  const mid = (seg.startAngle + seg.endAngle) / 2;
+  const tick = svgEl('path');
+  tick.setAttribute(
+    'd',
+    buildOuterArcPath({
+      cx: CENTER,
+      cy: CENTER,
+      radius: MARKET_R,
+      startAngle: mid - 0.04,
+      endAngle: mid + 0.04,
+    }),
+  );
+  tick.setAttribute('class', `ag1-rangoli-market-arc ag1-arc-${seg.marketStatus}`);
+  svg.append(tick);
 }
 
 function appendPetalGroup(opts: {
@@ -307,11 +322,13 @@ function buildDialDom(): {
   svg.setAttribute('viewBox', `0 0 ${String(VIEWBOX_SIZE)} ${String(VIEWBOX_SIZE)}`);
   svg.setAttribute('class', 'ag1-rangoli-svg');
   svg.setAttribute('role', 'img');
+  const mandala = buildRangoliMandala('ag1-rangoli-mandala');
+  mandala.setAttribute('aria-hidden', 'true');
   const center = el('div', { className: 'ag1-rangoli-center' });
   const centerKicker = el('span', { className: 'ag1-rangoli-kicker', text: 'Total budget' });
   const centerMain = el('strong', { className: 'ag1-poster-num ag1-rangoli-total' });
   center.append(centerKicker, centerMain);
-  dial.append(svg, center);
+  dial.append(mandala, svg, center);
   return { dial, svg, centerKicker, centerMain };
 }
 

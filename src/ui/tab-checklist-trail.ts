@@ -8,6 +8,7 @@ import type { AgentEvent, ChecklistItem, FinalPlan } from '../core/types';
 import { buildIssueList } from './agent-log';
 import { mapCrewDisplayText, UI, WORKSTREAM_LABELS } from './constants';
 import { el, setCssVar } from './dom';
+import { buildDiyas } from './festive';
 import { hashEventInput } from './format';
 import { classifyChecklistDue } from './insights';
 
@@ -72,7 +73,9 @@ function buildChecklistRow(
     li.classList.toggle('is-done', checkbox.checked);
     onToggle(checkbox.checked);
   });
-  li.append(checkbox, label, dueMeta);
+  const diya = el('span', { className: 'checklist-done-diya', attrs: { 'aria-hidden': 'true' } });
+  diya.append(buildDiyas('checklist-diya-svg'));
+  li.append(checkbox, diya, label, dueMeta);
   return li;
 }
 

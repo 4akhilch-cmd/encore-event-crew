@@ -99,6 +99,8 @@ describe('Utsav + Mela R7 B1-B5 result tabs', () => {
       const plan = makeFixturePlan();
       const rangoli = buildRangoliDonut(plan);
       expect(rangoli.className).toContain('ag1-rangoli-stage');
+      expect(rangoli.querySelector('.ag1-rangoli-mandala')).not.toBeNull();
+      expect(rangoli.querySelector('.ag1-rangoli-market-gold')).not.toBeNull();
       expect(rangoli.querySelectorAll('.ag1-rangoli-petal').length).toBe(4);
       expect(rangoli.querySelector('.ag1-rangoli-total')?.textContent).toContain('₹6,00,000');
       expect(rangoli.querySelectorAll('.ag1-rangoli-legend-btn').length).toBe(4);
@@ -142,6 +144,7 @@ describe('Utsav + Mela R7 B1-B5 result tabs', () => {
       const panel = buildChecklistPanel(makeFixturePlan());
       expect(panel.querySelector('.checklist-progress-card')).not.toBeNull();
       expect(panel.querySelector('.checklist-progress-fill')).not.toBeNull();
+      expect(panel.querySelector('.checklist-done-diya')).not.toBeNull();
       const text = panel.querySelector('.checklist-progress')?.textContent ?? '';
       expect(text).toContain('0 / 10');
       expect(text).toContain('0 of 10 done');
