@@ -41,16 +41,16 @@ describe('Utsav icons, festive SVGs, and occasion themes', () => {
     restore();
   });
 
-  it('builds 1.75px stroke line icons and circular agent avatars via createElementNS', () => {
+  it('builds 1.25px monoline icons and antique-gold monogram avatars via createElementNS', () => {
     const icon = buildIcon('calendar', 18, 'extra');
     expect(icon.getAttribute('viewBox')).toBe('0 0 24 24');
-    expect(icon.getAttribute('stroke-width')).toBe('1.75');
+    expect(icon.getAttribute('stroke-width')).toBe('1.25');
     expect(icon.getAttribute('aria-hidden')).toBe('true');
     expect(icon.children.length).toBeGreaterThanOrEqual(1);
 
     const avatar = buildAgentAvatar('mastermind');
     expect(avatar.className).toContain('utsav-avatar-mastermind');
-    expect(avatar.children.length).toBe(1);
+    expect(avatar.textContent).toBe('S');
 
     expect(occasionIconName('wedding')).toBe('rings');
     expect(occasionIconName('birthday')).toBe('cake');
@@ -90,13 +90,14 @@ describe('Utsav icons, festive SVGs, and occasion themes', () => {
     startDriftingPetals(canvas)();
   });
 
-  it('launches celebration burst and cleans up after 1.25s, skipping on reduced motion', () => {
+  it('triggers calm gold shimmer on verdict and skips on reduced motion', () => {
     vi.useFakeTimers();
-    const launched = launchCelebrationBurst();
+    const banner = document.createElement('div');
+    const launched = launchCelebrationBurst(banner);
     expect(launched).toBe(true);
-    expect(document.body.children.length).toBe(1);
-    vi.advanceTimersByTime(1300);
-    expect(document.body.children.length).toBe(0);
+    expect(banner.classList.contains('is-gold-shimmer')).toBe(true);
+    vi.advanceTimersByTime(650);
+    expect(banner.classList.contains('is-gold-shimmer')).toBe(false);
 
     const prevWindow = globalThis.window;
     Object.defineProperty(globalThis, 'window', {
