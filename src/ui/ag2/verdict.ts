@@ -5,9 +5,10 @@
  * ("Approved first time" when zero send-backs), and an APPROVED rubber stamp.
  */
 import type { AgentEvent, FinalPlan } from '../../core/types';
-import { AGENT_META } from '../constants';
 import { el } from '../dom';
+import { buildDiyas, buildRangoliMandala } from '../festive';
 import { formatRupees } from '../format';
+import { type AgentKey, buildAgentAvatar, buildIcon } from '../icons';
 import { parseRupeeDiffSegments } from './rupee-diff';
 
 /** Computed summary metrics for the crew verdict strip. */
@@ -86,21 +87,15 @@ export function buildCrewVerdictStrip(plan: FinalPlan): HTMLElement {
     attrs: { role: 'status', 'aria-label': 'Crew verdict' },
   });
   const avatars = el('div', { className: 'verdict-avatars', attrs: { 'aria-hidden': 'true' } });
-  const agents = [
-    AGENT_META.mastermind,
-    AGENT_META.workhorse,
-    AGENT_META['devils-advocate'],
-  ] as const;
-  for (const meta of agents) {
-    avatars.append(
-      el('img', {
-        className: `verdict-avatar agent-avatar-${meta.cssKey}`,
-        attrs: { src: meta.avatar, alt: '', width: '32', height: '32' },
-      }),
-    );
+  const agents: readonly AgentKey[] = ['mastermind', 'workhorse', 'advocate'];
+  for (const agent of agents) {
+    avatars.append(buildAgentAvatar(agent, 18));
   }
   const text = el('p', { className: 'verdict-text', text: verdict.summaryText });
-  const stamp = el('span', { className: 'stamp stamp-approve verdict-stamp', text: 'APPROVED' });
-  strip.append(avatars, text, stamp);
+  const badgeRow = el('div', { className: 'verdict-badge-row' });
+  const stamp = el('span', { className: 'stamp stamp-approve verdict-stamp' });
+  stamp.append(buildIcon('check', 15), el('span', { text: 'Approved' }));
+  badgeRow.append(buildDiyas('verdict-diyas'), stamp);
+  strip.append(buildRangoliMandala('verdict-mandala'), avatars, text, badgeRow);
   return strip;
 }

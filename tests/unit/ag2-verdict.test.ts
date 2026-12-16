@@ -62,7 +62,8 @@ describe('ui/ag2/verdict', () => {
           kind: 'revise',
           workstream: 'budget',
           round: 2,
-          message: 'Total ₹6,60,000 → ₹6,00,000: Catering ₹2,40,000 → ₹2,25,000; Decor ₹1,80,000 → ₹1,35,000.',
+          message:
+            'Total ₹6,60,000 → ₹6,00,000: Catering ₹2,40,000 → ₹2,25,000; Decor ₹1,80,000 → ₹1,35,000.',
         },
         {
           agent: 'workhorse',
@@ -80,9 +81,9 @@ describe('ui/ag2/verdict', () => {
     expect(v.summaryText).toBe('2 send-backs · 2 fixes · ₹60,000 trimmed · every rule passes');
 
     const strip = buildCrewVerdictStrip(planWithDiffs) as unknown as FakeElement;
-    expect(strip.findAll((el) => el.tagName === 'IMG')).toHaveLength(3);
-    expect(strip.findAll((el) => el.classList.contains('verdict-stamp'))[0]?.textContent).toBe(
-      'APPROVED',
-    );
+    expect(strip.findAll((el) => el.classList.contains('utsav-avatar'))).toHaveLength(3);
+    expect(
+      strip.findAll((el) => el.classList.contains('verdict-stamp'))[0]?.children[1]?.textContent,
+    ).toBe('Approved');
   });
 });

@@ -12,7 +12,7 @@ import { applyDemoDeepLink } from './ag2/demo-deep-link';
 import { buildCrewVerdictStrip } from './ag2/verdict';
 import { WORKSTREAM_LABELS, WORKSTREAMS } from './constants';
 import { clear, el, revealSection } from './dom';
-import { buildToran } from './festive';
+import { buildToran, launchCelebrationBurst } from './festive';
 import { formatEventType, formatRupees } from './format';
 import { buildIcon, occasionIconName } from './icons';
 import { applyOccasionTheme } from './occasion-theme';
@@ -108,9 +108,12 @@ function buildSummaryStrip(plan: FinalPlan): HTMLElement {
 }
 
 function buildResultsHeader(exportBar?: HTMLElement): {
+  readonly toranWrap: HTMLElement;
   readonly topRow: HTMLElement;
   readonly heading: HTMLHeadingElement;
 } {
+  const toranWrap = el('div', { className: 'festive-toran-wrap results-toran-wrap' });
+  toranWrap.append(buildToran());
   const topRow = el('div', { className: 'results-header' });
   const heading = el('h2', {
     className: 'panel-heading',
@@ -122,7 +125,7 @@ function buildResultsHeader(exportBar?: HTMLElement): {
   headerActions.append(createTourButton());
   if (exportBar) headerActions.append(exportBar);
   topRow.append(heading, headerActions);
-  return { topRow, heading };
+  return { toranWrap, topRow, heading };
 }
 
 /**
@@ -145,9 +148,7 @@ export function createResultsView(): ResultsViewHandle {
     show(plan: FinalPlan, exportBar?: HTMLElement) {
       clear(section);
       applyOccasionTheme(plan.input.eventType);
-      const toranWrap = el('div', { className: 'festive-toran-wrap results-toran-wrap' });
-      toranWrap.append(buildToran());
-      const { topRow, heading } = buildResultsHeader(exportBar);
+      const { toranWrap, topRow, heading } = buildResultsHeader(exportBar);
       const { groupNav, tablist, panelsWrap } = buildTabSet(plan);
       const tabsWrap = el('div', { className: 'tablist-wrap' });
       tabsWrap.append(groupNav, tablist);
@@ -163,6 +164,7 @@ export function createResultsView(): ResultsViewHandle {
         panelsWrap,
       );
       section.classList.remove('is-hidden');
+      launchCelebrationBurst(verdict);
       const hash = typeof window === 'undefined' ? '' : window.location.hash;
       if (!applyDemoDeepLink(hash, section)) {
         revealSection(cockpit);

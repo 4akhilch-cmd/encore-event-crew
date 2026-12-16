@@ -1,17 +1,35 @@
-/* ── Crew verdict strip (Encore Utsav, above the Plan cockpit) ────────────── */
+/* ── Crew verdict strip (Encore Utsav, soft mehendi tint + rangoli mandala) ── */
 .verdict-strip {
+  position: relative;
+  overflow: hidden;
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-3);
   align-items: center;
   justify-content: space-between;
   margin-bottom: var(--space-4);
-  padding: var(--space-3) var(--space-4);
+  padding: var(--space-4);
   border-radius: var(--radius-md);
-  border: 1px solid var(--border);
-  border-inline-start: 4px solid var(--mehendi);
-  background: var(--surface);
+  border: 1.5px solid var(--mehendi);
+  background: var(--mehendi-tint);
   box-shadow: var(--shadow-sm);
+}
+
+.verdict-mandala {
+  position: absolute;
+  inset-inline-end: -36px;
+  inset-block-start: -44px;
+  width: 170px;
+  height: 170px;
+  opacity: 0.14;
+  pointer-events: none;
+}
+
+.verdict-avatars,
+.verdict-text,
+.verdict-badge-row {
+  position: relative;
+  z-index: 1;
 }
 
 .verdict-avatars {
@@ -19,17 +37,12 @@
   align-items: center;
 }
 
-.verdict-avatar {
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  border: 2px solid var(--surface);
-  background: var(--surface-raised);
-  object-fit: cover;
-  margin-inline-end: -6px;
+.verdict-avatars .utsav-avatar {
+  margin-inline-end: -8px;
+  border-color: var(--surface);
 }
 
-.verdict-avatar:last-child {
+.verdict-avatars .utsav-avatar:last-child {
   margin-inline-end: 0;
 }
 
@@ -39,12 +52,26 @@
   font-size: var(--text-sm);
   font-weight: 700;
   color: var(--text);
-  line-height: 1.35;
+  line-height: 1.38;
+}
+
+.verdict-badge-row {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.verdict-diyas {
+  display: none;
+  flex: none;
+}
+
+html[data-theme='dark'] .verdict-diyas {
+  display: inline-block;
 }
 
 .verdict-stamp {
   font-weight: 800;
-  letter-spacing: 0.04em;
   border-radius: var(--radius-pill);
 }
 
