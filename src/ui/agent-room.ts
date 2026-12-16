@@ -23,6 +23,7 @@ import {
 import { buildLogEntry } from './agent-log';
 import { buildUtsavIcon } from './ag3/icons';
 import { clear, el } from './dom';
+import { buildRangoliMandala } from './festive';
 
 const SCROLL_STICKY_PX = 48;
 
@@ -47,6 +48,7 @@ interface RoomShell {
   readonly section: HTMLElement;
   readonly progress: HTMLElement;
   readonly cards: Record<AgentName, AgentCardDom>;
+  readonly chit: HTMLElement;
   readonly logScroll: HTMLElement;
   readonly logList: HTMLOListElement;
   readonly typing: HTMLElement;
@@ -89,10 +91,18 @@ function buildTypingIndicator(): HTMLElement {
   return wrap;
 }
 
-function buildCardsRow(): {
-  readonly cardsRow: HTMLElement;
+const CHIT_FLIGHT_MS = 620;
+
+function buildPanchayatStage(): {
+  readonly stage: HTMLElement;
   readonly cards: Record<AgentName, AgentCardDom>;
+  readonly chit: HTMLElement;
 } {
+  const stage = el('div', { className: 'panchayat-stage' });
+  const floor = el('div', { className: 'panchayat-floor', attrs: { 'aria-hidden': 'true' } });
+  if (typeof document !== 'undefined' && typeof document.createElementNS === 'function') {
+    floor.append(buildRangoliMandala('panchayat-rangoli'));
+  }
   const cardsRow = el('div', { className: 'agent-cards' });
   const cards: Record<AgentName, AgentCardDom> = {
     mastermind: buildAgentCard('mastermind'),
@@ -100,7 +110,23 @@ function buildCardsRow(): {
     'devils-advocate': buildAgentCard('devils-advocate'),
   };
   cardsRow.append(cards.mastermind.card, cards.workhorse.card, cards['devils-advocate'].card);
-  return { cardsRow, cards };
+  const chit = el('span', {
+    className: 'flying-chit',
+    text: 'SENT BACK',
+    attrs: { 'aria-hidden': 'true' },
+  });
+  stage.append(floor, cardsRow, chit);
+  return { stage, cards, chit };
+}
+
+function triggerFlyingChit(chit: HTMLElement): void {
+  chit.classList.remove('is-flying');
+  globalThis.setTimeout(() => {
+    chit.classList.add('is-flying');
+    globalThis.setTimeout(() => {
+      chit.classList.remove('is-flying');
+    }, CHIT_FLIGHT_MS);
+  }, 16);
 }
 
 function buildRoomHeader(voices: CrewVoicesHandle): {
@@ -131,7 +157,7 @@ function buildRoomShell(
     attrs: { 'aria-labelledby': 'agent-room-heading', 'aria-busy': 'false' },
   });
   const { header, progress } = buildRoomHeader(voices);
-  const { cardsRow, cards } = buildCardsRow();
+  const { stage, cards, chit } = buildPanchayatStage();
   const logScroll = el('div', {
     className: 'agent-log-scroll',
     attrs: { role: 'log', 'aria-label': 'Agent activity log', tabindex: '0' },
@@ -147,12 +173,12 @@ function buildRoomShell(
     header,
     waitingBar.element,
     paperTrail.element,
-    cardsRow,
+    stage,
     argumentContainer,
     logScroll,
     announcer,
   );
-  return { section, progress, cards, logScroll, logList, typing, announcer };
+  return { section, progress, cards, chit, logScroll, logList, typing, announcer };
 }
 
 function isNearBottom(node: HTMLElement): boolean {
@@ -196,6 +222,7 @@ function pushEventToRoom(
   updateWorkstreamProgress(state, event);
   shell.progress.textContent = formatProgressLine(state.workstreams);
   updateAgentCards(shell.cards, state, event);
+  if (event.kind === 'reject') triggerFlyingChit(shell.chit);
   const entry = buildLogEntry(event);
   shell.logList.append(entry);
   voices.enqueue(event.agent, event.message, (active) => {

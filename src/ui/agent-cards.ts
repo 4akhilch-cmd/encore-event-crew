@@ -29,6 +29,10 @@ export interface RoomState {
 export function buildAgentCard(agent: AgentName): AgentCardDom {
   const meta = AGENT_META[agent];
   const card = el('article', { className: `agent-card agent-card-${meta.cssKey}` });
+  const spotlight = el('span', {
+    className: 'agent-seat-spotlight',
+    attrs: { 'aria-hidden': 'true' },
+  });
   const top = el('div', { className: 'agent-card-top' });
   const avatar = buildAgentAvatar(meta.cssKey);
   const titleWrap = el('div', { className: 'agent-card-title' });
@@ -53,7 +57,7 @@ export function buildAgentCard(agent: AgentName): AgentCardDom {
     el('span', { className: 'typing-dot' }),
   );
   statusRow.append(statusEl, dots);
-  card.append(top, statusRow);
+  card.append(spotlight, top, statusRow);
   return { card, statusEl };
 }
 

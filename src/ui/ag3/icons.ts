@@ -100,6 +100,46 @@ export function buildUtsavIcon(name: UtsavIconName, className = 'utsav-icon'): S
 }
 
 /**
+ * Builds a miniature clay diya SVG for the 5-stage Panchayat progress string.
+ * CSS lights up `.mela-diya-flame` when the stage is active or completed.
+ *
+ * @param lit - Whether the diya flame is lit.
+ * @returns Decorative SVG element marked `aria-hidden="true"`.
+ */
+export function buildDiyaSvg(lit: boolean): SVGSVGElement {
+  const svg = document.createElementNS(SVG_NS, 'svg');
+  svg.setAttribute('viewBox', '0 0 24 24');
+  svg.setAttribute('fill', 'none');
+  svg.setAttribute('aria-hidden', 'true');
+  svg.setAttribute('class', lit ? 'mela-diya mela-diya-lit' : 'mela-diya');
+  const flame = document.createElementNS(SVG_NS, 'path');
+  flame.setAttribute('class', 'mela-diya-flame');
+  flame.setAttribute('d', 'M12 3c2 2.8 3 4.8 3 6.6a3 3 0 0 1-6 0C9 7.8 10 5.8 12 3Z');
+  const bowl = document.createElementNS(SVG_NS, 'path');
+  bowl.setAttribute('class', 'mela-diya-bowl');
+  bowl.setAttribute('d', 'M4 14h16c-.6 3.5-3.8 6-8 6s-7.4-2.5-8-6Z');
+  svg.append(flame, bowl);
+  return svg;
+}
+
+/**
+ * Builds an arch-framed decorative icon badge for Mela tool tab headers.
+ *
+ * @param name - Icon key from `UtsavIconName`.
+ * @param accentClass - Colour modifier class (e.g. `mela-arch-peacock`).
+ * @returns Span wrapping the icon in a cusped arch frame.
+ */
+export function buildArchIconBadge(name: UtsavIconName, accentClass: string): HTMLSpanElement {
+  const badge = document.createElement('span');
+  badge.className = `mela-arch-badge ${accentClass}`;
+  badge.setAttribute('aria-hidden', 'true');
+  if (typeof document.createElementNS === 'function') {
+    badge.append(buildUtsavIcon(name, 'utsav-icon utsav-icon-sm'));
+  }
+  return badge;
+}
+
+/**
  * Builds a delicate gold mandala corner ornament SVG for Indian invitation cards.
  *
  * @param corner - Corner position class suffix (`tl`, `tr`, `bl`, `br`).

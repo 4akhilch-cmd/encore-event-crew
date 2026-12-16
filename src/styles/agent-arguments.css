@@ -1,4 +1,4 @@
-/* ── Live send-backs & fixes (Encore Utsav, clean white cards) ────────────── */
+/* ── Live send-backs & fixes (Encore Mela: torn chit + clean fixed card) ──── */
 .arg-panel {
   display: flex;
   flex-direction: column;
@@ -11,9 +11,9 @@
 
 .arg-heading {
   margin: 0;
-  font-family: var(--font-display);
-  font-size: var(--text-md);
-  font-weight: 800;
+  font-family: var(--font-poster);
+  font-size: var(--text-lg);
+  font-weight: 400;
   color: var(--text);
 }
 
@@ -70,32 +70,58 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   gap: var(--space-3);
-  align-items: center;
+  align-items: stretch;
 }
 
 .arg-step {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
-  padding: var(--space-3);
-  border-radius: var(--radius-sm);
+  padding: var(--space-3) var(--space-4);
   border: 1px solid var(--border);
   background: var(--surface-raised);
-  align-self: stretch;
 }
 
+/* Torn paper "chit" for the sent-back objection */
 .arg-before {
   background: var(--sindoor-tint);
-  border-color: var(--border);
+  border-color: var(--sindoor);
+  border-radius: var(--radius-sm) var(--radius-sm) 2px 2px;
+  clip-path: polygon(
+    0 0,
+    100% 0,
+    100% calc(100% - 7px),
+    94% 100%,
+    88% calc(100% - 6px),
+    81% 100%,
+    74% calc(100% - 6px),
+    67% 100%,
+    60% calc(100% - 6px),
+    53% 100%,
+    46% calc(100% - 6px),
+    39% 100%,
+    32% calc(100% - 6px),
+    25% 100%,
+    18% calc(100% - 6px),
+    11% 100%,
+    5% calc(100% - 6px),
+    0 100%
+  );
+  padding-bottom: var(--space-4);
 }
 
+/* Clean "fixed" card pinned beside the torn chit */
 .arg-after {
-  background: var(--mehendi-tint);
-  border-color: var(--border);
+  background: var(--surface);
+  border: 1.5px solid var(--mehendi);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-sm);
 }
 
 .arg-pending {
   border-style: dashed;
+  border-radius: var(--radius-sm);
 }
 
 .arg-step-head {
@@ -113,19 +139,20 @@
   padding: 0.16rem 0.6rem;
   border-radius: var(--radius-pill);
   font-size: 0.75rem;
-  font-weight: 700;
+  font-weight: 800;
+  letter-spacing: 0.03em;
 }
 
 .arg-pill-sentback {
   background: var(--surface);
   color: var(--sindoor);
-  border: 1px solid var(--sindoor);
+  border: 1.5px solid var(--sindoor);
 }
 
 .arg-pill-fixed {
   background: var(--surface);
   color: var(--mehendi);
-  border: 1px solid var(--mehendi);
+  border: 1.5px solid var(--mehendi);
 }
 
 .arg-pill-pending {
@@ -143,7 +170,7 @@
 .arg-step-text {
   margin: 0;
   font-size: var(--text-sm);
-  line-height: 1.48;
+  line-height: 1.5;
   color: var(--text);
 }
 
@@ -154,11 +181,12 @@
   color: var(--text-secondary);
 }
 
-/* Marigold circle arrow between objection & fix */
+/* Marigold circle arrow between torn chit & fixed card */
 .arg-arrow-circle {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  align-self: center;
   width: 36px;
   height: 36px;
   border-radius: 50%;
@@ -168,11 +196,11 @@
   flex-shrink: 0;
 }
 
-/* Rupee diff formatting: ₹A muted struck -> ₹B bold indigo */
+/* Rupee diff: old ₹ muted struck -> new ₹ in Rozha One poster numerals */
 .rupee-diff {
   display: inline-flex;
   align-items: baseline;
-  gap: 0.3em;
+  gap: 0.35em;
   font-variant-numeric: tabular-nums;
 }
 
@@ -188,8 +216,11 @@
 }
 
 .rupee-after {
+  font-family: var(--font-poster);
+  font-size: 1.15em;
+  font-weight: 400;
   color: var(--text);
-  font-weight: 800;
+  letter-spacing: 0.01em;
 }
 
 @media (prefers-reduced-motion: no-preference) {
