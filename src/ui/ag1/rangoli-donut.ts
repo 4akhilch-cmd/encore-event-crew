@@ -218,7 +218,7 @@ function createCenterHandlers(opts: {
   return { resetCenter, selectSegment };
 }
 
-function renderSplitView(opts: {
+type SplitOpts = {
   readonly stage: HTMLElement;
   readonly svg: SVGSVGElement;
   readonly centerKicker: HTMLElement;
@@ -226,14 +226,17 @@ function renderSplitView(opts: {
   readonly legend: HTMLElement;
   readonly plan: FinalPlan;
   readonly lines: readonly BudgetLine[];
-}): void {
+};
+
+function renderSplitView(opts: SplitOpts): void {
   while (opts.svg.firstChild) opts.svg.removeChild(opts.svg.firstChild);
   clear(opts.legend);
   const total = opts.lines.reduce((sum, l) => sum + Math.max(0, l.amount), 0);
   const segments = buildRangoliSegments(opts.plan, opts.lines, formatRupees);
+  const summary = segments.map((s) => s.detailText).join('; ');
   opts.svg.setAttribute(
     'aria-label',
-    `Budget rangoli split totaling ${formatRupees(total)}. ${segments.map((s) => s.detailText).join('; ')}`,
+    `Budget rangoli split totaling ${formatRupees(total)}. ${summary}`,
   );
   const petals: (SVGPathElement | null)[] = [];
   const buttons: HTMLButtonElement[] = [];
@@ -293,6 +296,25 @@ function buildModeToggle(onTrio: () => void, onSolo: () => void): HTMLElement {
   return toggle;
 }
 
+function buildDialDom(): {
+  readonly dial: HTMLElement;
+  readonly svg: SVGSVGElement;
+  readonly centerKicker: HTMLElement;
+  readonly centerMain: HTMLElement;
+} {
+  const dial = el('div', { className: 'ag1-rangoli-dial' });
+  const svg = svgEl('svg');
+  svg.setAttribute('viewBox', `0 0 ${String(VIEWBOX_SIZE)} ${String(VIEWBOX_SIZE)}`);
+  svg.setAttribute('class', 'ag1-rangoli-svg');
+  svg.setAttribute('role', 'img');
+  const center = el('div', { className: 'ag1-rangoli-center' });
+  const centerKicker = el('span', { className: 'ag1-rangoli-kicker', text: 'Total budget' });
+  const centerMain = el('strong', { className: 'ag1-poster-num ag1-rangoli-total' });
+  center.append(centerKicker, centerMain);
+  dial.append(svg, center);
+  return { dial, svg, centerKicker, centerMain };
+}
+
 /**
  * Builds the interactive Rangoli Budget stage card for the Budget tab and Cockpit.
  * @param plan Finished event plan.
@@ -304,16 +326,7 @@ export function buildRangoliDonut(plan: FinalPlan): HTMLElement {
     attrs: { 'aria-label': 'Rangoli budget breakdown' },
   });
   const grid = el('div', { className: 'ag1-rangoli-grid' });
-  const dial = el('div', { className: 'ag1-rangoli-dial' });
-  const svg = svgEl('svg');
-  svg.setAttribute('viewBox', `0 0 ${String(VIEWBOX_SIZE)} ${String(VIEWBOX_SIZE)}`);
-  svg.setAttribute('class', 'ag1-rangoli-svg');
-  svg.setAttribute('role', 'img');
-  const center = el('div', { className: 'ag1-rangoli-center' });
-  const centerKicker = el('span', { className: 'ag1-rangoli-kicker', text: 'Total budget' });
-  const centerMain = el('strong', { className: 'ag1-poster-num ag1-rangoli-total' });
-  center.append(centerKicker, centerMain);
-  dial.append(svg, center);
+  const { dial, svg, centerKicker, centerMain } = buildDialDom();
   const legend = el('ul', {
     className: 'ag1-rangoli-legend',
     attrs: { 'aria-label': 'Budget categories' },
