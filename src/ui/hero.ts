@@ -8,6 +8,7 @@ import { APP } from '../config';
 import { startDemo } from './ag1/demo';
 import { buildHeroVignette } from './ag2/hero-vignette';
 import { buildLandingStory } from './ag2/landing-story';
+import { attachHeadlineFill } from './ag2/mela-motion';
 import { el } from './dom';
 import { buildStringLights, buildToran, buildTruckArtBorder } from './festive';
 import { buildIcon, type IconName } from './icons';
@@ -79,12 +80,13 @@ function buildOccasionRow(): HTMLElement {
 }
 
 function buildHeadline(): HTMLHeadingElement {
-  const h1 = el('h1', { className: 'hero-title' });
+  const h1 = el('h1', { className: 'hero-title hero-title-fill' });
   h1.append(
     document.createTextNode('Plan the event. Let the agents '),
     el('span', { className: 'hero-argue', text: 'argue' }),
     document.createTextNode(' about it.'),
   );
+  attachHeadlineFill(h1);
   return h1;
 }
 
@@ -97,10 +99,13 @@ function triggerDemoRun(): void {
 function buildHeroCtas(): HTMLElement {
   const row = el('div', { className: 'hero-actions' });
   const primary = el('a', {
-    className: 'btn btn-primary hero-cta-primary',
-    text: 'Plan my event',
+    className: 'btn btn-primary hero-cta-primary btn-has-arrow',
     attrs: { href: '#event-type' },
   });
+  primary.append(
+    el('span', { className: 'btn-label', text: 'Plan my event' }),
+    el('span', { className: 'btn-arrow', text: '→', attrs: { 'aria-hidden': 'true' } }),
+  );
   primary.addEventListener('click', (ev) => {
     const firstField = document.getElementById('event-type');
     const formPanel = document.querySelector('.form-panel');
@@ -111,10 +116,13 @@ function buildHeroCtas(): HTMLElement {
     }
   });
   const demoBtn = el('button', {
-    className: 'btn btn-secondary hero-cta-demo',
-    text: 'Watch the crew argue (12 s)',
+    className: 'btn btn-secondary hero-cta-demo btn-has-arrow',
     attrs: { type: 'button' },
   });
+  demoBtn.append(
+    el('span', { className: 'btn-label', text: 'Watch the crew argue (12 s)' }),
+    el('span', { className: 'btn-arrow', text: '→', attrs: { 'aria-hidden': 'true' } }),
+  );
   demoBtn.addEventListener('click', triggerDemoRun);
   row.append(primary, demoBtn);
   return row;

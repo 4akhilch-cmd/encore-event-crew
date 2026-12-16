@@ -115,6 +115,37 @@ export function startDriftingPetals(canvas: HTMLCanvasElement): () => void {
   };
 }
 
+/** Attach scroll (first 40% vh) & cursor fill progression (65% -> 100%) to the hero headline. */
+export function attachHeadlineFill(node: HTMLElement): () => void {
+  setCssVar(node, '--headline-fill', '65%');
+  if (typeof window === 'undefined' || prefersReducedMotion()) {
+    setCssVar(node, '--headline-fill', '100%');
+    return () => {
+      // static solid fill under reduced motion
+    };
+  }
+  const onScroll = (): void => {
+    const threshold = Math.max(200, (window.innerHeight || 800) * 0.4);
+    const pct = Math.min(100, Math.round(65 + (Math.max(0, window.scrollY) / threshold) * 35));
+    setCssVar(node, '--headline-fill', `${String(pct)}%`);
+  };
+  const onMove = (ev: MouseEvent): void => {
+    const rect = node.getBoundingClientRect();
+    if (rect.width === 0) return;
+    const ratio = Math.max(0, Math.min(1, (ev.clientX - rect.left) / rect.width));
+    const pct = Math.max(65, Math.round(65 + ratio * 35));
+    setCssVar(node, '--headline-fill', `${String(pct)}%`);
+  };
+  window.addEventListener('scroll', onScroll, { passive: true });
+  const finePointer =
+    typeof window.matchMedia === 'function' && window.matchMedia('(pointer: fine)').matches;
+  if (finePointer) node.addEventListener('mousemove', onMove);
+  return () => {
+    window.removeEventListener('scroll', onScroll);
+    if (finePointer) node.removeEventListener('mousemove', onMove);
+  };
+}
+
 /** Attach slow vertical scroll parallax (transform-only, pointer: fine only) to a skyline node. */
 export function attachSkylineParallax(node: HTMLElement): () => void {
   if (

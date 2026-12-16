@@ -193,6 +193,9 @@
 }
 
 .btn {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -208,6 +211,55 @@
   border: 2px solid var(--border-strong);
   background: var(--surface);
   color: var(--text);
+}
+
+.btn-has-arrow::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 220ms var(--ease-out);
+}
+
+.btn-primary.btn-has-arrow::before {
+  background: var(--text);
+}
+
+.btn-secondary.btn-has-arrow::before {
+  background: var(--primary);
+}
+
+.btn-arrow {
+  display: inline-block;
+  font-weight: 800;
+  transition: transform 220ms var(--ease-out);
+}
+
+.btn-has-arrow:hover:not(:disabled)::before,
+.btn-has-arrow:focus-visible:not(:disabled)::before,
+.btn-has-arrow:active:not(:disabled)::before {
+  transform: scaleX(1);
+}
+
+.btn-has-arrow:hover:not(:disabled) .btn-arrow,
+.btn-has-arrow:focus-visible:not(:disabled) .btn-arrow,
+.btn-has-arrow:active:not(:disabled) .btn-arrow {
+  transform: translateX(4px) scaleX(1.16);
+}
+
+.btn-primary.btn-has-arrow:hover:not(:disabled),
+.btn-primary.btn-has-arrow:focus-visible:not(:disabled),
+.btn-primary.btn-has-arrow:active:not(:disabled) {
+  color: var(--on-ink);
+  border-color: var(--text);
+}
+
+.btn-secondary.btn-has-arrow:hover:not(:disabled),
+.btn-secondary.btn-has-arrow:focus-visible:not(:disabled),
+.btn-secondary.btn-has-arrow:active:not(:disabled) {
+  color: var(--on-primary);
 }
 
 .btn:disabled {
