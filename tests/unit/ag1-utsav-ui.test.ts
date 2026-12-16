@@ -12,7 +12,7 @@ function makeFixturePlan(): FinalPlan {
     eventDate: '2027-02-14',
     today: '2026-12-16',
     guests: 200,
-    budgetInr: 800_000,
+    budget: 800_000,
     city: 'Hyderabad',
     venue: 'outdoor',
     startTime: '18:00',
@@ -26,23 +26,22 @@ function makeFixturePlan(): FinalPlan {
       { id: 's4', date: '2027-02-14', title: 'Ceremony & reception', phase: 'event-day' },
     ],
     budget: [
-      { id: 'b1', category: 'Catering & Food', amount: 360_000, note: 'Veg + non-veg' },
-      { id: 'b2', category: 'Venue Rental', amount: 220_000, note: 'Lawn' },
-      { id: 'b3', category: 'Decor & Lighting', amount: 120_000, note: 'Marigold' },
-      { id: 'b4', category: 'Contingency', amount: 100_000, note: '12.5%' },
+      { category: 'Catering & Food', amount: 360_000, note: 'Veg + non-veg' },
+      { category: 'Venue Rental', amount: 220_000, note: 'Lawn' },
+      { category: 'Decor & Lighting', amount: 120_000, note: 'Marigold' },
+      { category: 'Contingency', amount: 100_000, note: '12.5%' },
     ],
     checklist: [
-      { id: 'c1', text: 'Sign venue contract', dueDate: '2026-12-22', owner: 'Host' },
-      { id: 'c2', text: 'Book photography', dueDate: '2027-01-15', owner: 'Host' },
+      { id: 'c1', text: 'Sign venue contract', dueDate: '2026-12-22' },
+      { id: 'c2', text: 'Book photography', dueDate: '2027-01-15' },
     ],
     events: [
       {
-        id: 'e1',
         round: 1,
         workstream: 'budget',
         agent: 'devils-advocate',
         kind: 'reject',
-        summary: 'Over budget',
+        note: 'Over budget',
         issues: [
           {
             code: 'BUDGET_OVER_CAP',
@@ -53,18 +52,17 @@ function makeFixturePlan(): FinalPlan {
         ],
       },
       {
-        id: 'e2',
         round: 2,
         workstream: 'budget',
         agent: 'workhorse',
         kind: 'revise',
-        summary: 'Trimmed decor',
+        note: 'Trimmed decor',
         issues: [],
       },
     ],
     repaired: [],
     finalIssues: [],
-    rounds: 2,
+    rounds: { schedule: 1, budget: 2, checklist: 1 },
     summary: 'Fixture plan',
   };
 }
