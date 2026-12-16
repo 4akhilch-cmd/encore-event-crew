@@ -18,13 +18,12 @@ import { formatRupees, hashEventInput } from '../format';
 const PERCENT_SCALE = 100;
 const NEXT_TASKS_COUNT = 3;
 const DONUT_COLORS: readonly string[] = [
-  'var(--blue-ink)',
-  'var(--pen)',
-  'var(--green-ink)',
-  'var(--ink)',
-  'var(--muted)',
-  '#b45309',
-  '#7c3aed',
+  'var(--rani)',
+  'var(--marigold)',
+  'var(--peacock)',
+  'var(--mehendi)',
+  'var(--sindoor)',
+  'var(--gold)',
 ];
 
 /** One KPI tile model rendered in the Plan cockpit grid. */
@@ -99,7 +98,7 @@ export function buildBudgetDonut(lines: readonly BudgetLine[]): {
 } {
   const total = lines.reduce((sum, l) => sum + Math.max(0, l.amount), 0);
   if (total <= 0 || lines.length === 0) {
-    return { slices: [], gradient: 'conic-gradient(var(--paper-sunken) 0% 100%)', total: 0 };
+    return { slices: [], gradient: 'conic-gradient(var(--surface-raised) 0% 100%)', total: 0 };
   }
   let acc = 0;
   const stops: string[] = [];

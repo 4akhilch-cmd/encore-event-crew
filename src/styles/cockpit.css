@@ -1,14 +1,17 @@
-/* ── U2: Crew verdict strip above the Plan cockpit ────────────────────────── */
+/* ── Crew verdict strip (Encore Utsav, above the Plan cockpit) ────────────── */
 .verdict-strip {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
+  justify-content: space-between;
   gap: var(--space-3);
   padding: var(--space-3) var(--space-4);
   margin-bottom: var(--space-4);
-  background: var(--green-tint);
-  border: 2px solid var(--green-ink);
-  box-shadow: var(--shadow-card-sm);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-inline-start: 4px solid var(--mehendi);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
 }
 
 .verdict-avatars {
@@ -17,52 +20,39 @@
 }
 
 .verdict-avatar {
-  width: 2rem;
-  height: 2rem;
-  border: 2px solid var(--card-border-color);
-  background: var(--paper);
-  margin-inline-start: -6px;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 2px solid var(--surface);
+  background: var(--surface-raised);
+  object-fit: cover;
+  margin-inline-end: -6px;
 }
 
-.verdict-avatar:first-child {
-  margin-inline-start: 0;
+.verdict-avatar:last-child {
+  margin-inline-end: 0;
 }
 
 .verdict-text {
   margin: 0;
-  flex: 1;
-  min-width: 12rem;
-  font-family: var(--font-display);
-  font-size: var(--text-base);
-  font-weight: 800;
-  color: var(--ink);
+  flex: 1 1 200px;
+  font-size: var(--text-sm);
+  font-weight: 700;
+  color: var(--text);
+  line-height: 1.35;
 }
 
 .verdict-stamp {
-  font-size: 0.78rem;
-  padding: 3px 11px;
-  transform: rotate(2deg);
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  border-radius: var(--radius-pill);
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .verdict-stamp {
-    animation: verdict-stamp-land 280ms var(--ease-out) 120ms both;
-  }
-}
-
-@keyframes verdict-stamp-land {
-  from {
-    opacity: 0;
-    transform: scale(1.38) rotate(-6deg);
-  }
-  to {
-    opacity: 1;
-    transform: scale(1) rotate(2deg);
-  }
-}
-
-/* ── R1: Plan cockpit KPI grid & conic-gradient budget donut ──────────────── */
+/* ── Plan cockpit KPI dashboard (Encore Utsav) ────────────────────────────── */
 .cockpit-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
   margin-bottom: var(--space-5);
 }
 
@@ -70,7 +60,6 @@
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: var(--space-3);
-  margin-bottom: var(--space-4);
 }
 
 .cockpit-tile {
@@ -78,71 +67,32 @@
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 6px;
-  padding: var(--space-3) var(--space-4);
+  gap: var(--space-2);
+  padding: var(--space-4);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
   text-align: left;
   cursor: pointer;
-  color: var(--ink);
+  color: var(--text);
+  font-family: var(--font-sans);
+  min-width: 0;
   transition:
     transform var(--duration-fast) var(--ease-out),
-    background-color var(--duration-fast) var(--ease-out);
+    box-shadow var(--duration-fast) var(--ease-out),
+    border-color var(--duration-fast) var(--ease-out);
 }
 
-.cockpit-tile::before {
-  top: -0.4rem;
-  right: 0.9rem;
-  width: 2.5rem;
-  height: 0.75rem;
-}
-
-.cockpit-tile:hover,
-.cockpit-tile:focus-visible {
-  background: var(--highlighter-soft);
+.cockpit-tile:hover {
   transform: translateY(-2px);
-  box-shadow: 5px 5px 0 var(--card-shadow-color);
+  box-shadow: var(--shadow-md);
+  border-color: var(--border-strong);
 }
 
-.cockpit-value-row {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-}
-
-.cockpit-health-ring {
-  width: 2.35rem;
-  height: 2.35rem;
-  transform: rotate(-90deg);
-  flex: none;
-}
-
-.cockpit-ring-track {
-  fill: none;
-  stroke: var(--rule-line);
-  stroke-width: 4;
-}
-
-.cockpit-ring-fill {
-  fill: none;
-  stroke: var(--green-ink);
-  stroke-width: 4;
-  stroke-linecap: round;
-  stroke-dasharray: var(--ring-circ, 106.81);
-  stroke-dashoffset: var(--ring-to, 0);
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .cockpit-section.is-revealed .cockpit-ring-fill {
-    animation: cockpit-ring-draw 520ms var(--ease-out) both;
-  }
-}
-
-@keyframes cockpit-ring-draw {
-  from {
-    stroke-dashoffset: var(--ring-from, 106.81);
-  }
-  to {
-    stroke-dashoffset: var(--ring-to, 0);
-  }
+.cockpit-tile:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
 }
 
 .cockpit-tile-head {
@@ -151,135 +101,249 @@
   justify-content: space-between;
   gap: var(--space-2);
   width: 100%;
+  flex-wrap: wrap;
+}
+
+.cockpit-tile-title-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.cockpit-icon-circle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--primary-tint);
+  color: var(--primary);
+  flex-shrink: 0;
+}
+
+.cockpit-icon-health {
+  background: var(--mehendi-tint);
+  color: var(--mehendi);
+}
+
+.cockpit-icon-budget-odds,
+.cockpit-icon-guests {
+  background: var(--rani-tint);
+  color: var(--rani);
+}
+
+.cockpit-icon-rain-odds,
+.cockpit-icon-vendors {
+  background: var(--peacock-tint);
+  color: var(--peacock);
+}
+
+.cockpit-icon-date-clashes,
+.cockpit-icon-countdown {
+  background: var(--marigold-tint);
+  color: var(--text);
+}
+
+.cockpit-icon-permissions {
+  background: var(--sindoor-tint);
+  color: var(--sindoor);
 }
 
 .cockpit-tile-label {
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: var(--muted);
-}
-
-.cockpit-badge {
-  font-size: 0.64rem;
-  padding: 1px 6px;
-}
-
-.cockpit-tile-value {
-  font-size: var(--text-lg);
-  font-weight: 800;
-  line-height: 1.1;
-  color: var(--ink);
-}
-
-.cockpit-tile-sub {
-  font-size: 0.82rem;
-  line-height: 1.35;
+  font-family: var(--font-sans);
+  font-size: var(--text-xs);
+  font-weight: 700;
   color: var(--text-secondary);
 }
 
+.cockpit-badge {
+  font-size: 0.68rem;
+  padding: 0.12rem 0.45rem;
+}
+
+.cockpit-value-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.cockpit-tile-value {
+  font-family: var(--font-display);
+  font-size: clamp(1.55rem, 2.5vw, 1.95rem);
+  font-weight: 800;
+  line-height: 1.05;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+.cockpit-tile-sub {
+  font-size: var(--text-xs);
+  color: var(--muted);
+  line-height: 1.38;
+}
+
+/* ── Health score SVG ring (mehendi) ──────────────────────────────────────── */
+.cockpit-health-ring {
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  transform: rotate(-90deg);
+}
+
+.cockpit-ring-track,
+.cockpit-ring-fill {
+  fill: none;
+  stroke-width: 4.5;
+}
+
+.cockpit-ring-track {
+  stroke: var(--surface-inset);
+}
+
+.cockpit-ring-fill {
+  stroke: var(--mehendi);
+  stroke-linecap: round;
+  stroke-dasharray: var(--ring-circ, 106.81);
+  stroke-dashoffset: var(--ring-to, 0);
+}
+
+/* ── Thin rounded progress bars in role colour ────────────────────────────── */
 .cockpit-bar-track {
-  display: block;
   width: 100%;
   height: 6px;
-  margin-top: auto;
-  background: var(--paper-sunken);
-  border: 1px solid var(--card-border-color);
+  background: var(--surface-inset);
+  border-radius: var(--radius-pill);
   overflow: hidden;
+  margin-top: var(--space-1);
 }
 
 .cockpit-bar-fill {
   display: block;
   height: 100%;
   width: var(--kpi-pct, 0%);
-  background: var(--blue-ink);
+  border-radius: var(--radius-pill);
+  background: var(--primary);
+}
+
+.cockpit-tile-budget-odds .cockpit-bar-fill {
+  background: var(--rani);
+}
+
+.cockpit-tile-rain-odds .cockpit-bar-fill,
+.cockpit-tile-vendors .cockpit-bar-fill {
+  background: var(--peacock);
 }
 
 .cockpit-tile-cta {
-  margin-top: auto;
-  padding: 3px 8px;
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  font-weight: 600;
-  background: var(--blue-tint);
-  color: var(--blue-ink);
-  border: 1.5px solid var(--blue-ink);
+  display: inline-flex;
+  margin-top: var(--space-1);
+  padding: 0.2rem 0.65rem;
+  font-size: var(--text-xs);
+  font-weight: 700;
+  color: var(--primary);
+  background: var(--primary-tint);
+  border-radius: var(--radius-pill);
 }
 
 .cockpit-mini-list {
-  list-style: none;
-  margin: 4px 0 0;
-  padding: 0;
+  margin: var(--space-1) 0 0;
+  padding-left: 1rem;
+  font-size: 0.78rem;
+  color: var(--text-secondary);
   display: flex;
   flex-direction: column;
   gap: 2px;
-  font-size: 0.76rem;
-  color: var(--muted);
-  width: 100%;
+  max-width: 100%;
 }
 
 .cockpit-mini-list li {
-  white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-/* ── Budget donut card ────────────────────────────────────────────────────── */
+/* ── Budget split donut card (Utsav palette + clean tabular legend) ───────── */
 .cockpit-donut-card {
-  padding: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-5);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
 }
 
 .cockpit-donut-title {
-  margin: 0 0 var(--space-3);
+  margin: 0;
   font-family: var(--font-display);
-  font-size: var(--text-base);
+  font-size: var(--text-md);
   font-weight: 800;
-  color: var(--ink);
+  color: var(--text);
 }
 
 .cockpit-donut-row {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--space-5);
 }
 
 .cockpit-donut-ring {
   position: relative;
-  width: 8.5rem;
-  height: 8.5rem;
+  width: 144px;
+  height: 144px;
+  flex-shrink: 0;
   border-radius: 50%;
-  background: var(--donut-gradient, conic-gradient(var(--paper-sunken) 0% 100%));
-  border: 2px solid var(--card-border-color);
-  display: grid;
-  place-items: center;
+  background: var(--donut-gradient, var(--surface-raised));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: var(--shadow-sm);
+}
+
+.cockpit-donut-ring::after {
+  content: '';
+  position: absolute;
+  inset: 24px;
+  border-radius: 50%;
+  background: var(--surface);
 }
 
 .cockpit-donut-center {
-  width: 5.5rem;
-  height: 5.5rem;
-  border-radius: 50%;
-  background: var(--paper-card);
-  border: 2px solid var(--card-border-color);
-  display: grid;
-  place-items: center;
-  font-size: 0.76rem;
-  font-weight: 700;
-  color: var(--ink);
+  position: relative;
+  z-index: 1;
+  font-family: var(--font-display);
+  font-size: 0.92rem;
+  font-weight: 800;
+  color: var(--text);
   text-align: center;
+  padding: 0 6px;
+  font-variant-numeric: tabular-nums;
 }
 
 .cockpit-donut-table {
-  width: 100%;
+  flex: 1 1 240px;
   border-collapse: collapse;
-  font-size: 0.84rem;
+  font-size: var(--text-sm);
 }
 
 .cockpit-donut-table td {
-  padding: 4px var(--space-2);
-  border-bottom: 1px dashed var(--rule-line);
+  padding: 0.4rem 0.55rem;
+  border-bottom: 1px solid var(--border);
+  color: var(--text);
+}
+
+.cockpit-donut-table tr:last-child td {
+  border-bottom: none;
+}
+
+.cockpit-donut-table .num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
 .cockpit-donut-cat {
@@ -287,22 +351,30 @@
   align-items: center;
   gap: var(--space-2);
   font-weight: 600;
-  color: var(--ink);
 }
 
 .cockpit-swatch {
   display: inline-block;
-  width: 0.75rem;
-  height: 0.75rem;
-  background: var(--swatch-color, var(--ink));
-  border: 1px solid var(--card-border-color);
-  flex: none;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--swatch-color, var(--primary));
+  flex-shrink: 0;
 }
 
-.cockpit-donut-table .num {
-  text-align: right;
-  white-space: nowrap;
-  color: var(--text-secondary);
+@media (prefers-reduced-motion: no-preference) {
+  .cockpit-section.is-revealed .cockpit-ring-fill {
+    animation: cockpit-ring-fill 560ms var(--ease-out) both;
+  }
+}
+
+@keyframes cockpit-ring-fill {
+  from {
+    stroke-dashoffset: var(--ring-from, 106.81);
+  }
+  to {
+    stroke-dashoffset: var(--ring-to, 0);
+  }
 }
 
 @media (max-width: 960px) {
@@ -311,17 +383,17 @@
   }
 }
 
-@media (max-width: 600px) {
-  .cockpit-donut-row {
-    grid-template-columns: 1fr;
-    justify-items: center;
-  }
-}
-
-/* Phones: two tiles per row leave too little width for ring + "100/100" side by side. */
 @media (max-width: 480px) {
-  .cockpit-value-row {
-    flex-wrap: wrap;
-    max-width: 100%;
+  .cockpit-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .cockpit-donut-row {
+    justify-content: center;
+  }
+
+  .cockpit-donut-table {
+    flex-basis: 100%;
+    font-size: var(--text-xs);
   }
 }

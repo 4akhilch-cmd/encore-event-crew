@@ -5,6 +5,7 @@
  * (first-draft -> final), and conic-gradient budget donut with table fallback.
  */
 import type { FinalPlan } from '../../core/types';
+import { buildUtsavIcon, type UtsavIconName } from '../ag3/icons';
 import { el, setCssVar } from '../dom';
 import { formatRupees } from '../format';
 import {
@@ -81,13 +82,41 @@ function buildHealthRingSvg(fromScore: number, toScore: number): SVGSVGElement {
   return svg;
 }
 
+const TILE_ICONS: Readonly<Record<string, UtsavIconName>> = {
+  health: 'heart-pulse',
+  'budget-odds': 'wallet',
+  'rain-odds': 'cloud-rain',
+  'date-clashes': 'calendar',
+  permissions: 'shield',
+  countdown: 'clock',
+  guests: 'users',
+  vendors: 'store',
+};
+
+function buildTileIconCircle(tileId: string): HTMLElement {
+  const circle = el('span', {
+    className: `cockpit-icon-circle cockpit-icon-${tileId}`,
+    attrs: { 'aria-hidden': 'true' },
+  });
+  const iconName = TILE_ICONS[tileId] ?? 'sparkles';
+  if (typeof document !== 'undefined' && typeof document.createElementNS === 'function') {
+    circle.append(buildUtsavIcon(iconName, 'utsav-icon utsav-icon-sm'));
+  }
+  return circle;
+}
+
 function buildKpiTile(tile: CockpitKpi, counters: PendingCounter[]): HTMLElement {
   const btn = el('button', {
     className: `cockpit-tile cockpit-tile-${tile.id}`,
     attrs: { type: 'button', 'data-target-tab': tile.targetTab },
   });
   const head = el('div', { className: 'cockpit-tile-head' });
-  head.append(el('span', { className: 'cockpit-tile-label', text: tile.label }));
+  const labelWrap = el('span', { className: 'cockpit-tile-title-wrap' });
+  labelWrap.append(
+    buildTileIconCircle(tile.id),
+    el('span', { className: 'cockpit-tile-label', text: tile.label }),
+  );
+  head.append(labelWrap);
   if (tile.badge) {
     head.append(el('span', { className: 'stamp stamp-approve cockpit-badge', text: tile.badge }));
   }
@@ -95,7 +124,7 @@ function buildKpiTile(tile: CockpitKpi, counters: PendingCounter[]): HTMLElement
   if (tile.id === 'health' && tile.numericTarget !== undefined) {
     valueRow.append(buildHealthRingSvg(tile.numericStart ?? 0, tile.numericTarget));
   }
-  const valueEl = el('span', { className: 'cockpit-tile-value mono', text: tile.valueText });
+  const valueEl = el('span', { className: 'cockpit-tile-value', text: tile.valueText });
   if (tile.numericTarget !== undefined && tile.numericTarget > 0) {
     counters.push({
       node: valueEl,
