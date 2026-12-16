@@ -152,17 +152,18 @@ export function createResultsView(): ResultsViewHandle {
       const { groupNav, tablist, panelsWrap } = buildTabSet(plan);
       const tabsWrap = el('div', { className: 'tablist-wrap' });
       tabsWrap.append(groupNav, tablist);
+      const rail = el('aside', {
+        className: 'results-rail',
+        attrs: { 'aria-label': 'Plan summary and section navigation' },
+      });
+      rail.append(buildSummaryStrip(plan), tabsWrap);
       const cockpit = buildCockpitSection(plan);
       const verdict = buildCrewVerdictStrip(plan);
-      section.append(
-        toranWrap,
-        topRow,
-        buildSummaryStrip(plan),
-        verdict,
-        cockpit,
-        tabsWrap,
-        panelsWrap,
-      );
+      const mainCol = el('div', { className: 'results-main' });
+      mainCol.append(verdict, cockpit, panelsWrap);
+      const appGrid = el('div', { className: 'results-app-grid' });
+      appGrid.append(rail, mainCol);
+      section.append(toranWrap, topRow, appGrid);
       section.classList.remove('is-hidden');
       launchCelebrationBurst(verdict);
       const hash = typeof window === 'undefined' ? '' : window.location.hash;
