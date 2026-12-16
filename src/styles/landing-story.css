@@ -229,7 +229,15 @@
   color: #ffb23f;
 }
 
+.story-card.arch,
+.check-card-hero.arch {
+  border-radius: 999px 999px 20px 20px;
+}
+
 .mela-wall-truck {
+  display: block;
+  width: 100%;
+  max-width: none;
   height: 20px;
 }
 

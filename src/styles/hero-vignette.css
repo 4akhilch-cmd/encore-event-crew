@@ -27,6 +27,9 @@
 .hero-truck-strip {
   position: relative;
   z-index: 3;
+  display: block;
+  width: 100%;
+  max-width: none;
   height: 22px;
 }
 

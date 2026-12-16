@@ -137,7 +137,10 @@ html[data-theme='dark'] body {
 /* ── Full-bleed Jaipur wall container ─────────────────────────────────────── */
 .full-bleed {
   width: 100vw;
-  margin-inline: calc(50% - 50vw);
+  max-width: 100vw;
+  position: relative;
+  left: 50%;
+  transform: translateX(-50%);
 }
 
 .wall-inner {
