@@ -218,7 +218,7 @@ function createCenterHandlers(opts: {
   return { resetCenter, selectSegment };
 }
 
-type SplitOpts = {
+interface SplitOpts {
   readonly stage: HTMLElement;
   readonly svg: SVGSVGElement;
   readonly centerKicker: HTMLElement;
@@ -226,7 +226,7 @@ type SplitOpts = {
   readonly legend: HTMLElement;
   readonly plan: FinalPlan;
   readonly lines: readonly BudgetLine[];
-};
+}
 
 function renderSplitView(opts: SplitOpts): void {
   while (opts.svg.firstChild) opts.svg.removeChild(opts.svg.firstChild);
