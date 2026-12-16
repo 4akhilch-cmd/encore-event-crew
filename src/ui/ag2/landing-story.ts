@@ -1,58 +1,43 @@
 /**
  * @module ui/ag2/landing-story
- * Encore Mela colour-blocked landing sections:
- * 1. "How it works" on a full-bleed rani pink Jaipur wall with 3 Mughal arch tiles (01/02/03)
- * 2. "What the crew checks" on a cream section as an asymmetric bento (tall marigold arch + 5 tiles)
- * 3. Occasion marquee in huge Rozha One poster type on a full-bleed peacock wall
+ * Mature Editorial landing sections sitting calmly on warm ivory:
+ * 1. Numbered 3-column "How it works" with Cormorant numerals & hairline rules
+ * 2. Left-aligned 3x2 "What the crew checks" with 1.25px lotus bullets
+ * 3. Static editorial occasion list separated by thin hairlines
  */
 import { el } from '../dom';
-import {
-  attachPointerTilt,
-  buildJaaliCorners,
-  buildLotusBullet,
-  buildLotusDivider,
-} from '../festive';
-import { buildIcon, type IconName } from '../icons';
+import { buildLotusBullet, buildLotusDivider } from '../festive';
 
 interface StoryStep {
   readonly num: string;
   readonly title: string;
   readonly body: string;
-  readonly icon: IconName;
-  readonly accentClass: string;
 }
 
 interface CheckCard {
   readonly title: string;
   readonly body: string;
-  readonly icon: IconName;
 }
 
 const STORY_STEPS: readonly StoryStep[] = [
   {
     num: '01',
-    title: 'Tell us the event',
-    body: 'Pick your celebration, date, budget in rupees, and guest count. Add optional notes.',
-    icon: 'sparkles',
-    accentClass: 'story-card-rani',
+    title: 'Share your event',
+    body: 'Enter the occasion, date, rupee budget and guest count. Add city or notes if you have them.',
   },
   {
     num: '02',
-    title: 'Watch them argue',
-    body: 'Karigar builds in parallel while Mausi, the critic, audits every line against hard rules.',
-    icon: 'magnifier',
-    accentClass: 'story-card-marigold',
+    title: 'The crew drafts and audits',
+    body: 'Sutradhar briefs, Karigar builds in parallel, and Mausi sends back any line that breaks a rule.',
   },
   {
     num: '03',
-    title: 'Get a plan that adds up',
-    body: 'Walk away with an exact-sum budget, dated timeline, checklist, and shareable event kit.',
-    icon: 'shield-check',
-    accentClass: 'story-card-peacock',
+    title: 'Receive a verified plan',
+    body: 'Leave with an exact-sum budget, dated schedule, checklist, and ready-to-share guest pass.',
   },
 ];
 
-/** Occasions displayed on the peacock-wall marquee strip. */
+/** Occasions displayed on the calm editorial occasion bar. */
 export const OCCASIONS: readonly string[] = [
   'Wedding',
   'Haldi',
@@ -69,74 +54,70 @@ export const OCCASIONS: readonly string[] = [
 const CREW_CHECKS: readonly CheckCard[] = [
   {
     title: 'Budget adds up to the rupee',
-    body: 'Every category sum is verified deterministically against your exact cap — zero hallucinated totals.',
-    icon: 'rupee',
+    body: 'Every category sum is verified deterministically against your exact cap.',
   },
   {
     title: 'Dates before the event',
-    body: 'No milestone or checklist item is ever scheduled after your celebration day.',
-    icon: 'calendar',
+    body: 'No milestone or checklist task is ever scheduled after your event day.',
   },
   {
-    title: 'Contingency >= 5%',
-    body: 'A safety buffer is enforced so surprise vendor quotes never sink the plan.',
-    icon: 'shield-check',
+    title: 'Contingency at least 5%',
+    body: 'A safety buffer is enforced so late vendor quotes never break the budget.',
   },
   {
     title: 'Catering per guest',
-    body: 'Food & beverage allocations scale realistically with your headcount.',
-    icon: 'utensils',
+    body: 'Food and beverage allocations scale realistically with your headcount.',
   },
   {
     title: 'Realistic lead times',
-    body: 'Venues, invites, and vendors are booked with enough runway before event day.',
-    icon: 'clock',
+    body: 'Venues, invitations and vendors are booked with adequate runway.',
   },
   {
     title: 'Weather and Plan B',
-    body: 'Outdoor celebrations flag rain odds, canopy backups, and contingency tasks automatically.',
-    icon: 'cloud-rain',
+    body: 'Outdoor events flag rainfall history, canopy backups and contingency tasks.',
   },
 ];
 
 function buildStoryStepCard(step: StoryStep): HTMLElement {
-  const card = el('li', { className: `story-card arch ${step.accentClass}` });
-  const iconWrap = el('span', { className: 'story-icon-badge', attrs: { 'aria-hidden': 'true' } });
-  iconWrap.appendChild(buildIcon(step.icon, 22));
-  const num = el('span', { className: 'story-num', text: step.num });
-  const title = el('h3', { className: 'story-card-title', text: step.title });
-  const body = el('p', { className: 'story-card-body', text: step.body });
-  card.append(iconWrap, num, title, body);
-  attachPointerTilt(card, 5);
+  const card = el('li', { className: 'story-card' });
+  card.append(
+    el('span', { className: 'story-num', text: step.num }),
+    el('h3', { className: 'story-card-title', text: step.title }),
+    el('p', { className: 'story-card-body', text: step.body }),
+  );
   return card;
 }
 
 function buildStorySection(): HTMLElement {
   const section = el('section', {
-    className: 'story-section wall-rani full-bleed',
+    className: 'story-section',
     attrs: { 'aria-labelledby': 'story-heading' },
   });
-  const inner = el('div', { className: 'wall-inner' });
-  inner.append(el('h2', { className: 'wall-heading', id: 'story-heading', text: 'How it works' }));
+  section.append(
+    el('p', { className: 'step-kicker', text: 'How it works' }),
+    el('h2', {
+      className: 'editorial-section-title',
+      id: 'story-heading',
+      text: 'Four calm steps from brief to event day',
+    }),
+  );
   const track = el('ol', { className: 'story-panels' });
   for (const step of STORY_STEPS) {
     track.append(buildStoryStepCard(step));
   }
-  inner.append(track);
-  section.append(inner);
+  section.append(track);
   return section;
 }
 
-function buildOccasionsMarquee(): HTMLElement {
+function buildOccasionsStrip(): HTMLElement {
   const section = el('section', {
     className: 'occasions-section',
     attrs: { 'aria-label': 'Supported occasions' },
   });
-  const strip = el('div', { className: 'occasion-marquee', attrs: { tabindex: '0' } });
+  const strip = el('div', { className: 'occasion-marquee' });
   const track = el('ul', { className: 'occasion-track' });
   for (const occasion of OCCASIONS) {
-    const pill = el('li', { className: 'occasion-pill' });
-    pill.append(buildLotusBullet(), el('span', { text: occasion }));
+    const pill = el('li', { className: 'occasion-pill', text: occasion });
     track.append(pill);
   }
   const clone = track.cloneNode(true) as HTMLUListElement;
@@ -153,45 +134,40 @@ function buildCrewChecksSection(): HTMLElement {
     attrs: { 'aria-labelledby': 'checks-heading' },
   });
   section.append(
-    el('h2', { className: 'checks-heading', id: 'checks-heading', text: 'What the crew checks' }),
+    el('p', { className: 'step-kicker', text: 'Deterministic verification' }),
+    el('h2', {
+      className: 'editorial-section-title',
+      id: 'checks-heading',
+      text: 'What the crew checks before you see a plan',
+    }),
   );
   const grid = el('ul', { className: 'checks-grid' });
-  CREW_CHECKS.forEach((check, idx) => {
-    const isHero = idx === 0;
-    const item = el('li', {
-      className: isHero ? 'check-card check-card-hero arch' : 'check-card',
-    });
-    if (isHero) item.append(buildJaaliCorners());
-    const iconBadge = el('span', {
-      className: 'check-icon-badge',
-      attrs: { 'aria-hidden': 'true' },
-    });
-    iconBadge.appendChild(isHero ? buildIcon(check.icon, 24) : buildLotusBullet());
+  for (const check of CREW_CHECKS) {
+    const item = el('li', { className: 'check-card' });
     const textWrap = el('div', { className: 'check-copy' });
     textWrap.append(
       el('h3', { className: 'check-title', text: check.title }),
       el('p', { className: 'check-body', text: check.body }),
     );
-    item.append(iconBadge, textWrap);
-    attachPointerTilt(item, 4);
+    item.append(buildLotusBullet(), textWrap);
     grid.append(item);
-  });
+  }
   section.append(grid);
   return section;
 }
 
 /**
- * Builds the Quiet Luxury Mela landing: one deep-rani wall for "How it works",
- * cream asymmetric bento for rule checks, lotus hairline dividers, and ivory occasion strip.
+ * Builds the Mature Editorial landing narrative: 3 numbered editorial columns,
+ * lotus hairline divider, 3x2 rule verification grid, and static occasion list.
  * @returns Container element mounted below the hero.
  */
 export function buildLandingStory(): HTMLElement {
   const wrap = el('div', { className: 'landing-story' });
   wrap.append(
     buildStorySection(),
-    buildCrewChecksSection(),
     buildLotusDivider(),
-    buildOccasionsMarquee(),
+    buildCrewChecksSection(),
+    buildOccasionsStrip(),
   );
   return wrap;
 }

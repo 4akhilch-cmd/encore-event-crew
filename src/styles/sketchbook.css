@@ -30,8 +30,6 @@ html[data-theme='dark'] option {
 .checklist-item,
 .cockpit-tile,
 .cockpit-donut-card,
-.story-card,
-.check-card,
 .bubble-card,
 .agent-card,
 .arg-card {
@@ -39,11 +37,6 @@ html[data-theme='dark'] option {
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
   box-shadow: var(--shadow-sm);
-}
-
-.story-card,
-.check-card {
-  padding: var(--space-5);
 }
 
 .log-entry:not(.bubble) {
