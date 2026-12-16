@@ -204,4 +204,34 @@ describe('ui/ag3/tab-vendors', () => {
       cleanup();
     }
   });
+  it('tries the next search phrasing when OpenStreetMap finds too few places', async () => {
+    const hit = (name: string) => ({
+      name,
+      display_name: `${name}, Hyderabad`,
+      lat: '17.4',
+      lon: '78.4',
+    });
+    const pages = [[], [hit('Annapurna Caterers'), hit('Spice Kitchen'), hit('Royal Feast')]];
+    const urls: string[] = [];
+    const fetchFn = (url: string): Promise<Response> => {
+      urls.push(url);
+      return Promise.resolve(new Response(JSON.stringify(pages.shift() ?? []), { status: 200 }));
+    };
+    const handler = createVendorsHandler({
+      fetchFn: fetchFn,
+      sleep: () => Promise.resolve(),
+    });
+    const out = makeFakeResponse();
+    await handler(
+      { method: 'GET', headers: {}, url: '/api/vendors?city=Hyderabad&category=caterer' } as never,
+      out.res,
+    );
+    expect((out.json() as VendorsResponse).vendors.map((v) => v.name)).toEqual([
+      'Annapurna Caterers',
+      'Spice Kitchen',
+      'Royal Feast',
+    ]);
+    expect(urls).toHaveLength(2);
+    expect(urls[1]).toContain('catering');
+  });
 });

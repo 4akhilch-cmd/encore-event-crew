@@ -46,3 +46,16 @@ export function scrollRegion(label: string): HTMLDivElement {
     attrs: { tabindex: '0', role: 'region', 'aria-label': label },
   });
 }
+
+/**
+ * Scrolls a section to the top of the viewport (smoothly unless the user
+ * prefers reduced motion). A no-op where scrolling is unsupported.
+ * @param node Section to bring into view.
+ */
+export function revealSection(node: HTMLElement): void {
+  if (typeof node.scrollIntoView !== 'function') return;
+  const reduce =
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  node.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+}

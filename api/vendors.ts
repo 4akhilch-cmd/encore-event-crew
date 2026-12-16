@@ -5,7 +5,12 @@
  * User-Agent, 24 h in-memory cache, and strict Zod validation.
  */
 import { z } from 'zod';
-import { VENDOR_CATEGORIES, type VendorPlace, type VendorsResponse } from '../src/core/ag3/vendors';
+import {
+  VENDOR_CATEGORIES,
+  type VendorCategory,
+  type VendorPlace,
+  type VendorsResponse,
+} from '../src/core/ag3/vendors';
 import {
   AG3_FETCH_TIMEOUT_MS,
   AG3_MAX_CITY_LENGTH,
@@ -23,6 +28,21 @@ export const config = { maxDuration: 30 };
 const VENDORS_CACHE_TTL_MS = 24 * 60 * 60 * 1000;
 const NOMINATIM_MIN_GAP_MS = 1000;
 const MAX_RETURNED_VENDORS = 5;
+/** Stop trying more search phrasings once this many places are found. */
+const ENOUGH_VENDORS = 3;
+
+/**
+ * OpenStreetMap names Indian businesses inconsistently, so each category is
+ * searched with a few phrasings (most productive first) until enough places are found.
+ */
+const SEARCH_TERMS: Readonly<Record<VendorCategory, readonly string[]>> = {
+  caterer: ['caterers', 'catering'],
+  'banquet hall': ['convention centre', 'function hall', 'banquet hall'],
+  decorator: ['decorators', 'event management'],
+  photographer: ['photo studio', 'photographer'],
+  DJ: ['DJ', 'sound system'],
+  'wedding planner': ['wedding planner', 'event management'],
+};
 
 const QuerySchema = z.object({
   city: z.string().trim().min(1).max(AG3_MAX_CITY_LENGTH),
@@ -99,19 +119,18 @@ function mapNominatimItems(
 }
 
 async function queryNominatim(
+  term: string,
   city: string,
-  category: string,
   fetchFn: FetchFn,
-): Promise<VendorsResponse> {
-  const url = `https://nominatim.openstreetmap.org/search?format=jsonv2&limit=8&addressdetails=1&q=${encodeURIComponent(`${category} in ${city}`)}`;
-  const raw = await fetchValidatedJson({
+): Promise<z.infer<typeof NominatimResponseSchema>> {
+  const url = `https://nominatim.openstreetmap.org/search?format=jsonv2&limit=8&addressdetails=1&countrycodes=in&q=${encodeURIComponent(`${term} ${city}`)}`;
+  return fetchValidatedJson({
     url,
     schema: NominatimResponseSchema,
     timeoutMs: AG3_FETCH_TIMEOUT_MS,
     fetchFn,
     errorMessage: 'OpenStreetMap directory is busy. Please retry in a moment.',
   });
-  return { vendors: mapNominatimItems(raw, city) };
 }
 
 /**
@@ -124,6 +143,14 @@ export function createVendorsHandler(deps: VendorsHandlerDeps = {}): ApiHandler 
   const now = deps.now ?? (() => Date.now());
   const sleep = deps.sleep ?? defaultSleep;
   let lastUpstreamAt = 0;
+  // Nominatim's usage policy allows at most one request per second.
+  const throttle = async (): Promise<void> => {
+    const gap = now() - lastUpstreamAt;
+    if (lastUpstreamAt > 0 && gap < NOMINATIM_MIN_GAP_MS) {
+      await sleep(NOMINATIM_MIN_GAP_MS - gap);
+    }
+    lastUpstreamAt = now();
+  };
 
   return createCachedGetEndpoint(
     {
@@ -139,12 +166,13 @@ export function createVendorsHandler(deps: VendorsHandlerDeps = {}): ApiHandler 
       },
       cacheKey: (q) => `${q.city.toLowerCase()}|${q.category}`,
       load: async (q, fetchFn) => {
-        const gap = now() - lastUpstreamAt;
-        if (lastUpstreamAt > 0 && gap < NOMINATIM_MIN_GAP_MS) {
-          await sleep(NOMINATIM_MIN_GAP_MS - gap);
+        const raw: z.infer<typeof NominatimResponseSchema> = [];
+        for (const term of SEARCH_TERMS[q.category]) {
+          await throttle();
+          raw.push(...(await queryNominatim(term, q.city, fetchFn)));
+          if (mapNominatimItems(raw, q.city).length >= ENOUGH_VENDORS) break;
         }
-        lastUpstreamAt = now();
-        return queryNominatim(q.city, q.category, fetchFn);
+        return { vendors: mapNominatimItems(raw, q.city) };
       },
     },
     deps,

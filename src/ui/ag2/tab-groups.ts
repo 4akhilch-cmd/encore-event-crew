@@ -53,12 +53,16 @@ export interface PopulatedTabGroup<T extends KeyedTab> {
   readonly tabs: readonly T[];
 }
 
-/** Core tab keys whose panels are built eagerly on Results mount. */
+/**
+ * Tab keys whose panels are built eagerly on Results mount: the core four, plus
+ * Weather odds so its 10-year history is already fetched when the tab is opened.
+ */
 export const EAGER_TAB_KEYS: ReadonlySet<string> = new Set([
   'schedule',
   'budget',
   'checklist',
   'trail',
+  'weather',
 ]);
 
 /**

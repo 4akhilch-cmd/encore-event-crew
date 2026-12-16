@@ -109,7 +109,7 @@ describe('core/ag1/health', () => {
     expect(report.objections).toHaveLength(2);
     expect(report.objections[0]?.origin).toBe('CODE');
     expect(report.objections[1]?.origin).toBe('AI');
-    expect(report.objections[0]?.resolution).toContain('Revised by Workhorse in round 2');
+    expect(report.objections[0]?.resolution).toContain('Fixed by Workhorse after round 1');
     expect(report.workstreams).toHaveLength(3);
     expect(report.workstreams[1]?.draftRecorded).toBe(true);
     expect(report.workstreams[0]?.draftRecorded).toBe(false);

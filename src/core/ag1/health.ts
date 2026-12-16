@@ -109,8 +109,9 @@ function resolveObjection(
 ): string {
   const later = events.filter((e) => e.workstream === workstream && (e.round ?? 0) >= rejectRound);
   const repair = later.find((e) => e.kind === 'repair');
-  const revise = later.find((e) => e.kind === 'revise' && (e.round ?? 0) > rejectRound);
-  if (revise) return `Revised by Workhorse in round ${String(revise.round ?? rejectRound + 1)}`;
+  // A revise event carries the round of the feedback it answers (same round as the reject).
+  const revise = later.find((e) => e.kind === 'revise');
+  if (revise) return `Fixed by Workhorse after round ${String(rejectRound)}`;
   if (repair) return 'Repaired by rules';
   if (severity === 'warning') return 'Open warning';
   return 'Resolved in final pass';

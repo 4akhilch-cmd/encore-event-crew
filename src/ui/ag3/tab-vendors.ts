@@ -168,6 +168,21 @@ function buildQuoteTracker(plan: FinalPlan): HTMLElement {
   return section;
 }
 
+/** Empty state: OpenStreetMap is thin in many Indian cities, so offer a map search. */
+function buildNoVendorsState(category: string, city: string): readonly HTMLElement[] {
+  return [
+    el('p', {
+      className: 'ag3-muted',
+      text: `OpenStreetMap has no ${category} listings for ${city} yet.`,
+    }),
+    buildExternalLink(
+      `Search ${category}s in ${city} on Google Maps`,
+      `https://www.google.com/maps/search/${encodeURIComponent(`${category} in ${city}`)}`,
+      'btn btn-compact',
+    ),
+  ];
+}
+
 function loadVendorResults(options: {
   readonly host: HTMLElement;
   readonly plan: FinalPlan;
@@ -184,12 +199,7 @@ function loadVendorResults(options: {
       if (!options.isCurrent()) return;
       clear(options.host);
       if (places.length === 0) {
-        options.host.append(
-          el('p', {
-            className: 'ag3-muted',
-            text: `No ${options.category} listings found in ${options.city}. Try a bigger nearby city.`,
-          }),
-        );
+        options.host.append(...buildNoVendorsState(options.category, options.city));
         return;
       }
       const grid = el('div', { className: 'ag3-vendor-grid' });

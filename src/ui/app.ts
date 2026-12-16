@@ -8,7 +8,7 @@ import type { AgentTransport, EventInput, FinalPlan } from '../core/types';
 import { createHttpTransport } from '../lib/transport';
 import { registerDemoRunner, startDemo } from './ag1/demo';
 import { createAgentRoom } from './agent-room';
-import { el } from './dom';
+import { el, revealSection } from './dom';
 import { createExportBar } from './export';
 import { createEventForm } from './form';
 import { buildHero } from './hero';
@@ -51,6 +51,8 @@ export function mountApp(root: HTMLElement): void {
     formHandle.setBusy(true);
     resultsView.hide();
     agentRoom.reset();
+    // Voters click Plan below the fold: bring the live agent room into view.
+    revealSection(agentRoom.section);
     try {
       const plan = await runCrew(input, via, (ev) => {
         agentRoom.pushEvent(ev);
