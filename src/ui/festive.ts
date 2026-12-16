@@ -1,9 +1,12 @@
 export {
   buildJaaliCorners,
+  buildKalashIcon,
   buildKolamDots,
   buildLotusBullet,
   buildLotusDivider,
+  buildMehendiBorder,
   buildPaisleyWatermark,
+  buildTitleFlourish,
   buildToranLine,
 } from './ag2/craft-ornaments';
 export {
@@ -27,26 +30,44 @@ function svgNode(tag: string, attrs: Readonly<Record<string, string>>): SVGEleme
 function appendToranFlower(svg: SVGSVGElement, index: number): void {
   const x = index * 40;
   const phase = (x % 200) / 200;
-  const y = Math.round(8 + Math.sin(phase * Math.PI) * 18);
+  const y = Math.round(8 + Math.sin(phase * Math.PI) * 20);
   const isRani = index % 5 === 2;
-  const fill = isRani ? 'var(--rani)' : index % 2 === 1 ? '#ea580c' : 'var(--marigold)';
+  const fill = isRani ? 'var(--rani)' : index % 2 === 1 ? '#d97706' : 'var(--marigold)';
   svg.appendChild(
-    svgNode('ellipse', {
-      cx: String(x - 6),
-      cy: String(y - 5),
-      rx: '5',
-      ry: '2.5',
+    svgNode('path', {
+      d: `M${String(x - 10)} ${String(y - 2)} Q${String(x - 14)} ${String(y + 10)} ${String(x - 6)} ${String(y + 16)} Q${String(x - 2)} ${String(y + 6)} ${String(x - 10)} ${String(y - 2)} Z`,
       fill: 'var(--mehendi)',
-      opacity: '0.75',
+      opacity: '0.82',
     }),
   );
-  svg.appendChild(svgNode('circle', { cx: String(x), cy: String(y), r: isRani ? '7' : '6', fill }));
+  svg.appendChild(
+    svgNode('circle', {
+      cx: String(x),
+      cy: String(y),
+      r: isRani ? '6.5' : '5.5',
+      fill,
+      stroke: 'var(--gold-ornament)',
+      'stroke-width': '0.9',
+    }),
+  );
+  if (index % 5 === 0) {
+    svg.appendChild(
+      svgNode('path', {
+        d: `M${String(x)} ${String(y + 6)} V${String(y + 22)}`,
+        stroke: 'var(--gold-ornament)',
+        'stroke-width': '1',
+      }),
+    );
+    svg.appendChild(
+      svgNode('circle', { cx: String(x), cy: String(y + 24), r: '3.2', fill: 'var(--marigold)' }),
+    );
+  }
 }
 
-/** Build a genda-phool marigold toran garland SVG across a header (aria-hidden). */
+/** Build a full mango-leaf & marigold-string toran garland SVG across a header (aria-hidden). */
 export function buildToran(className = 'festive-toran'): SVGSVGElement {
   const svg = svgNode('svg', {
-    viewBox: '0 0 1200 44',
+    viewBox: '0 0 1200 48',
     class: className,
     'aria-hidden': 'true',
     preserveAspectRatio: 'xMidYMin slice',
@@ -54,11 +75,11 @@ export function buildToran(className = 'festive-toran'): SVGSVGElement {
 
   svg.appendChild(
     svgNode('path', {
-      d: 'M0 4 Q100 32 200 4 Q300 32 400 4 Q500 32 600 4 Q700 32 800 4 Q900 32 1000 4 Q1100 32 1200 4',
+      d: 'M0 4 Q100 34 200 4 Q300 34 400 4 Q500 34 600 4 Q700 34 800 4 Q900 34 1000 4 Q1100 34 1200 4',
       fill: 'none',
-      stroke: 'var(--mehendi)',
-      'stroke-width': '2',
-      opacity: '0.65',
+      stroke: 'var(--gold-ornament)',
+      'stroke-width': '1.6',
+      opacity: '0.85',
     }),
   );
 

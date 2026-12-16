@@ -10,7 +10,12 @@ import { registerReplanHandler, setActivePlan } from './ag1/plan-store';
 import { createTellCrewBox } from './ag1/tell-crew';
 import { UI } from './constants';
 import { el } from './dom';
-import { buildJaaliCorners, buildPaisleyWatermark } from './festive';
+import {
+  buildJaaliCorners,
+  buildMehendiBorder,
+  buildPaisleyWatermark,
+  buildTitleFlourish,
+} from './festive';
 import { buildFormElements, type FormFields } from './form-fields';
 import { type FormErrors, type RawEventForm, validateEventForm } from './form-validate';
 import { addDaysIso, todayIso } from './format';
@@ -179,6 +184,8 @@ export function createEventForm(onSubmit: (input: EventInput) => void): EventFor
     id: 'form-heading',
     text: 'Tell us about your celebration',
   });
+  const titleRow = el('div', { className: 'section-title-flourish-row' });
+  titleRow.append(heading, buildTitleFlourish());
   const { form, fields } = buildFormElements();
   const crewBox = createTellCrewBox({
     applyParsedFields: (parsed, origins) => {
@@ -186,7 +193,14 @@ export function createEventForm(onSubmit: (input: EventInput) => void): EventFor
     },
   });
   wireFormListeners(form, fields, onSubmit);
-  section.append(buildJaaliCorners(), buildPaisleyWatermark(), heading, crewBox, form);
+  section.append(
+    buildMehendiBorder(),
+    buildJaaliCorners(),
+    buildPaisleyWatermark(),
+    titleRow,
+    crewBox,
+    form,
+  );
   return {
     section,
     setBusy(busy: boolean) {

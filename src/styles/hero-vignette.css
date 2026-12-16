@@ -39,7 +39,24 @@
 }
 
 .hero-copy {
+  position: relative;
   min-width: 0;
+}
+
+.hero-rangoli-medallion {
+  position: absolute;
+  inset-inline-start: -76px;
+  inset-block-start: -48px;
+  width: 340px;
+  height: 340px;
+  opacity: 0.18;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.hero-copy > :not(.hero-rangoli-medallion) {
+  position: relative;
+  z-index: 1;
 }
 
 .hero-occasion-row {

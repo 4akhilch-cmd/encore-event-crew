@@ -8,6 +8,7 @@ import { el } from '../dom';
 import {
   attachPointerTilt,
   attachSkylineParallax,
+  buildMehendiBorder,
   buildMonumentSkyline,
   buildRangoliMandala,
   startDriftingPetals,
@@ -172,7 +173,7 @@ export function buildHeroVignette(): HTMLElement {
   topBar.append(pauseBtn);
   const stack = el('div', { className: 'mela-card-stack' });
   const frontCard = el('div', { className: 'vignette-stage' });
-  frontCard.append(topBar, buildAgentStrip(), buildMiniPlanCard());
+  frontCard.append(buildMehendiBorder(), topBar, buildAgentStrip(), buildMiniPlanCard());
   stack.append(
     buildBackCard('mela-stack-schedule', 'Schedule', 'Haldi · Sangeet · Pheras'),
     buildBackCard('mela-stack-checklist', 'Checklist', '18 dated tasks · Plan B'),

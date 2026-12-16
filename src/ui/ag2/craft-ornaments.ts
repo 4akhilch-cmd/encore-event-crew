@@ -118,3 +118,60 @@ export function buildLotusBullet(className = 'craft-lotus-bullet'): SVGSVGElemen
   svg.setAttribute('height', '14');
   return svg;
 }
+
+/** Build a fine 1px antique-gold mehendi paisley & vine border strip for hero/form cards. */
+export function buildMehendiBorder(className = 'craft-mehendi-border'): SVGSVGElement {
+  const paths: string[] = ['M0 3 H600', 'M0 15 H600'];
+  for (let x = 20; x < 600; x += 40) {
+    const sx = String(x);
+    paths.push(
+      `M${String(x - 16)} 9 Q${String(x - 8)} 3 ${sx} 9 Q${String(x + 8)} 15 ${String(x + 16)} 9`,
+      `M${sx} 5 C${String(x + 4)} 6 ${String(x + 4)} 12 ${sx} 13 C${String(x - 3)} 12 ${String(x - 3)} 7 ${sx} 5 Z`,
+    );
+  }
+  const svg = strokeSvg('0 0 600 18', className, paths, '1');
+  svg.setAttribute('preserveAspectRatio', 'none');
+  return svg;
+}
+
+/** Build a small mangal kalash icon (pot, coconut & mango leaves) for primary event CTAs. */
+export function buildKalashIcon(size = 18, className = 'craft-kalash-icon'): SVGSVGElement {
+  const svg = strokeSvg(
+    '0 0 24 24',
+    className,
+    [
+      'M8 10 H16 C18 12.5 18 17.5 15.5 20 H8.5 C6 17.5 6 12.5 8 10 Z',
+      'M9 10 C9.5 7.5 14.5 7.5 15 10',
+      'M12 7.5 C12 5 12 4 12 3',
+      'M9.5 8.5 C7.5 6.5 6 6.5 5 7.5',
+      'M14.5 8.5 C16.5 6.5 18 6.5 19 7.5',
+      'M9.5 14.5 H14.5',
+      'M8 21.5 H16',
+    ],
+    '1.6',
+  );
+  svg.setAttribute('width', String(size));
+  svg.setAttribute('height', String(size));
+  return svg;
+}
+
+/** Build a small diya + lotus section-title flourish in antique gold. */
+export function buildTitleFlourish(className = 'craft-title-flourish'): SVGSVGElement {
+  const svg = strokeSvg(
+    '0 0 88 18',
+    className,
+    [
+      'M0 11 H20',
+      'M68 11 H88',
+      'M26 11 C28 15 36 15 38 11 Z',
+      'M32 10 C31 7.5 32 5.5 32 4.5 C33 5.5 33 7.5 32 10 Z',
+      'M52 15 C49.5 11.5 49.5 7 52 3.5 C54.5 7 54.5 11.5 52 15 Z',
+      'M52 15 C48 13.5 46 10.5 47 8 C49 9 50.5 11.5 52 15 Z',
+      'M52 15 C56 13.5 58 10.5 57 8 C55 9 53.5 11.5 52 15 Z',
+    ],
+    '1.25',
+  );
+  svg.setAttribute('width', '88');
+  svg.setAttribute('height', '18');
+  return svg;
+}

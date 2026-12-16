@@ -9,7 +9,13 @@ import { startDemo } from './ag1/demo';
 import { buildHeroVignette } from './ag2/hero-vignette';
 import { buildLandingStory } from './ag2/landing-story';
 import { el } from './dom';
-import { buildLotusDivider, buildStringLights, buildToranLine } from './festive';
+import {
+  buildKalashIcon,
+  buildLotusDivider,
+  buildRangoliMandala,
+  buildStringLights,
+  buildToran,
+} from './festive';
 import { buildIcon, type IconName } from './icons';
 import { createThemeToggle } from './theme';
 
@@ -101,6 +107,7 @@ function buildHeroCtas(): HTMLElement {
     attrs: { href: '#event-type' },
   });
   primary.append(
+    buildKalashIcon(18),
     el('span', { className: 'btn-label', text: 'Plan my event' }),
     el('span', { className: 'btn-arrow', text: '→', attrs: { 'aria-hidden': 'true' } }),
   );
@@ -140,7 +147,7 @@ function buildTrustRow(): HTMLElement {
 export function buildHero(): HTMLElement {
   const header = el('header', { className: 'hero full-bleed' });
   const toranWrap = el('div', { className: 'festive-toran-wrap' });
-  toranWrap.append(buildToranLine(), buildStringLights());
+  toranWrap.append(buildToran(), buildStringLights());
 
   const watermark = el('span', {
     className: 'hero-devanagari-bg',
@@ -156,7 +163,14 @@ export function buildHero(): HTMLElement {
     className: 'hero-subtitle',
     text: 'Share your celebration, date, budget, and guest count. Three AI planners draft your schedule, exact-sum rupee budget, and checklist — and send bad drafts back before you see them.',
   });
-  copy.append(buildOccasionRow(), buildHeadline(), sub, buildHeroCtas(), buildTrustRow());
+  copy.append(
+    buildRangoliMandala('hero-rangoli-medallion'),
+    buildOccasionRow(),
+    buildHeadline(),
+    sub,
+    buildHeroCtas(),
+    buildTrustRow(),
+  );
   grid.append(copy, buildHeroVignette());
   inner.append(buildBrandBar(), grid);
   header.append(toranWrap, watermark, srTwin, inner, buildLotusDivider('hero-lotus-divider'));

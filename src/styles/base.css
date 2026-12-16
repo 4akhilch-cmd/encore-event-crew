@@ -293,6 +293,36 @@ html[data-theme='dark'] body {
   flex: none;
 }
 
+.craft-mehendi-border {
+  display: block;
+  width: 100%;
+  height: 14px;
+  color: var(--gold-ornament);
+  opacity: 0.58;
+  margin-bottom: var(--space-3);
+  pointer-events: none;
+}
+
+.craft-kalash-icon {
+  display: inline-block;
+  flex: none;
+  margin-inline-end: 2px;
+}
+
+.section-title-flourish-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.craft-title-flourish {
+  color: var(--gold-ornament);
+  opacity: 0.85;
+  flex: none;
+  pointer-events: none;
+}
+
 /* ── Inline SVG icons & festive ornaments ─────────────────────────────────── */
 .ui-icon {
   display: inline-block;
