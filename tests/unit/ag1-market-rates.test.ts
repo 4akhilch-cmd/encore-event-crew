@@ -84,6 +84,20 @@ describe('core/ag1/market-rates', () => {
     });
     expect(fallbackCity.cityUsed).toBe('Default India');
     expect(fallbackCity.lines[0]?.status).toBe('below');
+
+    const nagpur = checkBudgetAgainstMarket({
+      ...BASE_PLAN,
+      input: { ...BASE_PLAN.input, city: 'Nagpur' },
+    });
+    expect(nagpur.cityUsed).toBe('Pune');
+    expect(nagpur.fallbackNotice).toBe('No rates for Nagpur; showing Pune for reference');
+
+    const bengaluru = checkBudgetAgainstMarket({
+      ...BASE_PLAN,
+      input: { ...BASE_PLAN.input, city: 'Bengaluru' },
+    });
+    expect(bengaluru.cityUsed).toBe('Bengaluru');
+    expect(bengaluru.lines[0]?.sourceName).toBe('WedMeGood Bengaluru Catering');
   });
 
   it('triggers BUDGET_BELOW_MARKET warning only when >30% below city published low', () => {
@@ -126,5 +140,11 @@ describe('ui/ag1/market-check', () => {
       expect(link.getAttribute('rel')).toBe('noopener noreferrer');
       expect(link.getAttribute('target')).toBe('_blank');
     }
+
+    const nagpurCard = buildMarketCheckCard({
+      ...BASE_PLAN,
+      input: { ...BASE_PLAN.input, city: 'Nagpur' },
+    });
+    expect(nagpurCard.textContent).toContain('No rates for Nagpur; showing Pune for reference');
   });
 });

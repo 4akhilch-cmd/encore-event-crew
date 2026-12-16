@@ -1,9 +1,9 @@
 /**
  * @module core/ag1/market-rates
- * Sourced, Zod-validated Indian event market price ranges (INR) and pure
- * `checkBudgetAgainstMarket()` comparator. Every row cites an `https://` page
- * directly opened and verified on 2026-12-16; unverified categories/cities
- * are intentionally omitted (`no-data`).
+ * Sourced, Zod-validated Indian event market price ranges (INR) across
+ * Hyderabad, Bengaluru, Mumbai, Delhi NCR, Pune, Chennai, and Default India,
+ * plus closest-metro fallback and `checkBudgetAgainstMarket()`.
+ * Every row cites an `https://` WedMeGood page directly opened on 2026-12-16.
  */
 import { z } from 'zod';
 import { defineRule, type RuleSpec } from '../check-rule-engine';
@@ -51,6 +51,7 @@ export interface MarketLineCheck {
 /** Complete market-rate audit for a finished plan. */
 export interface MarketCheckReport {
   readonly cityUsed: string;
+  readonly fallbackNotice?: string;
   readonly checkedTotal: number;
   readonly totalBudget: number;
   readonly summaryText: string;
@@ -58,6 +59,7 @@ export interface MarketCheckReport {
 }
 
 const RAW_MARKET_RATES: readonly MarketRateRow[] = [
+  // Hyderabad
   {
     city: 'Hyderabad',
     category: 'catering',
@@ -108,6 +110,242 @@ const RAW_MARKET_RATES: readonly MarketRateRow[] = [
     sourceName: 'WedMeGood Hyderabad DJs',
     checkedOn: '2026-12-16',
   },
+  // Bengaluru
+  {
+    city: 'Bengaluru',
+    category: 'catering',
+    low: 200,
+    high: 1_500,
+    unit: 'per plate',
+    sourceUrl: 'https://www.wedmegood.com/vendors/bangalore/wedding-catering/',
+    sourceName: 'WedMeGood Bengaluru Catering',
+    checkedOn: '2026-12-16',
+  },
+  {
+    city: 'Bengaluru',
+    category: 'venue',
+    low: 150_000,
+    high: 1_600_000,
+    unit: 'per day',
+    sourceUrl: 'https://www.wedmegood.com/vendors/bangalore/wedding-venues/',
+    sourceName: 'WedMeGood Bengaluru Venues',
+    checkedOn: '2026-12-16',
+  },
+  {
+    city: 'Bengaluru',
+    category: 'decor',
+    low: 20_000,
+    high: 100_000,
+    unit: 'per event',
+    sourceUrl: 'https://www.wedmegood.com/vendors/bangalore/wedding-decorators/',
+    sourceName: 'WedMeGood Bengaluru Decorators',
+    checkedOn: '2026-12-16',
+  },
+  {
+    city: 'Bengaluru',
+    category: 'photography',
+    low: 35_000,
+    high: 250_000,
+    unit: 'per day',
+    sourceUrl: 'https://www.wedmegood.com/vendors/bangalore/wedding-photographers/',
+    sourceName: 'WedMeGood Bengaluru Photographers',
+    checkedOn: '2026-12-16',
+  },
+  {
+    city: 'Bengaluru',
+    category: 'dj',
+    low: 10_000,
+    high: 150_000,
+    unit: 'per event',
+    sourceUrl: 'https://www.wedmegood.com/vendors/bangalore/djs/',
+    sourceName: 'WedMeGood Bengaluru DJs',
+    checkedOn: '2026-12-16',
+  },
+  // Mumbai
+  {
+    city: 'Mumbai',
+    category: 'catering',
+    low: 180,
+    high: 4_300,
+    unit: 'per plate',
+    sourceUrl: 'https://www.wedmegood.com/vendors/mumbai/wedding-catering/',
+    sourceName: 'WedMeGood Mumbai Catering',
+    checkedOn: '2026-12-16',
+  },
+  {
+    city: 'Mumbai',
+    category: 'venue',
+    low: 150_000,
+    high: 1_800_000,
+    unit: 'per day',
+    sourceUrl: 'https://www.wedmegood.com/vendors/mumbai/wedding-venues/',
+    sourceName: 'WedMeGood Mumbai Venues',
+    checkedOn: '2026-12-16',
+  },
+  {
+    city: 'Mumbai',
+    category: 'decor',
+    low: 40_000,
+    high: 800_000,
+    unit: 'per event',
+    sourceUrl: 'https://www.wedmegood.com/vendors/mumbai/wedding-decorators/',
+    sourceName: 'WedMeGood Mumbai Decorators',
+    checkedOn: '2026-12-16',
+  },
+  {
+    city: 'Mumbai',
+    category: 'photography',
+    low: 45_000,
+    high: 220_000,
+    unit: 'per day',
+    sourceUrl: 'https://www.wedmegood.com/vendors/mumbai/wedding-photographers/',
+    sourceName: 'WedMeGood Mumbai Photographers',
+    checkedOn: '2026-12-16',
+  },
+  {
+    city: 'Mumbai',
+    category: 'dj',
+    low: 15_000,
+    high: 500_000,
+    unit: 'per event',
+    sourceUrl: 'https://www.wedmegood.com/vendors/mumbai/djs/',
+    sourceName: 'WedMeGood Mumbai DJs',
+    checkedOn: '2026-12-16',
+  },
+  // Delhi NCR (venue omitted — page 1 had single luxury listing only)
+  {
+    city: 'Delhi NCR',
+    category: 'catering',
+    low: 250,
+    high: 5_000,
+    unit: 'per plate',
+    sourceUrl: 'https://www.wedmegood.com/vendors/delhi-ncr/wedding-catering/',
+    sourceName: 'WedMeGood Delhi NCR Catering',
+    checkedOn: '2026-12-16',
+  },
+  {
+    city: 'Delhi NCR',
+    category: 'decor',
+    low: 40_000,
+    high: 450_000,
+    unit: 'per event',
+    sourceUrl: 'https://www.wedmegood.com/vendors/delhi-ncr/wedding-decorators/',
+    sourceName: 'WedMeGood Delhi NCR Decorators',
+    checkedOn: '2026-12-16',
+  },
+  {
+    city: 'Delhi NCR',
+    category: 'photography',
+    low: 42_000,
+    high: 160_000,
+    unit: 'per day',
+    sourceUrl: 'https://www.wedmegood.com/vendors/delhi-ncr/wedding-photographers/',
+    sourceName: 'WedMeGood Delhi NCR Photographers',
+    checkedOn: '2026-12-16',
+  },
+  {
+    city: 'Delhi NCR',
+    category: 'dj',
+    low: 7_500,
+    high: 500_000,
+    unit: 'per event',
+    sourceUrl: 'https://www.wedmegood.com/vendors/delhi-ncr/djs/',
+    sourceName: 'WedMeGood Delhi NCR DJs',
+    checkedOn: '2026-12-16',
+  },
+  // Pune (venue omitted — page 1 had per-plate listings only)
+  {
+    city: 'Pune',
+    category: 'catering',
+    low: 100,
+    high: 2_500,
+    unit: 'per plate',
+    sourceUrl: 'https://www.wedmegood.com/vendors/pune/wedding-catering/',
+    sourceName: 'WedMeGood Pune Catering',
+    checkedOn: '2026-12-16',
+  },
+  {
+    city: 'Pune',
+    category: 'decor',
+    low: 25_000,
+    high: 350_000,
+    unit: 'per event',
+    sourceUrl: 'https://www.wedmegood.com/vendors/pune/wedding-decorators/',
+    sourceName: 'WedMeGood Pune Decorators',
+    checkedOn: '2026-12-16',
+  },
+  {
+    city: 'Pune',
+    category: 'photography',
+    low: 35_000,
+    high: 200_000,
+    unit: 'per day',
+    sourceUrl: 'https://www.wedmegood.com/vendors/pune/wedding-photographers/',
+    sourceName: 'WedMeGood Pune Photographers',
+    checkedOn: '2026-12-16',
+  },
+  {
+    city: 'Pune',
+    category: 'dj',
+    low: 12_000,
+    high: 150_000,
+    unit: 'per event',
+    sourceUrl: 'https://www.wedmegood.com/vendors/pune/djs/',
+    sourceName: 'WedMeGood Pune DJs',
+    checkedOn: '2026-12-16',
+  },
+  // Chennai
+  {
+    city: 'Chennai',
+    category: 'catering',
+    low: 100,
+    high: 650,
+    unit: 'per plate',
+    sourceUrl: 'https://www.wedmegood.com/vendors/chennai/wedding-catering/',
+    sourceName: 'WedMeGood Chennai Catering',
+    checkedOn: '2026-12-16',
+  },
+  {
+    city: 'Chennai',
+    category: 'venue',
+    low: 80_000,
+    high: 250_000,
+    unit: 'per day',
+    sourceUrl: 'https://www.wedmegood.com/vendors/chennai/wedding-venues/',
+    sourceName: 'WedMeGood Chennai Venues',
+    checkedOn: '2026-12-16',
+  },
+  {
+    city: 'Chennai',
+    category: 'decor',
+    low: 75_000,
+    high: 1_500_000,
+    unit: 'per event',
+    sourceUrl: 'https://www.wedmegood.com/vendors/chennai/wedding-decorators/',
+    sourceName: 'WedMeGood Chennai Decorators',
+    checkedOn: '2026-12-16',
+  },
+  {
+    city: 'Chennai',
+    category: 'photography',
+    low: 23_000,
+    high: 220_000,
+    unit: 'per day',
+    sourceUrl: 'https://www.wedmegood.com/vendors/chennai/wedding-photographers/',
+    sourceName: 'WedMeGood Chennai Photographers',
+    checkedOn: '2026-12-16',
+  },
+  {
+    city: 'Chennai',
+    category: 'dj',
+    low: 6_999,
+    high: 250_000,
+    unit: 'per event',
+    sourceUrl: 'https://www.wedmegood.com/vendors/chennai/djs/',
+    sourceName: 'WedMeGood Chennai DJs',
+    checkedOn: '2026-12-16',
+  },
+  // Default India
   {
     city: 'Default India',
     category: 'catering',
@@ -175,6 +413,67 @@ const KEYWORD_MAP: readonly (readonly [readonly string[], MarketCategory])[] = [
   [['permit', 'licen', 'noc'], 'permits'],
 ];
 
+const DIRECT_CITY_ALIASES: Readonly<Record<string, string>> = {
+  hyderabad: 'Hyderabad',
+  bengaluru: 'Bengaluru',
+  bangalore: 'Bengaluru',
+  mumbai: 'Mumbai',
+  'delhi ncr': 'Delhi NCR',
+  delhi: 'Delhi NCR',
+  'new delhi': 'Delhi NCR',
+  ncr: 'Delhi NCR',
+  pune: 'Pune',
+  chennai: 'Chennai',
+};
+
+const CLOSEST_METRO_MAP: Readonly<Record<string, string>> = {
+  nagpur: 'Pune',
+  nashik: 'Pune',
+  kolhapur: 'Pune',
+  aurangabad: 'Pune',
+  thane: 'Mumbai',
+  surat: 'Mumbai',
+  ahmedabad: 'Mumbai',
+  vadodara: 'Mumbai',
+  jaipur: 'Delhi NCR',
+  chandigarh: 'Delhi NCR',
+  lucknow: 'Delhi NCR',
+  noida: 'Delhi NCR',
+  gurugram: 'Delhi NCR',
+  gurgaon: 'Delhi NCR',
+  kochi: 'Bengaluru',
+  mysuru: 'Bengaluru',
+  mysore: 'Bengaluru',
+  coimbatore: 'Chennai',
+  madurai: 'Chennai',
+  vijayawada: 'Hyderabad',
+  visakhapatnam: 'Hyderabad',
+  warangal: 'Hyderabad',
+};
+
+/** Resolves a city string to a listed market metro or closest metro with disclosure notice. */
+export function resolveMarketCity(city: string | undefined): {
+  readonly cityUsed: string;
+  readonly fallbackNotice?: string;
+} {
+  const raw = city?.trim() ?? '';
+  if (!raw) return { cityUsed: 'Default India' };
+  const key = normaliseKey(raw);
+  const direct = DIRECT_CITY_ALIASES[key];
+  if (direct) return { cityUsed: direct };
+  const closest = CLOSEST_METRO_MAP[key];
+  if (closest) {
+    return {
+      cityUsed: closest,
+      fallbackNotice: `No rates for ${raw}; showing ${closest} for reference`,
+    };
+  }
+  return {
+    cityUsed: 'Default India',
+    fallbackNotice: `No rates for ${raw}; showing Default India for reference`,
+  };
+}
+
 /** Maps a free-form budget category label to a canonical {@link MarketCategory}. */
 export function mapBudgetCategory(category: string): MarketCategory | null {
   const key = normaliseKey(category);
@@ -182,18 +481,16 @@ export function mapBudgetCategory(category: string): MarketCategory | null {
   return hit ? hit[1] : null;
 }
 
-/** Looks up the best matching market-rate row for a city and category. */
+/** Looks up the best matching market-rate row for a resolved city and category. */
 export function findMarketRateRow(
   city: string | undefined,
   category: MarketCategory,
 ): MarketRateRow | null {
-  const targetCity = normaliseKey(city ?? '');
-  if (targetCity) {
-    const exact = MARKET_RATES.find(
-      (r) => normaliseKey(r.city) === targetCity && r.category === category,
-    );
-    if (exact) return exact;
-  }
+  const { cityUsed } = resolveMarketCity(city);
+  const exact = MARKET_RATES.find(
+    (r) => normaliseKey(r.city) === normaliseKey(cityUsed) && r.category === category,
+  );
+  if (exact) return exact;
   return (
     MARKET_RATES.find((r) => normaliseKey(r.city) === 'default india' && r.category === category) ??
     null
@@ -207,8 +504,7 @@ export function findMarketRateRow(
  * @returns Per-line market check statuses and checked-total summary.
  */
 export function checkBudgetAgainstMarket(plan: FinalPlan): MarketCheckReport {
-  const trimmedCity = plan.input.city?.trim() ?? '';
-  const cityUsed = trimmedCity.length > 0 ? trimmedCity : 'Default India';
+  const { cityUsed, fallbackNotice } = resolveMarketCity(plan.input.city);
   const guests = Math.max(1, plan.input.guests);
   let checkedTotal = 0;
   let totalBudget = 0;
@@ -216,7 +512,7 @@ export function checkBudgetAgainstMarket(plan: FinalPlan): MarketCheckReport {
   const lines: MarketLineCheck[] = plan.budget.map((line) => {
     totalBudget += line.amount;
     const marketCategory = mapBudgetCategory(line.category);
-    const row = marketCategory ? findMarketRateRow(plan.input.city, marketCategory) : null;
+    const row = marketCategory ? findMarketRateRow(cityUsed, marketCategory) : null;
     if (!marketCategory || !row) {
       return { category: line.category, amount: line.amount, marketCategory, status: 'no-data' };
     }
@@ -242,6 +538,7 @@ export function checkBudgetAgainstMarket(plan: FinalPlan): MarketCheckReport {
 
   return {
     cityUsed,
+    ...(fallbackNotice ? { fallbackNotice } : {}),
     checkedTotal,
     totalBudget,
     summaryText: `₹${formatInr(checkedTotal)} of ₹${formatInr(totalBudget)} checked against published market rates`,

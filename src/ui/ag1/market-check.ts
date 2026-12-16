@@ -85,6 +85,9 @@ export function buildMarketCheckCard(plan: FinalPlan): HTMLElement {
   });
   card.append(
     el('h3', { className: 'ag1-judge-h4', text: `Market check (${report.cityUsed})` }),
+    ...(report.fallbackNotice
+      ? [el('p', { className: 'ag1-crew-note', text: report.fallbackNotice })]
+      : []),
     el('p', { className: 'ag1-audit-meta mono', text: report.summaryText }),
   );
   const wrap = scrollRegion('Market rate comparison');
