@@ -751,3 +751,34 @@
   opacity: 0.6;
   text-decoration: line-through;
 }
+
+/* ── R5 P1/P2 Performance & CLS containment (zero layout shift on mobile) ─── */
+.hero-vignette {
+  contain: layout style;
+  min-height: 440px;
+}
+
+.landing-story,
+.site-footer {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 600px;
+}
+
+/* ── R5 P3 Broken #plan= notice banner ─────────────────────────────────────── */
+.ag3-plan-notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  margin-bottom: var(--space-3);
+  border: 2px solid var(--pen);
+  background: var(--pen-tint);
+  color: var(--ink);
+}
+
+.ag3-plan-notice p {
+  margin: 0;
+  font-weight: 600;
+}
