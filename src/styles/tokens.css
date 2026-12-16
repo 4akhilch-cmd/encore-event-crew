@@ -61,29 +61,30 @@
 :root {
   color-scheme: light;
 
-  /* ── Quiet Luxury Base: ivory, warm white, kohl, antique gold ───────────── */
-  --bg: light-dark(#fbf5ec, #120807);
-  --surface: light-dark(#fffdf8, #1c0e0b);
-  --surface-raised: light-dark(#f5ecdf, #24130f);
-  --surface-inset: light-dark(#efe4d4, #2c1712);
-  --surface-hover: light-dark(#f5ecdf, #2b1712);
+  /* ── Richer Parchment & Warm Kohl Base (Round 11 Depth) ─────────────────── */
+  --bg: light-dark(#f6ebdd, #160a08);
+  --surface: light-dark(#fff9f1, #22110d);
+  --surface-raised: light-dark(#f1e2cf, #2c1712);
+  --surface-inset: light-dark(#ead6bd, #341c16);
+  --surface-hover: light-dark(#f1e2cf, #311a14);
+  --band-sandalwood: light-dark(#efdcc2, #1d0e0b);
   --text: light-dark(#1e0f0a, #fbf5ec);
-  --text-secondary: light-dark(#533a2e, #e2cebb);
-  --muted: light-dark(#6c5244, #b99e8a);
-  --border: light-dark(rgb(176 141 87 / 24%), rgb(212 180 131 / 20%));
-  --border-strong: light-dark(rgb(176 141 87 / 42%), rgb(212 180 131 / 34%));
+  --text-secondary: light-dark(#4e3529, #e5d2bf);
+  --muted: light-dark(#614739, #c4a995);
+  --border: light-dark(rgb(154 116 64 / 32%), rgb(212 180 131 / 24%));
+  --border-strong: light-dark(rgb(154 116 64 / 40%), rgb(212 180 131 / 38%));
   --border-bright: light-dark(#1e0f0a, #d4b483);
 
-  /* ── Antique gold (lines, rules, ornaments, focus) ──────────────────────── */
-  --gold: light-dark(#826230, #d4b483);
-  --gold-ornament: light-dark(#b08d57, #d4b483);
-  --gold-tint: light-dark(rgb(176 141 87 / 10%), rgb(212 180 131 / 14%));
-  --on-gold: light-dark(#fffdf8, #120807);
+  /* ── Antique gold (stronger rules, ornaments, focus) ────────────────────── */
+  --gold: light-dark(#785626, #d4b483);
+  --gold-ornament: light-dark(#9a7440, #d4b483);
+  --gold-tint: light-dark(rgb(154 116 64 / 12%), rgb(212 180 131 / 16%));
+  --on-gold: light-dark(#fff9f1, #160a08);
 
   /* ── ONE jewel accent: deep rani ────────────────────────────────────────── */
-  --rani: light-dark(#b0174f, #ff6b9e);
-  --rani-tint: light-dark(rgb(176 23 79 / 8%), rgb(255 107 158 / 15%));
-  --on-rani: light-dark(#fffdf8, #120807);
+  --rani: light-dark(#9e1447, #ff6b9e);
+  --rani-tint: light-dark(rgb(158 20 71 / 9%), rgb(255 107 158 / 16%));
+  --on-rani: light-dark(#fff9f1, #160a08);
 
   /* ── Status-only colours (small chips, dots & avatar rings only) ────────── */
   --mehendi: light-dark(#3b6b0e, #9bd65a);
@@ -104,11 +105,12 @@
   --peacock-tint: light-dark(rgb(15 82 87 / 9%), rgb(104 197 192 / 15%));
   --on-peacock: light-dark(#fffdf8, #120807);
 
-  /* ── Wall fills: ONLY ONE rani wall for "How it works"; others quiet ivory */
-  --wall-rani: light-dark(#8e1240, #380b1c);
-  --wall-marigold: var(--surface-raised);
-  --wall-peacock: var(--bg);
-  --wall-on-dark: #fbf5ec;
+  /* ── Wall fills: deep rani + mehfil-at-night kohl/maroon + sandalwood ───── */
+  --wall-rani: light-dark(#8e1240, #420c20);
+  --wall-mehfil: light-dark(#2a0f12, #210b0e);
+  --wall-marigold: var(--band-sandalwood);
+  --wall-peacock: var(--band-sandalwood);
+  --wall-on-dark: #fff9f1;
   --wall-on-marigold: var(--text);
   --hero-wall: var(--bg);
   --hero-arch-fill: var(--surface-raised);
@@ -161,14 +163,14 @@
   --inv-bg: var(--primary);
   --inv-text: var(--on-primary);
 
-  /* ── Single radius (16px cards) & quiet elevation (<= 8% shadow) ────────── */
+  /* ── Single radius (16px cards) & warm tactile elevation ────────────────── */
   --radius-sm: 10px;
   --radius-btn: 12px;
   --radius-md: 16px;
   --radius-lg: 16px;
   --radius-pill: 999px;
-  --shadow-sm: 0 2px 10px rgb(30 15 10 / 5%);
-  --shadow-md: 0 8px 24px rgb(30 15 10 / 8%);
+  --shadow-sm: 0 4px 16px rgb(80 40 10 / 7%);
+  --shadow-md: 0 10px 30px rgb(80 40 10 / 10%);
   --shadow-card: var(--shadow-md);
   --shadow-card-sm: var(--shadow-sm);
   --shadow-card-pen: var(--shadow-sm);

@@ -34,10 +34,10 @@ body {
     color 300ms var(--ease-out);
 }
 
-/* Jaipur Night dark mode: warm amber lamplight glow + gold jaali lattice + grain */
+/* Jaipur Night dark mode: warm lamp glow + 8% gold jaali lattice + grain */
 html[data-theme='dark'] body {
   background-image:
-    radial-gradient(920px 480px at 50% 0%, rgb(212 180 131 / 10%) 0%, transparent 70%),
+    radial-gradient(980px 540px at 50% 0%, rgb(229 169 59 / 14%) 0%, transparent 72%),
     url('/textures/jaali-gold.svg'), url('/textures/cotton-grain.svg');
   background-size:
     100% 100%,
@@ -257,7 +257,7 @@ html[data-theme='dark'] body {
   height: 24px;
   margin: var(--space-6) auto;
   color: var(--gold-ornament);
-  opacity: 0.55;
+  opacity: 0.72;
   pointer-events: none;
 }
 
@@ -265,17 +265,17 @@ html[data-theme='dark'] body {
   position: absolute;
   inset-inline-end: 16px;
   inset-block-end: 12px;
-  width: 112px;
-  height: 112px;
+  width: 118px;
+  height: 118px;
   color: var(--gold-ornament);
-  opacity: 0.08;
+  opacity: 0.16;
   pointer-events: none;
   z-index: 0;
 }
 
 .craft-kolam-dots {
   color: var(--gold-ornament);
-  opacity: 0.1;
+  opacity: 0.16;
   pointer-events: none;
 }
 
@@ -284,7 +284,7 @@ html[data-theme='dark'] body {
   width: 100%;
   height: 22px;
   color: var(--gold-ornament);
-  opacity: 0.45;
+  opacity: 0.65;
   pointer-events: none;
 }
 
