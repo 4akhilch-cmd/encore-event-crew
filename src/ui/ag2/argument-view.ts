@@ -1,10 +1,10 @@
 /**
  * @module ui/ag2/argument-view
- * Utsav "Live send-backs & fixes" view for the Agent room:
- * - One clean white card per workstream
- * - Left: sindoor-tint "Sent back" pill + objection (thin sindoor strike when fixed)
- * - Centre: arrow icon inside a marigold circle
- * - Right: mehendi-tint "Fixed" pill + concrete change with ₹A -> ₹B diff formatting
+ * N4 — Compact collapsible "Send-backs & fixes" summary bar under the group chat:
+ * - One-line summary ("3 send-backs · 3 fixes"), default collapsed on phone,
+ *   open on desktop
+ * - Tight 2-column list of chip pairs (max-height 240px open): sindoor objection
+ *   chip beside mehendi fixed chip with ₹A struck -> ₹B poster numerals
  */
 import type { AgentEvent } from '../../core/types';
 import {
@@ -13,114 +13,106 @@ import {
   type ArgumentViewHandle,
 } from '../agent-arguments';
 import { buildUtsavIcon } from '../ag3/icons';
-import { WORKSTREAM_LABELS } from '../constants';
+import { mapCrewDisplayText, WORKSTREAM_LABELS } from '../constants';
 import { clear, el } from '../dom';
 import { appendRupeeDiffNodes } from './rupee-diff';
 
 const RELEVANT_KINDS = new Set<AgentEvent['kind']>(['reject', 'revise', 'repair']);
 
-function buildAfterColumn(thread: ArgumentThread): HTMLElement {
+function isMobileViewport(): boolean {
+  return (
+    typeof window !== 'undefined' &&
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia('(max-width: 820px)').matches
+  );
+}
+
+function formatSummaryCounts(threads: readonly ArgumentThread[]): string {
+  const sent = threads.length;
+  const fixed = threads.filter((t) => Boolean(t.fixMessage)).length;
+  const sentLabel = `${String(sent)} ${sent === 1 ? 'send-back' : 'send-backs'}`;
+  const fixedLabel = `${String(fixed)} ${fixed === 1 ? 'fix' : 'fixes'}`;
+  return `${sentLabel} · ${fixedLabel}`;
+}
+
+function buildFixChip(thread: ArgumentThread): HTMLElement {
   const isFixed = Boolean(thread.fixMessage);
-  const col = el('div', {
-    className: isFixed ? 'arg-step arg-after arg-after-in' : 'arg-step arg-pending',
+  const chip = el('div', {
+    className: isFixed ? 'arg-chip arg-chip-fixed arg-fixed-stamp' : 'arg-chip arg-chip-pending',
   });
-  const pill = el('span', {
-    className: isFixed ? 'arg-pill arg-pill-fixed arg-fixed-stamp' : 'arg-pill arg-pill-pending',
-  });
-  if (isFixed) {
-    if (typeof document !== 'undefined' && typeof document.createElementNS === 'function') {
-      pill.append(buildUtsavIcon('check', 'utsav-icon utsav-icon-xs'));
-    }
-    pill.append(
-      el('span', {
-        text: thread.fixKind === 'repair' ? 'Repaired by rules' : 'Fixed',
-      }),
-    );
-  } else {
-    pill.textContent = 'Revising…';
+  const tag = el('span', { className: 'arg-chip-tag' });
+  if (
+    isFixed &&
+    typeof document !== 'undefined' &&
+    typeof document.createElementNS === 'function'
+  ) {
+    tag.append(buildUtsavIcon('check', 'utsav-icon utsav-icon-xs'));
   }
-  const roundMeta = isFixed
-    ? `Round ${String(thread.fixRound ?? thread.rejectRound + 1)}`
-    : `Round ${String(thread.rejectRound + 1)}`;
-  const head = el('div', { className: 'arg-step-head' });
-  head.append(pill, el('span', { className: 'arg-step-round', text: roundMeta }));
-  const body = el('p', { className: 'arg-step-text' });
-  if (thread.fixMessage) appendRupeeDiffNodes(body, thread.fixMessage);
-  else body.textContent = 'Workhorse is revising this workstream.';
-  col.append(head, body);
-  return col;
-}
-
-function buildBeforeColumn(thread: ArgumentThread, isFixed: boolean): HTMLElement {
-  const col = el('div', {
-    className: isFixed ? 'arg-step arg-before arg-before-struck' : 'arg-step arg-before',
-  });
-  const head = el('div', { className: 'arg-step-head' });
-  head.append(
-    el('span', { className: 'arg-pill arg-pill-sentback', text: 'Sent back' }),
-    el('span', { className: 'arg-step-round', text: `Round ${String(thread.rejectRound)}` }),
-  );
-  col.append(
-    head,
-    el('p', { className: 'arg-step-text arg-objection-text', text: thread.rejectReason }),
-  );
-  return col;
-}
-
-function renderCard(thread: ArgumentThread): HTMLElement {
-  const isFixed = Boolean(thread.fixMessage);
-  const card = el('li', {
-    className: isFixed ? 'arg-card arg-card-resolved' : 'arg-card arg-card-new',
-  });
-  const top = el('div', { className: 'arg-header' });
-  top.append(
-    el('span', { className: 'chip', text: WORKSTREAM_LABELS[thread.workstream] }),
+  tag.append(
     el('span', {
-      className: isFixed ? 'arg-status-pill arg-status-fixed' : 'arg-status-pill arg-status-open',
-      text: isFixed ? 'Resolved' : 'In revision',
+      text: isFixed ? (thread.fixKind === 'repair' ? 'Repaired' : 'Fixed') : 'Revising…',
     }),
   );
-  const arrowCircle = el('span', {
-    className: 'arg-arrow-circle',
-    attrs: { 'aria-hidden': 'true' },
+  const body = el('p', { className: 'arg-chip-text' });
+  if (thread.fixMessage) appendRupeeDiffNodes(body, mapCrewDisplayText(thread.fixMessage));
+  else body.textContent = 'Karigar is revising this workstream.';
+  chip.append(tag, body);
+  return chip;
+}
+
+function renderPairRow(thread: ArgumentThread): HTMLElement {
+  const isFixed = Boolean(thread.fixMessage);
+  const row = el('li', {
+    className: isFixed ? 'arg-pair-row arg-card-resolved' : 'arg-pair-row arg-card-new',
   });
-  if (typeof document !== 'undefined' && typeof document.createElementNS === 'function') {
-    arrowCircle.append(buildUtsavIcon('arrow-right', 'utsav-icon utsav-icon-sm'));
-  } else {
-    arrowCircle.textContent = '→';
-  }
-  const columns = el('div', { className: 'arg-flow' });
-  columns.append(buildBeforeColumn(thread, isFixed), arrowCircle, buildAfterColumn(thread));
-  card.append(top, columns);
-  return card;
+  const before = el('div', {
+    className: isFixed ? 'arg-chip arg-chip-sent arg-before-struck' : 'arg-chip arg-chip-sent',
+  });
+  before.append(
+    el('span', {
+      className: 'arg-chip-tag',
+      text: `${WORKSTREAM_LABELS[thread.workstream]} · R${String(thread.rejectRound)}`,
+    }),
+    el('p', {
+      className: 'arg-chip-text arg-objection-text',
+      text: mapCrewDisplayText(thread.rejectReason),
+    }),
+  );
+  row.append(before, buildFixChip(thread));
+  return row;
 }
 
 /**
- * Creates the live "Live send-backs & fixes" view with Utsav cards, sindoor
- * and mehendi pills, marigold arrow circles, and rupee diff formatting.
+ * Creates the compact collapsible "Send-backs & fixes" summary bar under the
+ * Agent room group chat.
  *
  * @returns Handle with `container`, `reset()`, and `pushEvent()`.
  */
 export function createRedPenArgumentView(): ArgumentViewHandle {
   const history: AgentEvent[] = [];
-  const itemsList = el('ol', { className: 'arg-list' });
   const section = el('div', { className: 'arg-panel is-hidden' });
-  section.append(
-    el('h3', { className: 'arg-heading', text: 'Live send-backs & fixes' }),
-    itemsList,
-  );
+  const details = el('details', { className: 'arg-details' });
+  const summary = el('summary', { className: 'arg-summary' });
+  const summaryTitle = el('span', { className: 'arg-summary-title', text: 'Send-backs & fixes' });
+  const summaryCounts = el('span', { className: 'arg-summary-counts mono', text: '' });
+  summary.append(summaryTitle, summaryCounts);
+  const itemsList = el('ol', { className: 'arg-list' });
+  details.append(summary, itemsList);
+  section.append(details);
 
   const syncDom = (): void => {
-    const cards = extractArgumentThreads(history).map(renderCard);
-    section.classList.toggle('is-hidden', cards.length === 0);
+    const threads = extractArgumentThreads(history);
+    section.classList.toggle('is-hidden', threads.length === 0);
+    summaryCounts.textContent = formatSummaryCounts(threads);
     clear(itemsList);
-    itemsList.append(...cards);
+    itemsList.append(...threads.map(renderPairRow));
   };
 
   return {
     container: section,
     reset: () => {
       history.splice(0);
+      details.open = !isMobileViewport();
       syncDom();
     },
     pushEvent: (ev: AgentEvent) => {

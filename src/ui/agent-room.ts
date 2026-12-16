@@ -1,16 +1,18 @@
 /**
  * @module ui/agent-room
- * Live Agent room panel: paper-trail progress bar, three agent status cards,
- * `aria-busy` state while running, linked argument view, speech-bubble log with
- * typing indicator, optional voice synthesis toggle, smart auto-scroll, and
- * concise screen-reader announcements.
+ * Compact Panchayat stage header + WhatsApp-style "Encore crew" group chat:
+ * - Slim stage band (3 arched seats + 5-diya progress line + flying chit)
+ * - Fixed-height group chat with consecutive-sender grouping, reply quotes,
+ *   round/verdict system pills, active-agent typing bubble, and "Jump to latest"
+ * - Compact collapsible send-backs & fixes bar right underneath
  */
-import type { AgentEvent, AgentName } from '../core/types';
+import type { AgentEvent, AgentName, Workstream } from '../core/types';
 import { startDemo } from './ag1/demo';
 import { createRedPenArgumentView } from './ag2/argument-view';
 import { createPaperTrail, stageForEvent, type PaperTrailHandle } from './ag2/paper-trail';
 import { createCrewVoices, type CrewVoicesHandle } from './ag2/voices';
 import { createWaitingBar, type WaitingBarHandle } from './ag2/waiting-bar';
+import { buildUtsavIcon } from './ag3/icons';
 import {
   buildAgentCard,
   formatProgressLine,
@@ -20,12 +22,15 @@ import {
   type AgentCardDom,
   type RoomState,
 } from './agent-cards';
-import { buildLogEntry } from './agent-log';
-import { buildUtsavIcon } from './ag3/icons';
+import { buildLogEntry, buildSystemPill } from './agent-log';
+import { AGENT_META, mapCrewDisplayText } from './constants';
 import { clear, el } from './dom';
 import { buildRangoliMandala } from './festive';
 
 const SCROLL_STICKY_PX = 48;
+const CHIT_FLIGHT_MS = 620;
+const MS_PER_SECOND = 1_000;
+const SECONDS_PER_MIN = 60;
 
 const ANNOUNCED_KINDS = new Set<AgentEvent['kind']>([
   'start',
@@ -44,15 +49,42 @@ export interface AgentRoomHandle {
   finish(): void;
 }
 
+interface ChatState {
+  startedAtMs: number;
+  lastAgent: AgentName | null;
+  highestRound: number;
+  readonly lastRejectByWs: Partial<Record<Workstream, string>>;
+}
+
 interface RoomShell {
   readonly section: HTMLElement;
   readonly progress: HTMLElement;
+  readonly chatTitle: HTMLElement;
   readonly cards: Record<AgentName, AgentCardDom>;
   readonly chit: HTMLElement;
   readonly logScroll: HTMLElement;
   readonly logList: HTMLOListElement;
+  readonly jumpBtn: HTMLButtonElement;
   readonly typing: HTMLElement;
+  readonly typingLabel: HTMLElement;
   readonly announcer: HTMLElement;
+}
+
+function resolveOccasionLabel(): string {
+  if (typeof document === 'undefined') return 'Event';
+  const raw =
+    document.documentElement.dataset.occasion ??
+    (document.getElementById('event-type') as HTMLSelectElement | null)?.value ??
+    'event';
+  const clean = raw.trim();
+  return clean ? `${clean.charAt(0).toUpperCase()}${clean.slice(1)}` : 'Event';
+}
+
+function formatElapsed(ms: number): string {
+  const totalSec = Math.max(0, Math.floor(ms / MS_PER_SECOND));
+  const mins = Math.floor(totalSec / SECONDS_PER_MIN);
+  const secs = totalSec % SECONDS_PER_MIN;
+  return `${String(mins)}:${String(secs).padStart(2, '0')}`;
 }
 
 function buildVoiceToggle(voices: CrewVoicesHandle): HTMLButtonElement {
@@ -77,23 +109,28 @@ function buildVoiceToggle(voices: CrewVoicesHandle): HTMLButtonElement {
   return btn;
 }
 
-function buildTypingIndicator(): HTMLElement {
+function buildTypingIndicator(): {
+  readonly wrap: HTMLElement;
+  readonly label: HTMLElement;
+} {
   const wrap = el('div', {
     className: 'typing-indicator is-hidden',
     attrs: { 'aria-hidden': 'true' },
   });
+  const label = el('span', {
+    className: 'typing-label',
+    text: `${AGENT_META.mastermind.name} is typing`,
+  });
   wrap.append(
-    el('span', { className: 'typing-label', text: 'Committee in session' }),
+    label,
     el('span', { className: 'typing-dot' }),
     el('span', { className: 'typing-dot' }),
     el('span', { className: 'typing-dot' }),
   );
-  return wrap;
+  return { wrap, label };
 }
 
-const CHIT_FLIGHT_MS = 620;
-
-function buildPanchayatStage(): {
+function buildPanchayatStage(paperTrailEl: HTMLElement): {
   readonly stage: HTMLElement;
   readonly cards: Record<AgentName, AgentCardDom>;
   readonly chit: HTMLElement;
@@ -115,7 +152,7 @@ function buildPanchayatStage(): {
     text: 'SENT BACK',
     attrs: { 'aria-hidden': 'true' },
   });
-  stage.append(floor, cardsRow, chit);
+  stage.append(floor, cardsRow, paperTrailEl, chit);
   return { stage, cards, chit };
 }
 
@@ -146,6 +183,56 @@ function buildRoomHeader(voices: CrewVoicesHandle): {
   return { header, progress };
 }
 
+function buildChatHeaderBar(): { readonly bar: HTMLElement; readonly chatTitle: HTMLElement } {
+  const bar = el('div', { className: 'chat-header' });
+  const chatTitle = el('span', { className: 'chat-header-title', text: 'Encore crew · Event' });
+  const members = el('span', {
+    className: 'chat-header-members',
+    text: `${AGENT_META.mastermind.name}, ${AGENT_META.workhorse.name}, ${AGENT_META['devils-advocate'].name}`,
+  });
+  bar.append(chatTitle, members);
+  return { bar, chatTitle };
+}
+
+function buildChatWindow(): {
+  readonly windowEl: HTMLElement;
+  readonly chatTitle: HTMLElement;
+  readonly logScroll: HTMLElement;
+  readonly logList: HTMLOListElement;
+  readonly jumpBtn: HTMLButtonElement;
+  readonly typing: HTMLElement;
+  readonly typingLabel: HTMLElement;
+} {
+  const windowEl = el('div', { className: 'chat-window' });
+  const { bar, chatTitle } = buildChatHeaderBar();
+  const logScroll = el('div', {
+    className: 'agent-log-scroll',
+    attrs: {
+      role: 'log',
+      'aria-live': 'polite',
+      'aria-label': 'Agent activity log',
+      tabindex: '0',
+    },
+  });
+  const logList = el('ol', { className: 'agent-log' });
+  const { wrap: typing, label: typingLabel } = buildTypingIndicator();
+  logScroll.append(logList, typing);
+  const jumpBtn = el('button', {
+    className: 'chat-jump-btn is-hidden',
+    text: '↓ Jump to latest',
+    attrs: { type: 'button' },
+  });
+  jumpBtn.addEventListener('click', () => {
+    logScroll.scrollTop = logScroll.scrollHeight;
+    jumpBtn.classList.add('is-hidden');
+  });
+  logScroll.addEventListener('scroll', () => {
+    jumpBtn.classList.toggle('is-hidden', isNearBottom(logScroll));
+  });
+  windowEl.append(bar, logScroll, jumpBtn);
+  return { windowEl, chatTitle, logScroll, logList, jumpBtn, typing, typingLabel };
+}
+
 function buildRoomShell(
   paperTrail: PaperTrailHandle,
   waitingBar: WaitingBarHandle,
@@ -157,44 +244,51 @@ function buildRoomShell(
     attrs: { 'aria-labelledby': 'agent-room-heading', 'aria-busy': 'false' },
   });
   const { header, progress } = buildRoomHeader(voices);
-  const { stage, cards, chit } = buildPanchayatStage();
-  const logScroll = el('div', {
-    className: 'agent-log-scroll',
-    attrs: { role: 'log', 'aria-label': 'Agent activity log', tabindex: '0' },
-  });
-  const logList = el('ol', { className: 'agent-log' });
-  const typing = buildTypingIndicator();
+  const { stage, cards, chit } = buildPanchayatStage(paperTrail.element);
+  const chat = buildChatWindow();
   const announcer = el('p', {
     className: 'sr-only',
     attrs: { role: 'status', 'aria-live': 'polite' },
   });
-  logScroll.append(logList, typing);
-  section.append(
-    header,
-    waitingBar.element,
-    paperTrail.element,
-    stage,
-    argumentContainer,
-    logScroll,
+  section.append(header, stage, chat.windowEl, argumentContainer, waitingBar.element, announcer);
+  return {
+    section,
+    progress,
+    chatTitle: chat.chatTitle,
+    cards,
+    chit,
+    logScroll: chat.logScroll,
+    logList: chat.logList,
+    jumpBtn: chat.jumpBtn,
+    typing: chat.typing,
+    typingLabel: chat.typingLabel,
     announcer,
-  );
-  return { section, progress, cards, chit, logScroll, logList, typing, announcer };
+  };
 }
 
 function isNearBottom(node: HTMLElement): boolean {
   return node.scrollHeight - node.scrollTop - node.clientHeight <= SCROLL_STICKY_PX;
 }
 
-function resetRoom(shell: RoomShell, state: RoomState): void {
+function resetRoom(shell: RoomShell, state: RoomState, chat: ChatState): void {
   shell.section.classList.remove('is-hidden');
   shell.section.setAttribute('aria-busy', 'true');
   shell.typing.classList.remove('is-hidden');
+  shell.jumpBtn.classList.add('is-hidden');
+  shell.chatTitle.textContent = `Encore crew · ${resolveOccasionLabel()}`;
+  shell.typingLabel.textContent = `${AGENT_META.mastermind.name} is typing`;
   clear(shell.logList);
   shell.announcer.textContent = 'Planning crew started.';
   state.rejections = 0;
   state.workstreams.schedule = '…';
   state.workstreams.budget = '…';
   state.workstreams.checklist = '…';
+  chat.startedAtMs = Date.now();
+  chat.lastAgent = null;
+  chat.highestRound = 1;
+  delete chat.lastRejectByWs.schedule;
+  delete chat.lastRejectByWs.budget;
+  delete chat.lastRejectByWs.checklist;
   shell.progress.textContent = formatProgressLine(state.workstreams);
   setCardWorking(shell.cards.mastermind, true, 'Thinking…');
   setCardWorking(shell.cards.workhorse, false, 'Waiting for brief…');
@@ -207,14 +301,47 @@ function finishRoom(shell: RoomShell, state: RoomState): void {
   setCardWorking(shell.cards.mastermind, false, 'Done');
   setCardWorking(shell.cards.workhorse, false, 'Done');
   const daDone =
-    state.rejections > 0 ? `Done · sent back ${String(state.rejections)}` : 'Done · 0 rejections';
+    state.rejections > 0 ? `Done · sent back ${String(state.rejections)}` : 'Done · 0 send-backs';
   setCardWorking(shell.cards['devils-advocate'], false, daDone);
+  const verdict =
+    state.rejections > 0
+      ? `Plan ready · ${String(state.rejections)} ${state.rejections === 1 ? 'send-back' : 'send-backs'} fixed`
+      : 'Plan ready · every rule passes';
+  shell.logList.append(buildSystemPill(verdict, true));
+  shell.logScroll.scrollTop = shell.logScroll.scrollHeight;
   shell.announcer.textContent = 'Event plan ready.';
+}
+
+function appendChatMessage(shell: RoomShell, chat: ChatState, event: AgentEvent): HTMLElement {
+  if (event.kind === 'reject') {
+    triggerFlyingChit(shell.chit);
+    if (event.workstream) {
+      chat.lastRejectByWs[event.workstream] = event.issues?.[0]?.message ?? event.message;
+    }
+  }
+  if (event.round && event.round > chat.highestRound) {
+    chat.highestRound = event.round;
+    chat.lastAgent = null;
+    shell.logList.append(buildSystemPill(`Round ${String(event.round)}`));
+  }
+  const quotedObjection =
+    event.workstream && (event.kind === 'revise' || event.kind === 'repair')
+      ? chat.lastRejectByWs[event.workstream]
+      : undefined;
+  const entry = buildLogEntry(event, {
+    grouped: chat.lastAgent === event.agent && event.kind !== 'reject',
+    elapsedLabel: formatElapsed(Date.now() - chat.startedAtMs),
+    quotedObjection,
+  });
+  chat.lastAgent = event.agent;
+  shell.logList.append(entry);
+  return entry;
 }
 
 function pushEventToRoom(
   shell: RoomShell,
   state: RoomState,
+  chat: ChatState,
   event: AgentEvent,
   voices: CrewVoicesHandle,
 ): void {
@@ -222,19 +349,25 @@ function pushEventToRoom(
   updateWorkstreamProgress(state, event);
   shell.progress.textContent = formatProgressLine(state.workstreams);
   updateAgentCards(shell.cards, state, event);
-  if (event.kind === 'reject') triggerFlyingChit(shell.chit);
-  const entry = buildLogEntry(event);
-  shell.logList.append(entry);
+  shell.typingLabel.textContent = `${AGENT_META[event.agent].name} is typing`;
+  const entry = appendChatMessage(shell, chat, event);
   voices.enqueue(event.agent, event.message, (active) => {
     entry.classList.toggle('is-speaking', active);
   });
-  if (ANNOUNCED_KINDS.has(event.kind)) shell.announcer.textContent = event.message;
-  if (shouldFollow) shell.logScroll.scrollTop = shell.logScroll.scrollHeight;
+  if (ANNOUNCED_KINDS.has(event.kind)) {
+    shell.announcer.textContent = mapCrewDisplayText(event.message);
+  }
+  if (shouldFollow) {
+    shell.logScroll.scrollTop = shell.logScroll.scrollHeight;
+    shell.jumpBtn.classList.add('is-hidden');
+  } else {
+    shell.jumpBtn.classList.remove('is-hidden');
+  }
 }
 
 /**
- * Creates the live Agent room section with paper trail, waiting bar, agent cards,
- * argument view, voice synthesis toggle, and speech-bubble log.
+ * Creates the live Agent room section with compact Panchayat stage, WhatsApp-style
+ * group chat, collapsible send-backs summary, and voice synthesis toggle.
  *
  * @returns Handle with `section`, `reset()`, `pushEvent()`, and `finish()`.
  */
@@ -250,6 +383,12 @@ export function createAgentRoom(): AgentRoomHandle {
     workstreams: { schedule: '…', budget: '…', checklist: '…' },
     rejections: 0,
   };
+  const chat: ChatState = {
+    startedAtMs: Date.now(),
+    lastAgent: null,
+    highestRound: 1,
+    lastRejectByWs: {},
+  };
   return {
     section: shell.section,
     reset() {
@@ -257,13 +396,13 @@ export function createAgentRoom(): AgentRoomHandle {
       paperTrail.reset();
       waitingBar.start();
       argumentView.reset();
-      resetRoom(shell, state);
+      resetRoom(shell, state, chat);
     },
     pushEvent(event: AgentEvent) {
       paperTrail.update(event);
       waitingBar.setStage(stageForEvent(event));
       argumentView.pushEvent(event);
-      pushEventToRoom(shell, state, event, voices);
+      pushEventToRoom(shell, state, chat, event, voices);
     },
     finish() {
       paperTrail.finish();

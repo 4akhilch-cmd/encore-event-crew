@@ -1,176 +1,111 @@
-/* ── Live send-backs & fixes (Encore Mela: torn chit + clean fixed card) ──── */
+/* ── N4: Compact collapsible Send-backs & fixes bar under the group chat ──── */
 .arg-panel {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-  padding: var(--space-4);
-  background: var(--surface-raised);
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-strong);
   border-radius: var(--radius-md);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
 }
 
-.arg-heading {
-  margin: 0;
-  font-family: var(--font-poster);
-  font-size: var(--text-lg);
-  font-weight: 400;
+.arg-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: 10px var(--space-4);
+  cursor: pointer;
+  list-style: none;
+  background: var(--surface-raised);
   color: var(--text);
+}
+
+.arg-summary::-webkit-details-marker {
+  display: none;
+}
+
+.arg-summary-title {
+  font-family: var(--font-display);
+  font-size: 0.92rem;
+  font-weight: 800;
+  color: var(--text);
+}
+
+.arg-summary-counts {
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  padding: 0.14rem 0.65rem;
 }
 
 .arg-list {
   list-style: none;
   margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-}
-
-.arg-card {
-  position: relative;
+  padding: var(--space-3);
   display: grid;
-  gap: var(--space-3);
-  padding: var(--space-4);
-  border-radius: var(--radius-md);
-  border: 1px solid var(--border);
-  background: var(--surface);
-  box-shadow: var(--shadow-sm);
+  gap: var(--space-2);
+  max-height: 240px;
+  overflow-y: auto;
+  border-top: 1px solid var(--border);
 }
 
-.arg-header {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
+.arg-pair-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--space-2);
 }
 
-.arg-status-pill {
-  display: inline-flex;
-  align-items: center;
-  padding: 0.18rem 0.65rem;
-  border-radius: var(--radius-pill);
-  font-size: 0.75rem;
-  font-weight: 700;
-}
-
-.arg-status-open {
-  background: var(--surface);
-  color: var(--sindoor);
-  border: 1px solid var(--sindoor);
-}
-
-.arg-status-fixed {
-  background: var(--surface);
-  color: var(--mehendi);
-  border: 1px solid var(--mehendi);
-}
-
-.arg-flow {
+.arg-chip {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-  gap: var(--space-3);
-  align-items: stretch;
-}
-
-.arg-step {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-  padding: var(--space-3) var(--space-4);
+  gap: 3px;
+  padding: 7px 10px;
+  border-radius: var(--radius-sm);
   border: 1px solid var(--border);
   background: var(--surface-raised);
 }
 
-/* Torn paper "chit" for the sent-back objection */
-.arg-before {
+.arg-chip-sent {
   background: var(--sindoor-tint);
   border-color: var(--sindoor);
-  border-radius: var(--radius-sm) var(--radius-sm) 2px 2px;
-  clip-path: polygon(
-    0 0,
-    100% 0,
-    100% calc(100% - 7px),
-    94% 100%,
-    88% calc(100% - 6px),
-    81% 100%,
-    74% calc(100% - 6px),
-    67% 100%,
-    60% calc(100% - 6px),
-    53% 100%,
-    46% calc(100% - 6px),
-    39% 100%,
-    32% calc(100% - 6px),
-    25% 100%,
-    18% calc(100% - 6px),
-    11% 100%,
-    5% calc(100% - 6px),
-    0 100%
-  );
-  padding-bottom: var(--space-4);
 }
 
-/* Clean "fixed" card pinned beside the torn chit */
-.arg-after {
+.arg-chip-fixed {
   background: var(--surface);
-  border: 1.5px solid var(--mehendi);
-  border-radius: var(--radius-sm);
-  box-shadow: var(--shadow-sm);
+  border-color: var(--mehendi);
 }
 
-.arg-pending {
+.arg-chip-pending {
   border-style: dashed;
-  border-radius: var(--radius-sm);
 }
 
-.arg-step-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-2);
-}
-
-.arg-pill {
+.arg-chip-tag {
   display: inline-flex;
   align-items: center;
-  gap: 0.3rem;
-  padding: 0.16rem 0.6rem;
-  border-radius: var(--radius-pill);
-  font-size: 0.75rem;
+  gap: 4px;
+  font-size: 0.7rem;
   font-weight: 800;
-  letter-spacing: 0.03em;
+  letter-spacing: 0.02em;
 }
 
-.arg-pill-sentback {
-  background: var(--surface);
+.arg-chip-sent .arg-chip-tag {
   color: var(--sindoor);
-  border: 1.5px solid var(--sindoor);
 }
 
-.arg-pill-fixed {
-  background: var(--surface);
+.arg-chip-fixed .arg-chip-tag {
   color: var(--mehendi);
-  border: 1.5px solid var(--mehendi);
 }
 
-.arg-pill-pending {
-  background: var(--surface);
-  color: var(--muted);
-  border: 1px solid var(--border-strong);
-}
-
-.arg-step-round {
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
+.arg-chip-pending .arg-chip-tag {
   color: var(--muted);
 }
 
-.arg-step-text {
+.arg-chip-text {
   margin: 0;
-  font-size: var(--text-sm);
-  line-height: 1.5;
+  font-size: 0.8rem;
+  line-height: 1.38;
   color: var(--text);
 }
 
@@ -181,26 +116,11 @@
   color: var(--text-secondary);
 }
 
-/* Marigold circle arrow between torn chit & fixed card */
-.arg-arrow-circle {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  align-self: center;
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  background: var(--marigold);
-  color: var(--on-marigold);
-  box-shadow: var(--shadow-sm);
-  flex-shrink: 0;
-}
-
 /* Rupee diff: old ₹ muted struck -> new ₹ in Rozha One poster numerals */
 .rupee-diff {
   display: inline-flex;
   align-items: baseline;
-  gap: 0.35em;
+  gap: 0.3em;
   font-variant-numeric: tabular-nums;
 }
 
@@ -217,52 +137,13 @@
 
 .rupee-after {
   font-family: var(--font-poster);
-  font-size: 1.15em;
+  font-size: 1.1em;
   font-weight: 400;
   color: var(--text);
-  letter-spacing: 0.01em;
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .arg-card-new {
-    animation: arg-slide-in 240ms var(--ease-out) both;
-  }
-
-  .arg-after-in {
-    animation: arg-fix-fade 240ms var(--ease-out) both;
-  }
-}
-
-@keyframes arg-slide-in {
-  from {
-    opacity: 0;
-    transform: translateY(6px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-@keyframes arg-fix-fade {
-  from {
-    opacity: 0;
-    transform: translateX(4px);
-  }
-  to {
-    opacity: 1;
-    transform: translateX(0);
-  }
-}
-
-@media (max-width: 700px) {
-  .arg-flow {
+@media (max-width: 640px) {
+  .arg-pair-row {
     grid-template-columns: 1fr;
-    justify-items: stretch;
-  }
-
-  .arg-arrow-circle {
-    justify-self: center;
-    transform: rotate(90deg);
   }
 }

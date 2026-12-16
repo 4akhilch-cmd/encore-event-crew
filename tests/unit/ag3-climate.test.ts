@@ -411,7 +411,8 @@ describe('ui/ag3/tab-weather', () => {
         makeFixturePlan({ city: undefined }),
       ) as unknown as FakeElement;
       await new Promise((r) => setTimeout(r, 10));
-      expect(errPanel.textContent).toContain('Service down');
+      expect(errPanel.textContent).toContain('Seasonal estimate');
+      expect(errPanel.textContent).toContain('Retry');
     } finally {
       globalThis.fetch = prevFetch;
       cleanup();

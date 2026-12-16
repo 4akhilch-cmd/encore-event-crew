@@ -28,17 +28,20 @@ export interface RoomState {
  */
 export function buildAgentCard(agent: AgentName): AgentCardDom {
   const meta = AGENT_META[agent];
-  const card = el('article', { className: `agent-card agent-card-${meta.cssKey}` });
+  const card = el('article', {
+    className: `agent-card agent-card-${meta.cssKey}`,
+    attrs: { 'aria-label': `${meta.name} · ${meta.subtitle}` },
+  });
   const spotlight = el('span', {
     className: 'agent-seat-spotlight',
     attrs: { 'aria-hidden': 'true' },
   });
   const top = el('div', { className: 'agent-card-top' });
-  const avatar = buildAgentAvatar(meta.cssKey);
+  const avatar = buildAgentAvatar(meta.cssKey, 24);
   const titleWrap = el('div', { className: 'agent-card-title' });
   titleWrap.append(
     el('h3', { className: 'agent-name', text: meta.name }),
-    el('p', { className: 'agent-role', text: meta.role }),
+    el('p', { className: 'agent-role', text: meta.subtitle }),
   );
   const pulse = el('span', {
     className: `agent-pulse agent-pulse-${meta.cssKey}`,
