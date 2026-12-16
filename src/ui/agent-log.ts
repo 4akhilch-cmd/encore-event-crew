@@ -1,34 +1,47 @@
 /**
  * @module ui/agent-log
- * Pure DOM builders for speech-bubble Agent room log entries, stamps, and
- * rejection issue lists. Uses `textContent` only.
+ * Pure DOM builders for chat-style Agent room log entries, role-tinted bubbles,
+ * compact approved/repaired rows with icons, and rejection issue lists.
  */
 import type { AgentEvent, AgentEventKind, Issue } from '../core/types';
+import { buildUtsavIcon, type UtsavIconName } from './ag3/icons';
 import { AGENT_META, WORKSTREAM_LABELS } from './constants';
 import { el } from './dom';
 
-const STAMP_MAP: Readonly<
-  Partial<Record<AgentEventKind, { readonly className: string; readonly label: string }>>
-> = {
-  reject: { className: 'stamp stamp-reject stamp-animated', label: 'SENT BACK' },
-  approve: { className: 'stamp stamp-approve stamp-animated', label: '✓ APPROVED' },
-  repair: { className: 'stamp stamp-repair stamp-animated', label: 'REPAIRED BY RULES' },
-  fallback: { className: 'stamp stamp-fallback', label: 'OFFLINE RULES' },
+interface StampDef {
+  readonly className: string;
+  readonly label: string;
+  readonly icon?: UtsavIconName;
+}
+
+const STAMP_MAP: Readonly<Partial<Record<AgentEventKind, StampDef>>> = {
+  reject: { className: 'stamp stamp-reject', label: 'Sent back' },
+  approve: { className: 'stamp stamp-approve', label: 'Approved', icon: 'check' },
+  repair: { className: 'stamp stamp-repair', label: 'Repaired by rules', icon: 'wrench' },
+  fallback: { className: 'stamp stamp-fallback', label: 'Offline rules' },
 };
 
+const COMPACT_KINDS = new Set<AgentEventKind>(['approve', 'repair']);
+
 /**
- * Builds a status stamp badge for reject, approve, repair, or fallback events.
- * @param kind Event kind.
- * @returns Stamp element, or `null` for non-stamped kinds.
+ * Builds a status pill badge for reject, approve, repair, or fallback events.
+ *
+ * @param kind - Event kind.
+ * @returns Pill element, or `null` for non-stamped kinds.
  */
 export function buildStamp(kind: AgentEventKind): HTMLElement | null {
   const def = STAMP_MAP[kind];
-  return def ? el('span', { className: def.className, text: def.label }) : null;
+  if (!def) return null;
+  const pill = el('span', { className: def.className });
+  if (def.icon) pill.append(buildUtsavIcon(def.icon, 'utsav-icon utsav-icon-xs'));
+  pill.append(el('span', { text: def.label }));
+  return pill;
 }
 
 /**
  * Builds a semantic `<ul>` list of Devil's Advocate issues.
- * @param issues Issues attached to an event.
+ *
+ * @param issues - Issues attached to an event.
  * @returns List element containing each issue message.
  */
 export function buildIssueList(issues: readonly Issue[]): HTMLElement {
@@ -40,14 +53,19 @@ export function buildIssueList(issues: readonly Issue[]): HTMLElement {
 }
 
 /**
- * Builds one speech-bubble `<li>` entry for the Agent room activity log.
- * @param event Emitted `AgentEvent`.
+ * Builds one chat-style `<li>` entry for the Agent room activity log.
+ * Approved and repaired rows render as compact icon-led rows.
+ *
+ * @param event - Emitted `AgentEvent`.
  * @returns Rendered list item element.
  */
 export function buildLogEntry(event: AgentEvent): HTMLElement {
   const meta = AGENT_META[event.agent];
+  const compact = COMPACT_KINDS.has(event.kind);
   const item = el('li', {
-    className: `log-entry bubble bubble-${meta.cssKey} log-kind-${event.kind}`,
+    className: compact
+      ? `log-entry log-entry-compact bubble bubble-${meta.cssKey} log-kind-${event.kind}`
+      : `log-entry bubble bubble-${meta.cssKey} log-kind-${event.kind}`,
   });
   const avatar = el('span', {
     className: `agent-avatar agent-avatar-sm agent-avatar-${meta.cssKey}`,

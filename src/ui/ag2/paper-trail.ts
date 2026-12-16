@@ -5,7 +5,8 @@
  */
 import type { AgentEvent, Workstream } from '../../core/types';
 import { WORKSTREAM_LABELS, WORKSTREAMS } from '../constants';
-import { el } from '../dom';
+import { buildUtsavIcon } from '../ag3/icons';
+import { clear, el } from '../dom';
 
 /** Ordered stages of the crew's paper trail. */
 export const TRAIL_STAGES = ['Brief', 'Plan', 'Drafts', 'Review', 'Final'] as const;
@@ -31,23 +32,26 @@ export interface PaperTrailHandle {
   finish(): void;
 }
 
-function buildStepsList(): { readonly list: HTMLOListElement; readonly items: HTMLElement[] } {
+interface StepNode {
+  readonly li: HTMLElement;
+  readonly dot: HTMLElement;
+}
+
+function buildStepsList(): { readonly list: HTMLOListElement; readonly items: StepNode[] } {
   const list = el('ol', {
     className: 'paper-trail-steps',
     attrs: { 'aria-label': 'Planning progress' },
   });
   const items = TRAIL_STAGES.map((label, idx) => {
     const li = el('li', { className: 'paper-trail-step' });
-    li.append(
-      el('span', {
-        className: 'paper-trail-dot',
-        text: String(idx + 1),
-        attrs: { 'aria-hidden': 'true' },
-      }),
-      el('span', { className: 'paper-trail-label', text: label }),
-    );
+    const dot = el('span', {
+      className: 'paper-trail-dot',
+      text: String(idx + 1),
+      attrs: { 'aria-hidden': 'true' },
+    });
+    li.append(dot, el('span', { className: 'paper-trail-label', text: label }));
     list.append(li);
-    return li;
+    return { li, dot };
   });
   return { list, items };
 }
@@ -72,12 +76,20 @@ function buildRoundBadges(): {
   return { row, badges };
 }
 
-function applyStageToSteps(items: readonly HTMLElement[], stage: TrailStageIndex): void {
-  items.forEach((node, i) => {
-    node.classList.toggle('is-done', i < stage);
-    node.classList.toggle('is-active', i === stage);
-    if (i === stage) node.setAttribute('aria-current', 'step');
-    else node.removeAttribute('aria-current');
+function applyStageToSteps(items: readonly StepNode[], stage: TrailStageIndex): void {
+  items.forEach(({ li, dot }, i) => {
+    const done = i < stage;
+    const active = i === stage;
+    li.classList.toggle('is-done', done);
+    li.classList.toggle('is-active', active);
+    if (active) li.setAttribute('aria-current', 'step');
+    else li.removeAttribute('aria-current');
+    clear(dot);
+    if (done && typeof document !== 'undefined' && typeof document.createElementNS === 'function') {
+      dot.append(buildUtsavIcon('check', 'utsav-icon utsav-icon-xs'));
+    } else {
+      dot.textContent = done ? '✓' : String(i + 1);
+    }
   });
 }
 

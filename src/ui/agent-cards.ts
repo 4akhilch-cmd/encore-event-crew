@@ -49,8 +49,19 @@ export function buildAgentCard(agent: AgentName): AgentCardDom {
     attrs: { 'aria-hidden': 'true' },
   });
   top.append(avatar, titleWrap, pulse);
+  const statusRow = el('div', { className: 'agent-status-row' });
   const statusEl = el('p', { className: 'agent-status', text: 'Standing by' });
-  card.append(top, statusEl);
+  const dots = el('span', {
+    className: 'agent-card-dots',
+    attrs: { 'aria-hidden': 'true' },
+  });
+  dots.append(
+    el('span', { className: 'typing-dot' }),
+    el('span', { className: 'typing-dot' }),
+    el('span', { className: 'typing-dot' }),
+  );
+  statusRow.append(statusEl, dots);
+  card.append(top, statusRow);
   return { card, statusEl };
 }
 

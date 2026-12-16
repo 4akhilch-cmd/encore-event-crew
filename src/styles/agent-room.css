@@ -1,50 +1,88 @@
-/* ── Agent room: paper trail, avatar cards, speech bubbles & typing dots ──── */
+/* ── Shared inline SVG icon sizes ─────────────────────────────────────────── */
+.utsav-icon {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  display: inline-block;
+  vertical-align: middle;
+}
+
+.utsav-icon-sm {
+  width: 15px;
+  height: 15px;
+}
+
+.utsav-icon-xs {
+  width: 13px;
+  height: 13px;
+}
+
+/* ── Agent room ("planning committee in session", Encore Utsav) ───────────── */
+.agent-room {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
 .room-header {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-2) var(--space-4);
-  padding-bottom: var(--space-3);
-  margin-bottom: var(--space-4);
-  border-bottom: 1px solid var(--border);
+  gap: var(--space-3);
 }
 
 .room-header .panel-heading {
-  margin-bottom: 0;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: var(--text-lg);
+  color: var(--text);
+  margin: 0;
 }
 
 .room-header-actions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-3);
-}
-
-.voice-toggle[aria-pressed='true'] {
-  background: var(--blue-tint);
-  border-color: var(--blue-ink);
-  color: var(--blue-ink);
-  box-shadow: 3px 3px 0 var(--blue-ink);
+  gap: var(--space-2);
 }
 
 .progress-line {
   margin: 0;
   font-family: var(--font-mono);
   font-size: var(--text-xs);
-  font-weight: 500;
-  color: var(--muted);
+  color: var(--text-secondary);
+  background: var(--surface-raised);
+  padding: 0.3rem 0.75rem;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border);
+  font-variant-numeric: tabular-nums;
 }
 
-/* ── R4: Waiting progress bar, elapsed counter & Kalam rule facts ─────────── */
+.voice-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: var(--text-xs);
+  border-radius: var(--radius-pill);
+}
+
+.voice-toggle[aria-pressed='true'] {
+  background: var(--primary);
+  color: var(--on-primary);
+  border-color: var(--primary);
+}
+
+/* ── Waiting bar (elapsed chip + honest stage fill) ───────────────────────── */
 .waiting-bar {
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
   padding: var(--space-3) var(--space-4);
-  margin-bottom: var(--space-4);
-  background: var(--blue-tint);
-  border: 2px solid var(--blue-ink);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
 }
 
 .waiting-top {
@@ -56,169 +94,209 @@
 }
 
 .waiting-elapsed {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.2rem 0.65rem;
+  border-radius: var(--radius-pill);
+  background: var(--marigold-tint);
+  color: var(--text);
   font-size: var(--text-xs);
-  font-weight: 600;
-  color: var(--blue-ink);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
 }
 
 .waiting-skip {
-  font-family: var(--font-mono);
   font-size: var(--text-xs);
-  font-weight: 600;
-  color: var(--pen-text);
+  font-weight: 700;
+  color: var(--primary);
   text-decoration: underline;
-  text-underline-offset: 3px;
+  text-underline-offset: 2px;
 }
 
 .waiting-track {
-  width: 100%;
   height: 8px;
-  background: var(--paper);
-  border: 1.5px solid var(--blue-ink);
+  background: var(--surface-inset);
+  border-radius: var(--radius-pill);
   overflow: hidden;
 }
 
 .waiting-fill {
   height: 100%;
   width: var(--wait-pct, 15%);
-  background: var(--blue-ink);
+  background: var(--primary);
+  border-radius: var(--radius-pill);
   transition: width 320ms var(--ease-out);
 }
 
 .waiting-note {
   margin: 0;
-  font-family: var(--font-hand);
-  font-size: var(--text-md);
-  font-weight: 700;
-  color: var(--ink);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  color: var(--text-secondary);
 }
 
-/* ── Paper trail progress bar ─────────────────────────────────────────────── */
+/* ── 5-stage stepper (round beads on a thread) ────────────────────────────── */
 .paper-trail {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-3) var(--space-4);
+  gap: var(--space-3);
   padding: var(--space-3) var(--space-4);
-  margin-bottom: var(--space-5);
-  background: var(--paper);
-  border: 2px solid var(--card-border-color);
-  box-shadow: var(--shadow-card-sm);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
 }
 
 .paper-trail-steps {
-  list-style: none;
-  margin: 0;
-  padding: 0;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-2);
+  gap: 0;
+  list-style: none;
+  margin: 0;
+  padding: 0;
 }
 
 .paper-trail-step {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  font-family: var(--font-mono);
-  font-size: 0.74rem;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
+  gap: 0.45rem;
+  font-size: var(--text-xs);
+  font-weight: 700;
   color: var(--muted);
+  position: relative;
 }
 
 .paper-trail-step:not(:last-child)::after {
-  content: '→';
-  margin-inline-start: 4px;
-  color: var(--muted);
+  content: '';
+  display: inline-block;
+  width: 22px;
+  height: 2px;
+  margin: 0 0.45rem;
+  border-radius: 2px;
+  background: var(--border-strong);
+}
+
+.paper-trail-step.is-done:not(:last-child)::after {
+  background: var(--mehendi);
 }
 
 .paper-trail-dot {
-  display: inline-grid;
-  place-items: center;
-  width: 1.3rem;
-  height: 1.3rem;
-  border: 1.5px solid var(--card-border-color);
-  background: var(--paper-card);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  background: var(--surface-raised);
   color: var(--muted);
-  font-size: 0.7rem;
+  border: 2px solid var(--border-strong);
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    border-color var(--duration-fast) var(--ease-out),
+    transform var(--duration-fast) var(--ease-out);
+}
+
+.paper-trail-step.is-done {
+  color: var(--mehendi);
 }
 
 .paper-trail-step.is-done .paper-trail-dot {
-  background: var(--green-tint);
-  border-color: var(--green-ink);
-  color: var(--green-ink);
+  background: var(--mehendi);
+  border-color: var(--mehendi);
+  color: var(--on-mehendi);
 }
 
 .paper-trail-step.is-active {
-  color: var(--ink);
+  color: var(--primary);
 }
 
 .paper-trail-step.is-active .paper-trail-dot {
-  background: var(--ink);
-  border-color: var(--ink);
-  color: var(--on-ink);
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--on-primary);
+  box-shadow: 0 0 0 4px var(--primary-tint);
 }
 
 .paper-trail-rounds {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-2);
+  gap: var(--space-1);
 }
 
 .round-badge {
   display: inline-flex;
   align-items: center;
-  padding: 2px 8px;
+  padding: 0.2rem 0.6rem;
   font-family: var(--font-mono);
   font-size: 0.72rem;
   font-weight: 600;
-  border: 1.5px solid var(--card-border-color);
-  background: var(--paper-card);
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border);
+  background: var(--surface-raised);
   color: var(--text-secondary);
 }
 
 .round-badge.is-rejected {
-  border-color: var(--pen);
-  background: var(--pen-tint);
-  color: var(--pen-text);
+  border-color: var(--sindoor);
+  background: var(--sindoor-tint);
+  color: var(--sindoor);
 }
 
 .round-badge.is-approved {
-  border-color: var(--green-ink);
-  background: var(--green-tint);
-  color: var(--green-ink);
+  border-color: var(--mehendi);
+  background: var(--mehendi-tint);
+  color: var(--mehendi);
 }
 
 .round-badge.is-repaired {
-  border-color: var(--blue-ink);
-  background: var(--blue-tint);
-  color: var(--blue-ink);
+  border-color: var(--peacock);
+  background: var(--peacock-tint);
+  color: var(--peacock);
 }
 
-/* ── Agent cards ──────────────────────────────────────────────────────────── */
+/* ── Three agent cards (role-colour top bar + animated typing dots) ───────── */
 .agent-cards {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--space-4);
-  margin-bottom: var(--space-5);
-}
-
-.agent-card {
-  background: var(--paper-card);
-  border: 2px solid var(--card-border-color);
-  box-shadow: var(--shadow-card-sm);
-  padding: var(--space-4);
-  display: flex;
-  flex-direction: column;
   gap: var(--space-3);
 }
 
+.agent-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-top: 4px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+  transition:
+    box-shadow var(--duration-fast) var(--ease-out),
+    transform var(--duration-fast) var(--ease-out);
+}
+
+.agent-card-mastermind {
+  border-top-color: var(--peacock);
+}
+
+.agent-card-workhorse {
+  border-top-color: var(--marigold);
+}
+
+.agent-card-advocate {
+  border-top-color: var(--sindoor);
+}
+
 .agent-card.is-working {
-  border-color: var(--border-bright);
-  background: var(--paper);
+  box-shadow: var(--shadow-md);
+  transform: translateY(-2px);
 }
 
 .agent-card-top {
@@ -228,39 +306,43 @@
 }
 
 .agent-avatar {
-  flex: none;
-  width: 2.6rem;
-  height: 2.6rem;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background: var(--paper);
-  border: 2px solid var(--card-border-color);
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  border-radius: 50%;
   overflow: hidden;
+  border: 2px solid var(--border);
+  background: var(--surface-raised);
 }
 
 .agent-avatar-sm {
-  width: 2.25rem;
-  height: 2.25rem;
-  margin-top: 0.15rem;
+  width: 36px;
+  height: 36px;
 }
 
 .agent-avatar-img {
   width: 100%;
   height: 100%;
+  object-fit: cover;
   display: block;
 }
 
 .agent-avatar-mastermind {
-  border-color: var(--blue-ink);
+  border-color: var(--peacock);
+  background: var(--peacock-tint);
 }
 
 .agent-avatar-workhorse {
-  border-color: var(--card-border-color);
+  border-color: var(--marigold);
+  background: var(--marigold-tint);
 }
 
 .agent-avatar-advocate {
-  border-color: var(--pen);
+  border-color: var(--sindoor);
+  background: var(--sindoor-tint);
 }
 
 .agent-card-title {
@@ -271,62 +353,72 @@
 .agent-name {
   margin: 0;
   font-family: var(--font-display);
-  font-size: var(--text-base);
+  font-size: 1.05rem;
   font-weight: 800;
-  letter-spacing: -0.02em;
-  line-height: 1.2;
   color: var(--text);
+  line-height: 1.15;
 }
 
 .agent-role {
-  margin: 0.1rem 0 0;
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  font-weight: 500;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
+  margin: 2px 0 0;
+  font-size: var(--text-xs);
   color: var(--muted);
 }
 
 .agent-pulse {
-  width: 0.55rem;
-  height: 0.55rem;
-  background: var(--text);
-  opacity: 0.25;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--border-strong);
+  flex-shrink: 0;
 }
 
-.agent-card.is-working .agent-pulse {
-  opacity: 1;
+.agent-card.is-working .agent-pulse-mastermind {
+  background: var(--peacock);
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .agent-card.is-working .agent-pulse {
-    animation: pulse-dot 1.2s ease-in-out infinite;
-  }
+.agent-card.is-working .agent-pulse-workhorse {
+  background: var(--marigold);
 }
 
-@keyframes pulse-dot {
-  0%,
-  100% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0.25;
-  }
+.agent-card.is-working .agent-pulse-advocate {
+  background: var(--sindoor);
+}
+
+.agent-status-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding-top: var(--space-1);
+  border-top: 1px solid var(--border);
 }
 
 .agent-status {
   margin: 0;
+  font-size: var(--text-xs);
+  font-weight: 600;
   color: var(--text-secondary);
 }
 
-/* ── Speech-bubble activity log ───────────────────────────────────────────── */
+.agent-card-dots {
+  display: none;
+  align-items: center;
+  gap: 4px;
+}
+
+.agent-card.is-working .agent-card-dots {
+  display: inline-flex;
+}
+
+/* ── Chat-style Event Log ─────────────────────────────────────────────────── */
 .agent-log-scroll {
-  max-height: 28rem;
+  max-height: 24rem;
   overflow-y: auto;
-  padding: var(--space-3) var(--space-2) var(--space-2);
-  background: var(--paper);
-  border: 2px solid var(--card-border-color);
+  padding: var(--space-3);
+  background: var(--surface-raised);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
 }
 
 .agent-log {
@@ -335,65 +427,56 @@
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
+  gap: var(--space-2);
 }
 
-.log-entry.bubble {
-  display: flex;
-  align-items: flex-start;
+.log-entry {
+  display: grid;
+  grid-template-columns: auto 1fr;
   gap: var(--space-3);
-  padding: 0 var(--space-2);
-  border: 0;
-  background: transparent;
+  align-items: flex-start;
+  padding: var(--space-1) 0;
+}
+
+.log-entry.is-speaking .bubble-card {
+  box-shadow: 0 0 0 2px var(--primary);
 }
 
 .bubble-card {
   position: relative;
-  min-width: 0;
-  flex: 1;
   padding: var(--space-3) var(--space-4);
-}
-
-/* Washi tape on each speech bubble (base tape styles in sketchbook.css) */
-.bubble-card::before {
-  top: -0.45rem;
-  right: 1rem;
-  width: 2.75rem;
-  height: 0.85rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 4px var(--radius-md) var(--radius-md) var(--radius-md);
+  box-shadow: var(--shadow-sm);
 }
 
 .bubble-mastermind .bubble-card {
-  border-left: 4px solid var(--blue-ink);
+  background: var(--peacock-tint);
+  border-color: var(--border);
+}
+
+.bubble-workhorse .bubble-card {
+  background: var(--marigold-tint);
+  border-color: var(--border);
 }
 
 .bubble-advocate .bubble-card {
-  border-left: 4px solid var(--pen);
+  background: var(--sindoor-tint);
+  border-color: var(--border);
 }
 
-.log-kind-reject .bubble-card {
-  background: var(--pen-tint);
-  border-color: var(--pen);
-}
-
-.log-kind-reject .log-message {
-  text-decoration: line-through;
-  text-decoration-color: var(--pen);
-  text-decoration-thickness: 2px;
-  color: var(--ink);
+.log-entry-compact .bubble-card {
+  padding: var(--space-2) var(--space-3);
+  background: var(--surface);
 }
 
 .log-kind-approve .bubble-card {
-  border-left: 4px solid var(--green-ink);
+  background: var(--mehendi-tint);
 }
 
 .log-kind-repair .bubble-card {
-  border-style: dashed;
-  border-left: 4px solid var(--blue-ink);
-}
-
-.log-entry.is-speaking .bubble-card {
-  background: var(--highlighter-soft);
-  box-shadow: 4px 4px 0 var(--blue-ink);
+  background: var(--peacock-tint);
 }
 
 .log-meta {
@@ -405,27 +488,69 @@
 }
 
 .log-agent {
-  font-family: var(--font-display);
-  font-size: var(--text-sm);
+  font-family: var(--font-sans);
+  font-size: var(--text-xs);
   font-weight: 800;
-  letter-spacing: -0.01em;
-  color: var(--text);
 }
 
 .log-agent-mastermind {
-  color: var(--blue-ink);
+  color: var(--peacock);
+}
+
+.log-agent-workhorse {
+  color: var(--text);
 }
 
 .log-agent-advocate {
-  color: var(--pen-text);
+  color: var(--sindoor);
+}
+
+.stamp {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.15rem 0.55rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  border-radius: var(--radius-pill);
+  border: 1px solid transparent;
+}
+
+.stamp-reject {
+  background: var(--sindoor-tint);
+  color: var(--sindoor);
+  border-color: var(--sindoor);
+}
+
+.stamp-approve {
+  background: var(--mehendi-tint);
+  color: var(--mehendi);
+  border-color: var(--mehendi);
+}
+
+.stamp-repair {
+  background: var(--peacock-tint);
+  color: var(--peacock);
+  border-color: var(--peacock);
+}
+
+.stamp-fallback {
+  background: var(--surface-raised);
+  color: var(--muted);
+  border-color: var(--border-strong);
 }
 
 .log-message {
   margin: 0;
   font-size: var(--text-sm);
   line-height: 1.48;
-  color: var(--text-secondary);
+  color: var(--text);
   max-width: 68ch;
+}
+
+.log-entry-compact .log-message {
+  font-size: var(--text-xs);
+  color: var(--text-secondary);
 }
 
 .issue-list {
@@ -437,29 +562,30 @@
 }
 
 .issue-item {
-  font-size: 0.86rem;
-  color: var(--muted);
+  font-size: var(--text-xs);
+  color: var(--text-secondary);
 }
 
 .issue-error {
-  color: var(--pen-text);
+  color: var(--sindoor);
   font-weight: 700;
 }
 
-/* ── Typing indicator (three ink dots) ────────────────────────────────────── */
+/* ── Typing indicator ─────────────────────────────────────────────────────── */
 .typing-indicator {
   display: inline-flex;
   align-items: center;
   gap: 6px;
   margin: var(--space-3) var(--space-2) var(--space-1);
   padding: var(--space-2) var(--space-3);
-  background: var(--paper-card);
-  border: 1.5px dashed var(--card-border-color);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
 }
 
 .typing-label {
-  font-family: var(--font-hand);
-  font-size: var(--text-sm);
+  font-size: var(--text-xs);
+  font-weight: 600;
   color: var(--muted);
   margin-inline-end: 4px;
 }
@@ -468,47 +594,50 @@
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: var(--ink);
-  opacity: 0.4;
+  background: var(--primary);
+  opacity: 0.35;
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .log-entry.bubble {
-    animation: bubble-in 240ms var(--ease-out) both;
+  .paper-trail-step.is-active .paper-trail-dot {
+    animation: utsav-bead-pulse 1.6s ease-in-out infinite;
   }
 
-  .stamp-animated {
-    animation: stamp-thump 280ms var(--ease-out) both;
+  .log-entry.bubble {
+    animation: bubble-in 220ms var(--ease-out) both;
   }
 
   .typing-dot {
     animation: ink-dot 1s ease-in-out infinite;
   }
 
-  .typing-dot:nth-of-type(3) {
+  .typing-dot:nth-child(2) {
     animation-delay: 160ms;
   }
 
-  .typing-dot:nth-of-type(4) {
+  .typing-dot:nth-child(3) {
     animation-delay: 320ms;
+  }
+}
+
+@keyframes utsav-bead-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 3px var(--primary-tint);
+  }
+  50% {
+    box-shadow: 0 0 0 7px var(--primary-tint);
   }
 }
 
 @keyframes bubble-in {
   from {
+    opacity: 0;
     transform: translateY(6px);
   }
   to {
+    opacity: 1;
     transform: translateY(0);
-  }
-}
-
-@keyframes stamp-thump {
-  from {
-    transform: scale(1.22) rotate(-6deg);
-  }
-  to {
-    transform: scale(1) rotate(-2deg);
   }
 }
 
@@ -533,5 +662,10 @@
   .paper-trail {
     flex-direction: column;
     align-items: flex-start;
+  }
+
+  .paper-trail-step:not(:last-child)::after {
+    width: 12px;
+    margin: 0 0.25rem;
   }
 }

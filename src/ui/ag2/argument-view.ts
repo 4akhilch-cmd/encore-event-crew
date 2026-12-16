@@ -1,9 +1,10 @@
 /**
  * @module ui/ag2/argument-view
- * Enhanced "Live send-backs & fixes" view for the Agent room:
- * - Red-ink SVG underline drawn left-to-right on send-back (~500 ms)
- * - Hand-drawn red strike-through on objection + green "✓ FIXED" corner stamp (~250 ms)
- * - Formatted "₹A → ₹B" rupee diffs in the fix text via `appendRupeeDiffNodes`
+ * Utsav "Live send-backs & fixes" view for the Agent room:
+ * - One clean white card per workstream
+ * - Left: sindoor-tint "Sent back" pill + objection (thin sindoor strike when fixed)
+ * - Centre: arrow icon inside a marigold circle
+ * - Right: mehendi-tint "Fixed" pill + concrete change with ₹A -> ₹B diff formatting
  */
 import type { AgentEvent } from '../../core/types';
 import {
@@ -11,40 +12,42 @@ import {
   type ArgumentThread,
   type ArgumentViewHandle,
 } from '../agent-arguments';
+import { buildUtsavIcon } from '../ag3/icons';
 import { WORKSTREAM_LABELS } from '../constants';
 import { clear, el } from '../dom';
 import { appendRupeeDiffNodes } from './rupee-diff';
 
-const SVG_NS = 'http://www.w3.org/2000/svg';
 const RELEVANT_KINDS = new Set<AgentEvent['kind']>(['reject', 'revise', 'repair']);
-
-function buildRedUnderlineSvg(): SVGSVGElement {
-  const svg = document.createElementNS(SVG_NS, 'svg');
-  svg.setAttribute('class', 'arg-red-underline');
-  svg.setAttribute('viewBox', '0 0 240 12');
-  svg.setAttribute('preserveAspectRatio', 'none');
-  svg.setAttribute('aria-hidden', 'true');
-  const path = document.createElementNS(SVG_NS, 'path');
-  path.setAttribute('class', 'arg-red-underline-path');
-  path.setAttribute('d', 'M2 8.5C58 4 148 3.5 238 7.5');
-  svg.append(path);
-  return svg;
-}
 
 function buildAfterColumn(thread: ArgumentThread): HTMLElement {
   const isFixed = Boolean(thread.fixMessage);
   const col = el('div', {
     className: isFixed ? 'arg-step arg-after arg-after-in' : 'arg-step arg-pending',
   });
-  const heading = isFixed
-    ? thread.fixKind === 'repair'
-      ? `Round ${String(thread.fixRound ?? thread.rejectRound)} · Repaired by rules`
-      : `Round ${String(thread.fixRound ?? thread.rejectRound + 1)} · Fixed`
-    : 'Revising…';
+  const pill = el('span', {
+    className: isFixed ? 'arg-pill arg-pill-fixed arg-fixed-stamp' : 'arg-pill arg-pill-pending',
+  });
+  if (isFixed) {
+    if (typeof document !== 'undefined' && typeof document.createElementNS === 'function') {
+      pill.append(buildUtsavIcon('check', 'utsav-icon utsav-icon-xs'));
+    }
+    pill.append(
+      el('span', {
+        text: thread.fixKind === 'repair' ? 'Repaired by rules' : 'Fixed',
+      }),
+    );
+  } else {
+    pill.textContent = 'Revising…';
+  }
+  const roundMeta = isFixed
+    ? `Round ${String(thread.fixRound ?? thread.rejectRound + 1)}`
+    : `Round ${String(thread.rejectRound + 1)}`;
+  const head = el('div', { className: 'arg-step-head' });
+  head.append(pill, el('span', { className: 'arg-step-round', text: roundMeta }));
   const body = el('p', { className: 'arg-step-text' });
   if (thread.fixMessage) appendRupeeDiffNodes(body, thread.fixMessage);
   else body.textContent = 'Workhorse is revising this workstream.';
-  col.append(el('span', { className: 'arg-step-label', text: heading }), body);
+  col.append(head, body);
   return col;
 }
 
@@ -52,13 +55,14 @@ function buildBeforeColumn(thread: ArgumentThread, isFixed: boolean): HTMLElemen
   const col = el('div', {
     className: isFixed ? 'arg-step arg-before arg-before-struck' : 'arg-step arg-before',
   });
+  const head = el('div', { className: 'arg-step-head' });
+  head.append(
+    el('span', { className: 'arg-pill arg-pill-sentback', text: 'Sent back' }),
+    el('span', { className: 'arg-step-round', text: `Round ${String(thread.rejectRound)}` }),
+  );
   col.append(
-    el('span', {
-      className: 'arg-step-label',
-      text: `Round ${String(thread.rejectRound)} · Sent back`,
-    }),
+    head,
     el('p', { className: 'arg-step-text arg-objection-text', text: thread.rejectReason }),
-    buildRedUnderlineSvg(),
   );
   return col;
 }
@@ -72,24 +76,29 @@ function renderCard(thread: ArgumentThread): HTMLElement {
   top.append(
     el('span', { className: 'chip', text: WORKSTREAM_LABELS[thread.workstream] }),
     el('span', {
-      className: isFixed ? 'stamp stamp-approve' : 'stamp stamp-reject',
-      text: isFixed ? 'RESOLVED' : 'IN REVISION',
+      className: isFixed ? 'arg-status-pill arg-status-fixed' : 'arg-status-pill arg-status-open',
+      text: isFixed ? 'Resolved' : 'In revision',
     }),
   );
-  if (isFixed) card.append(el('span', { className: 'stamp arg-fixed-stamp', text: '✓ FIXED' }));
+  const arrowCircle = el('span', {
+    className: 'arg-arrow-circle',
+    attrs: { 'aria-hidden': 'true' },
+  });
+  if (typeof document !== 'undefined' && typeof document.createElementNS === 'function') {
+    arrowCircle.append(buildUtsavIcon('arrow-right', 'utsav-icon utsav-icon-sm'));
+  } else {
+    arrowCircle.textContent = '→';
+  }
   const columns = el('div', { className: 'arg-flow' });
-  columns.append(
-    buildBeforeColumn(thread, isFixed),
-    el('span', { className: 'arg-arrow', text: '→', attrs: { 'aria-hidden': 'true' } }),
-    buildAfterColumn(thread),
-  );
+  columns.append(buildBeforeColumn(thread, isFixed), arrowCircle, buildAfterColumn(thread));
   card.append(top, columns);
   return card;
 }
 
 /**
- * Creates the enhanced live "Live send-backs & fixes" view with red-pen SVG
- * underlines, strike-throughs, corner FIXED stamps, and rupee diff formatting.
+ * Creates the live "Live send-backs & fixes" view with Utsav cards, sindoor
+ * and mehendi pills, marigold arrow circles, and rupee diff formatting.
+ *
  * @returns Handle with `container`, `reset()`, and `pushEvent()`.
  */
 export function createRedPenArgumentView(): ArgumentViewHandle {

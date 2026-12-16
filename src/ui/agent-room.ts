@@ -21,6 +21,7 @@ import {
   type RoomState,
 } from './agent-cards';
 import { buildLogEntry } from './agent-log';
+import { buildUtsavIcon } from './ag3/icons';
 import { clear, el } from './dom';
 
 const SCROLL_STICKY_PX = 48;
@@ -56,9 +57,12 @@ function buildVoiceToggle(voices: CrewVoicesHandle): HTMLButtonElement {
   const enabled = voices.isEnabled();
   const btn = el('button', {
     className: 'btn btn-secondary btn-compact voice-toggle',
-    text: '🔊 Hear the crew',
     attrs: { type: 'button', 'aria-pressed': String(enabled) },
   });
+  btn.append(
+    buildUtsavIcon('volume', 'utsav-icon utsav-icon-sm'),
+    el('span', { text: 'Hear the crew' }),
+  );
   if (!voices.isSupported()) {
     btn.disabled = true;
     btn.setAttribute('title', 'Speech synthesis unavailable in this browser');
@@ -77,7 +81,7 @@ function buildTypingIndicator(): HTMLElement {
     attrs: { 'aria-hidden': 'true' },
   });
   wrap.append(
-    el('span', { className: 'typing-label', text: 'Crew writing in the margins' }),
+    el('span', { className: 'typing-label', text: 'Committee in session' }),
     el('span', { className: 'typing-dot' }),
     el('span', { className: 'typing-dot' }),
     el('span', { className: 'typing-dot' }),
