@@ -71,7 +71,9 @@ function buildMarksheetStamp(report: PlanHealthReport): HTMLElement {
     el('span', { className: 'ag1-score-denom mono', text: '/ 100' }),
   );
   if (report.finalScore === 100) {
-    stamp.append(el('span', { className: 'ag1-distinction-stamp', text: 'Pass with distinction' }));
+    stamp.append(
+      el('span', { className: 'ag1-distinction-stamp ag1-editorial-seal', text: 'Approved' }),
+    );
   }
   animateScore(num, report.firstDraftScore, report.finalScore);
   return stamp;
@@ -96,7 +98,7 @@ function buildHealthStamp(report: PlanHealthReport): HTMLElement {
   copy.append(
     el('p', {
       className: 'ag1-marksheet-board',
-      text: 'Encore Board of Planning · Marksheet',
+      text: 'Encore Planning Assessment',
     }),
     el('h3', { className: 'ag1-judge-title', text: 'Plan Audit & Trust Ledger' }),
     story,

@@ -1649,3 +1649,81 @@
 .ag1-mc-bar {
   background: var(--rani, #b0174f);
 }
+
+/* ── R10 Mature Editorial: Cormorant Garamond, 6px cards, 4px buttons, 1px rules */
+.ag1-poster-num,
+.ag1-judge-big-num,
+.ag1-cricket-score,
+.timeline-date {
+  font-family: var(--font-display, 'Cormorant Garamond', Georgia, serif);
+  font-weight: 600;
+  font-variant-numeric: lining-nums;
+}
+
+.ag1-rangoli-stage {
+  border-radius: 6px;
+  box-shadow: 0 4px 16px rgb(30 15 10 / 6%);
+}
+
+.ag1-rangoli-petal {
+  stroke-width: 0.9;
+}
+
+.ag1-rangoli-legend-btn {
+  border-radius: 4px;
+  border: 0;
+  border-block-end: 1px solid rgba(255, 248, 238, 0.14);
+  background: transparent;
+}
+
+.ag1-marigold-timeline {
+  border-inline-start: 1px solid var(--gold, #b08d57);
+}
+
+.ag1-tl-item::before {
+  inline-size: 7px;
+  block-size: 7px;
+  inset-inline-start: calc(-1.35rem - 4px);
+  background: var(--gold, #b08d57);
+}
+
+.ag1-phase-pill {
+  padding: 0 0 0.25rem;
+  border: 0;
+  border-block-end: 1px solid color-mix(in srgb, var(--gold, #b08d57) 40%, transparent);
+  border-radius: 0;
+  background: transparent;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.ag1-event-day-card,
+.ag1-judge-hero,
+.ag1-solo-col,
+.ag1-winner-banner,
+.ag1-plan-card,
+.ag1-edit-row,
+.trail-entry,
+.ag1-tl-item,
+.ag1-arch-stat,
+.ag1-arch-card {
+  border-radius: 6px;
+  border: 1px solid color-mix(in srgb, var(--gold, #b08d57) 35%, transparent);
+  box-shadow: 0 4px 16px rgb(30 15 10 / 6%);
+}
+
+.ag1-editorial-seal {
+  border-radius: 4px;
+  border: 1px solid var(--gold, #b08d57);
+  background: transparent;
+  font-size: 11px;
+  letter-spacing: 0.12em;
+}
+
+.ag1-solo-run,
+.ag1-rangoli-mode-btn {
+  border-radius: 4px;
+}

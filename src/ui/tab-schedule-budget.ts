@@ -38,8 +38,7 @@ function buildScheduleItem(
   );
   const titleWrap = el('span', { className: 'ag1-tl-title-wrap' });
   if (isEventDay) {
-    const toran = el('span', { className: 'ag1-toran-mini', attrs: { 'aria-hidden': 'true' } });
-    titleWrap.append(toran, sparklesIcon());
+    titleWrap.append(sparklesIcon());
   }
   titleWrap.append(el('span', { className: 'timeline-title', text: item.title }));
   if (isEventDay) {
