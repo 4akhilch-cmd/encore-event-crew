@@ -147,14 +147,14 @@
 .city-more-btn {
   min-height: 36px;
   padding: 5px 12px;
-  border-radius: 10px;
+  border-radius: 8px;
   font-family: var(--font-sans);
   font-size: var(--text-xs);
-  font-weight: 700;
+  font-weight: 600;
   cursor: pointer;
   border: 1px solid var(--border-strong);
-  background: var(--surface-raised);
-  color: var(--text);
+  background: transparent;
+  color: var(--text-secondary);
   transition:
     background-color var(--duration-fast) var(--ease-out),
     border-color var(--duration-fast) var(--ease-out),

@@ -217,14 +217,18 @@ html[data-theme='dark'] .mela-skyline-wrap {
   padding: var(--space-5);
 }
 
+.vignette-topbar,
+.vignette-agents {
+  padding-bottom: var(--space-3);
+  margin-bottom: var(--space-3);
+  border-bottom: 1px solid var(--border);
+}
+
 .vignette-topbar {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-2);
-  padding-bottom: var(--space-3);
-  margin-bottom: var(--space-3);
-  border-bottom: 1px solid var(--border);
 }
 
 .vignette-eyebrow {
@@ -258,9 +262,6 @@ html[data-theme='dark'] .mela-skyline-wrap {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--space-2);
-  padding-bottom: var(--space-3);
-  margin-bottom: var(--space-3);
-  border-bottom: 1px solid var(--border);
 }
 
 .vignette-agent {

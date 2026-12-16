@@ -5,7 +5,7 @@
  * at the bottom edge, and colophon line.
  */
 import { el } from '../dom';
-import { buildTruckArtBorder } from '../festive';
+import { buildLotusDivider, buildMonumentSkyline, buildPaisleyWatermark } from '../festive';
 
 interface FooterLink {
   readonly label: string;
@@ -82,9 +82,17 @@ export function buildWordmarkFooter(): HTMLElement {
     className: 'footer-wordmark-wrap',
     attrs: { 'aria-hidden': 'true' },
   });
-  wordmarkWrap.append(el('span', { className: 'footer-wordmark', text: 'Encore' }));
+  wordmarkWrap.append(
+    buildMonumentSkyline('footer-skyline'),
+    el('span', { className: 'footer-wordmark', text: 'Encore' }),
+  );
 
   inner.append(nav, colophon);
-  footer.append(buildTruckArtBorder('footer-truck-strip'), inner, wordmarkWrap);
+  footer.append(
+    buildLotusDivider('footer-lotus-divider'),
+    buildPaisleyWatermark(),
+    inner,
+    wordmarkWrap,
+  );
   return footer;
 }

@@ -132,6 +132,6 @@ describe('Utsav icons, festive SVGs, and occasion themes', () => {
     unbind();
     const footer = buildWordmarkFooter();
     expect(footer.tagName).toBe('FOOTER');
-    expect(footer.children.length).toBe(3);
+    expect(footer.children.length).toBe(4);
   });
 });

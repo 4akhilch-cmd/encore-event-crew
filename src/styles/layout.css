@@ -102,19 +102,33 @@
   color: var(--text);
 }
 
-/* ── H4: Indo-Western Wordmark Poster Footer ──────────────────────────────── */
+/* ── Q4: Quiet Luxury Wordmark Poster Footer with faint monument skyline ──── */
 .site-footer.mela-footer {
+  position: relative;
   margin-top: var(--space-7);
-  padding-top: 0;
-  border-top: 0;
-  background: var(--surface-raised);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--border);
+  background: var(--bg);
   overflow: hidden;
 }
 
-.footer-truck-strip {
+.footer-lotus-divider {
+  margin: 0 auto var(--space-4);
+}
+
+.footer-skyline {
   display: block;
   width: 100%;
-  height: 16px;
+  max-width: 1120px;
+  height: 110px;
+  margin: 0 auto -18px;
+  color: var(--gold-ornament);
+  opacity: 0.1;
+  pointer-events: none;
+}
+
+html[data-theme='dark'] .footer-skyline {
+  opacity: 0.15;
 }
 
 .footer-inner {

@@ -10,6 +10,7 @@ import { registerReplanHandler, setActivePlan } from './ag1/plan-store';
 import { createTellCrewBox } from './ag1/tell-crew';
 import { UI } from './constants';
 import { el } from './dom';
+import { buildJaaliCorners, buildPaisleyWatermark } from './festive';
 import { buildFormElements, type FormFields } from './form-fields';
 import { type FormErrors, type RawEventForm, validateEventForm } from './form-validate';
 import { addDaysIso, todayIso } from './format';
@@ -185,7 +186,7 @@ export function createEventForm(onSubmit: (input: EventInput) => void): EventFor
     },
   });
   wireFormListeners(form, fields, onSubmit);
-  section.append(heading, crewBox, form);
+  section.append(buildJaaliCorners(), buildPaisleyWatermark(), heading, crewBox, form);
   return {
     section,
     setBusy(busy: boolean) {
