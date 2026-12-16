@@ -7,6 +7,7 @@ import { runCrew } from '../core/orchestrator';
 import type { AgentTransport, EventInput, FinalPlan } from '../core/types';
 import { createHttpTransport } from '../lib/transport';
 import { registerDemoRunner, startDemo } from './ag1/demo';
+import { buildWordmarkFooter } from './ag2/footer';
 import { createAgentRoom } from './agent-room';
 import { el, revealSection } from './dom';
 import { createExportBar } from './export';
@@ -21,14 +22,7 @@ import { isAppViewHash, renderHashView } from './tools';
 const DEMO_HASH = /^#demo(=.*)?$/;
 
 function buildFooter(): HTMLElement {
-  const footer = el('footer', { className: 'site-footer' });
-  footer.append(
-    el('p', {
-      className: 'footer-text',
-      text: 'Rules decide every total and date; Gemini drafts and explains.',
-    }),
-  );
-  return footer;
+  return buildWordmarkFooter();
 }
 
 /**

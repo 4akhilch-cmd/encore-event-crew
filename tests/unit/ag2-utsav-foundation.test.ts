@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { buildWordmarkFooter } from '../../src/ui/ag2/footer';
 import {
   attachPointerTilt,
   attachSkylineParallax,
@@ -115,5 +116,8 @@ describe('Utsav icons, festive SVGs, and occasion themes', () => {
     select.dispatchEvent({ type: 'change' } as Event);
     expect(document.documentElement.dataset['occasion']).toBe('party');
     unbind();
+    const footer = buildWordmarkFooter();
+    expect(footer.tagName).toBe('FOOTER');
+    expect(footer.children.length).toBe(3);
   });
 });
