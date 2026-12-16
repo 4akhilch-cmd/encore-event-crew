@@ -42,7 +42,15 @@ async function assertZeroAxeViolationsAndNoOverflow(page: Page): Promise<void> {
   const results = await new AxeBuilder({ page })
     .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
     .analyze();
-  expect(results.violations.map((v) => `${v.impact ?? 'unknown'}:${v.id} - ${v.help}`)).toEqual([]);
+  expect(
+    results.violations.map(
+      (v) =>
+        `${v.impact ?? 'unknown'}:${v.id} - ${v.help} @ ${v.nodes
+          .slice(0, 3)
+          .map((n) => `${n.target.join(' ')} ${n.any[0]?.message ?? ''}`)
+          .join(' | ')}`,
+    ),
+  ).toEqual([]);
   const overflow = await page.evaluate(
     () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
   );
@@ -84,7 +92,7 @@ test('full journey: argument view, focus handoff, insights, checklist persistenc
 
   // Live argument view links Devil's Advocate rejection -> Workhorse fix.
   await expect(page.getByRole('heading', { name: 'Live send-backs & fixes' })).toBeVisible();
-  await expect(page.locator('.arg-panel')).toContainText('RESOLVED');
+  await expect(page.locator('.arg-panel')).toContainText(/resolved/i);
 
   // Keyboard tab navigation to Budget + insight strip + exact total.
   const scheduleTab = page.getByRole('tab', { name: 'Schedule', exact: true });

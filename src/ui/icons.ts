@@ -107,25 +107,45 @@ const AGENT_ICON: Readonly<Record<AgentKey, IconName>> = {
   advocate: 'magnifier',
 };
 
-/** Create a CSP-safe 1.75px-stroke inline SVG icon via createElementNS. */
-export function buildIcon(name: IconName, size = DEFAULT_ICON_SIZE, className = ''): SVGSVGElement {
+/** Options for {@link buildStrokeSvg}. */
+export interface StrokeSvgOptions {
+  readonly className: string;
+  readonly size?: number;
+  readonly strokeWidth?: string;
+}
+
+/**
+ * Builds a decorative 24x24 line-icon SVG from path data (createElementNS, no innerHTML).
+ * Shared by every icon module so the SVG boilerplate lives in one place.
+ */
+export function buildStrokeSvg(paths: readonly string[], opts: StrokeSvgOptions): SVGSVGElement {
   const svg = document.createElementNS(SVG_NS, 'svg');
   svg.setAttribute('viewBox', '0 0 24 24');
-  svg.setAttribute('width', String(size));
-  svg.setAttribute('height', String(size));
+  if (opts.size !== undefined) {
+    svg.setAttribute('width', String(opts.size));
+    svg.setAttribute('height', String(opts.size));
+  }
   svg.setAttribute('fill', 'none');
   svg.setAttribute('stroke', 'currentColor');
-  svg.setAttribute('stroke-width', '1.75');
+  svg.setAttribute('stroke-width', opts.strokeWidth ?? '1.75');
   svg.setAttribute('stroke-linecap', 'round');
   svg.setAttribute('stroke-linejoin', 'round');
   svg.setAttribute('aria-hidden', 'true');
-  svg.setAttribute('class', className ? `ui-icon ${className}` : 'ui-icon');
-  for (const d of ICON_PATHS[name]) {
+  svg.setAttribute('class', opts.className);
+  for (const d of paths) {
     const path = document.createElementNS(SVG_NS, 'path');
     path.setAttribute('d', d);
-    svg.appendChild(path);
+    svg.append(path);
   }
   return svg;
+}
+
+/** Create a CSP-safe 1.75px-stroke inline SVG icon via createElementNS. */
+export function buildIcon(name: IconName, size = DEFAULT_ICON_SIZE, className = ''): SVGSVGElement {
+  return buildStrokeSvg(ICON_PATHS[name], {
+    size,
+    className: className ? `ui-icon ${className}` : 'ui-icon',
+  });
 }
 
 /** Map an event type string to its festive line icon. */

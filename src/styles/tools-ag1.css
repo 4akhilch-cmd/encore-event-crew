@@ -1053,12 +1053,6 @@
 
 .ag1-tl-item {
   position: relative;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-2);
-  padding: var(--space-2) var(--space-3);
-  border-radius: var(--radius-md, 10px);
   background: var(--surface, var(--paper));
   border: 1px solid var(--border, var(--ink-line));
   box-shadow: var(--shadow-warm, 0 2px 8px rgba(120, 53, 15, 0.07));

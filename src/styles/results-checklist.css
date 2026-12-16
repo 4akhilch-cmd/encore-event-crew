@@ -141,8 +141,9 @@
   cursor: pointer;
 }
 
+/* Done items recede by colour (still AA), not opacity, so text stays readable. */
 .checklist-item.is-done {
-  opacity: 0.62;
+  color: var(--text-secondary);
   background: var(--surface-inset, var(--paper));
   box-shadow: none;
 }

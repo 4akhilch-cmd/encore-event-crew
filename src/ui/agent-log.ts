@@ -7,6 +7,7 @@ import type { AgentEvent, AgentEventKind, Issue } from '../core/types';
 import { buildUtsavIcon, type UtsavIconName } from './ag3/icons';
 import { AGENT_META, WORKSTREAM_LABELS } from './constants';
 import { el } from './dom';
+import { buildAgentAvatar } from './icons';
 
 interface StampDef {
   readonly className: string;
@@ -67,16 +68,7 @@ export function buildLogEntry(event: AgentEvent): HTMLElement {
       ? `log-entry log-entry-compact bubble bubble-${meta.cssKey} log-kind-${event.kind}`
       : `log-entry bubble bubble-${meta.cssKey} log-kind-${event.kind}`,
   });
-  const avatar = el('span', {
-    className: `agent-avatar agent-avatar-sm agent-avatar-${meta.cssKey}`,
-    attrs: { 'aria-hidden': 'true' },
-  });
-  avatar.append(
-    el('img', {
-      className: 'agent-avatar-img',
-      attrs: { src: meta.avatar, alt: '', width: '36', height: '36' },
-    }),
-  );
+  const avatar = buildAgentAvatar(meta.cssKey);
   const body = el('div', { className: 'log-body bubble-card' });
   const metaRow = el('div', { className: 'log-meta' });
   metaRow.append(el('span', { className: `log-agent log-agent-${meta.cssKey}`, text: meta.name }));

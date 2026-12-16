@@ -3,26 +3,10 @@
  * Safe inline SVG icon builders (`createElementNS`, zero `innerHTML`) for
  * Utsav Schedule, Budget, and Market Check components.
  */
-const SVG_NS = 'http://www.w3.org/2000/svg';
+import { buildStrokeSvg } from '../icons';
 
 function makeSvg(size: number, paths: readonly string[]): SVGSVGElement {
-  const svg = document.createElementNS(SVG_NS, 'svg');
-  svg.setAttribute('width', String(size));
-  svg.setAttribute('height', String(size));
-  svg.setAttribute('viewBox', '0 0 24 24');
-  svg.setAttribute('fill', 'none');
-  svg.setAttribute('stroke', 'currentColor');
-  svg.setAttribute('stroke-width', '2');
-  svg.setAttribute('stroke-linecap', 'round');
-  svg.setAttribute('stroke-linejoin', 'round');
-  svg.setAttribute('aria-hidden', 'true');
-  svg.setAttribute('class', 'ag1-utsav-icon');
-  for (const d of paths) {
-    const path = document.createElementNS(SVG_NS, 'path');
-    path.setAttribute('d', d);
-    svg.append(path);
-  }
-  return svg;
+  return buildStrokeSvg(paths, { size, className: 'ag1-utsav-icon', strokeWidth: '2' });
 }
 
 /** Calendar icon for Schedule date chips. */

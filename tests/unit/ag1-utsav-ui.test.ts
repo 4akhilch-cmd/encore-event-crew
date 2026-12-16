@@ -19,6 +19,8 @@ function makeFixturePlan(): FinalPlan {
   };
   return {
     input,
+    mastermind: { summary: 'Fixture plan', tasks: [] },
+    source: 'fallback',
     schedule: [
       { id: 's1', date: '2026-12-20', title: 'Shortlist venues', phase: 'planning' },
       { id: 's2', date: '2027-01-10', title: 'Book caterer', phase: 'booking' },
@@ -41,7 +43,7 @@ function makeFixturePlan(): FinalPlan {
         workstream: 'budget',
         agent: 'devils-advocate',
         kind: 'reject',
-        note: 'Over budget',
+        message: 'Over budget',
         issues: [
           {
             code: 'BUDGET_OVER_CAP',
@@ -56,14 +58,12 @@ function makeFixturePlan(): FinalPlan {
         workstream: 'budget',
         agent: 'workhorse',
         kind: 'revise',
-        note: 'Trimmed decor',
+        message: 'Trimmed decor',
         issues: [],
       },
     ],
     repaired: [],
-    finalIssues: [],
     rounds: { schedule: 1, budget: 2, checklist: 1 },
-    summary: 'Fixture plan',
   };
 }
 

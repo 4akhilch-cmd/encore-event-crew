@@ -6,6 +6,7 @@
 import type { AgentEvent, AgentName, Workstream } from '../core/types';
 import { AGENT_META, WORKSTREAM_LABELS, WORKSTREAMS } from './constants';
 import { el } from './dom';
+import { buildAgentAvatar } from './icons';
 
 /** DOM handles for one agent card in the Agent room. */
 export interface AgentCardDom {
@@ -29,16 +30,7 @@ export function buildAgentCard(agent: AgentName): AgentCardDom {
   const meta = AGENT_META[agent];
   const card = el('article', { className: `agent-card agent-card-${meta.cssKey}` });
   const top = el('div', { className: 'agent-card-top' });
-  const avatar = el('span', {
-    className: `agent-avatar agent-avatar-${meta.cssKey}`,
-    attrs: { 'aria-hidden': 'true' },
-  });
-  avatar.append(
-    el('img', {
-      className: 'agent-avatar-img',
-      attrs: { src: meta.avatar, alt: '', width: '40', height: '40' },
-    }),
-  );
+  const avatar = buildAgentAvatar(meta.cssKey);
   const titleWrap = el('div', { className: 'agent-card-title' });
   titleWrap.append(
     el('h3', { className: 'agent-name', text: meta.name }),
