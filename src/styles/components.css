@@ -395,3 +395,13 @@
     width: 100%;
   }
 }
+
+/* Roomy row: shared by checklist items and Mela tool-tab headers. */
+.checklist-item,
+.mela-tab-header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+}

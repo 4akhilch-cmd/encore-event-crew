@@ -44,11 +44,6 @@
 }
 
 .checklist-item {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  padding: var(--space-3) var(--space-4);
-  border-radius: var(--radius-md, 12px);
   background: var(--surface, var(--paper));
   border: 1px solid var(--border, var(--ink-line));
   box-shadow: var(--shadow-warm, 0 2px 8px rgba(120, 53, 15, 0.06));

@@ -508,7 +508,12 @@
   border-radius: 4px;
   box-shadow: var(--shadow-md);
   opacity: 0;
+  visibility: hidden; /* fully out of the page (and of contrast checks) between flights */
   pointer-events: none;
+}
+
+.flying-chit.is-flying {
+  visibility: visible;
 }
 
 /* ── Event Log (medallion avatars + role-coloured margin rules) ───────────── */
