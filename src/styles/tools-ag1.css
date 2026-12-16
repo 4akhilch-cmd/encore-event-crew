@@ -1625,27 +1625,6 @@
   box-shadow: none;
 }
 
-.ag1-phase-pill,
-.ag1-event-day-card,
-.ag1-judge-hero,
-.ag1-solo-col,
-.ag1-winner-banner,
-.ag1-plan-card,
-.ag1-edit-row,
-.trail-entry,
-.ag1-tl-item {
-  border-radius: 16px;
-  background: var(--surface, #fffdf8);
-  border: 1px solid color-mix(in srgb, var(--gold, #b08d57) 40%, transparent);
-  box-shadow: 0 8px 24px rgb(30 15 10 / 8%);
-  color: var(--ink, #1e0f0a);
-}
-
-.ag1-phase-pill {
-  border-radius: 999px;
-  box-shadow: none;
-}
-
 .ag1-mc-bar {
   background: var(--rani, #b0174f);
 }
@@ -1711,8 +1690,10 @@
 .ag1-arch-stat,
 .ag1-arch-card {
   border-radius: 6px;
+  background: var(--surface, #fffdf8);
   border: 1px solid color-mix(in srgb, var(--gold, #b08d57) 35%, transparent);
   box-shadow: 0 4px 16px rgb(30 15 10 / 6%);
+  color: var(--ink, #1e0f0a);
 }
 
 .ag1-editorial-seal {
