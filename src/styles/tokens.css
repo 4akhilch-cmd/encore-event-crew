@@ -88,20 +88,20 @@
   --marigold-tint: light-dark(rgb(245 158 11 / 12%), rgb(255 185 56 / 20%));
   --on-marigold: #1f1640;
 
-  --rani: light-dark(#d61f69, #ff6fa8);
-  --rani-tint: light-dark(rgb(214 31 105 / 10%), rgb(255 111 168 / 20%));
+  --rani: light-dark(#be185d, #ff6fa8);
+  --rani-tint: light-dark(rgb(190 24 93 / 9%), rgb(255 111 168 / 20%));
   --on-rani: light-dark(#ffffff, #120c24);
 
-  --peacock: light-dark(#0e7c86, #4fd1c5);
-  --peacock-tint: light-dark(rgb(14 124 134 / 10%), rgb(79 209 197 / 19%));
+  --peacock: light-dark(#0b6b74, #4fd1c5);
+  --peacock-tint: light-dark(rgb(11 107 116 / 9%), rgb(79 209 197 / 19%));
   --on-peacock: light-dark(#ffffff, #120c24);
 
-  --sindoor: light-dark(#c81e1e, #ff7a6b);
-  --sindoor-tint: light-dark(rgb(200 30 30 / 10%), rgb(255 122 107 / 20%));
+  --sindoor: light-dark(#b91c1c, #ff9488);
+  --sindoor-tint: light-dark(rgb(185 28 28 / 9%), rgb(255 148 136 / 18%));
   --on-sindoor: light-dark(#ffffff, #120c24);
 
-  --mehendi: light-dark(#3f7d20, #8bd46a);
-  --mehendi-tint: light-dark(rgb(63 125 32 / 10%), rgb(139 212 106 / 19%));
+  --mehendi: light-dark(#346a1a, #8bd46a);
+  --mehendi-tint: light-dark(rgb(52 106 26 / 9%), rgb(139 212 106 / 19%));
   --on-mehendi: light-dark(#ffffff, #120c24);
 
   --gold: light-dark(#c9971c, #f2c94c);

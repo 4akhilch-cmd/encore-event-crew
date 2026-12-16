@@ -422,13 +422,11 @@
   }
 
   .tab-group-row {
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    scrollbar-width: thin;
+    flex-wrap: wrap;
   }
 
   .tab-group-sep {
-    flex: 0 0 auto;
+    flex: 1 0 100%;
   }
 
   .tabpanels {

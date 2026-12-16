@@ -358,12 +358,12 @@
   0%,
   16% {
     border-color: var(--peacock);
-    background: var(--peacock-tint);
+    transform: translateY(-2px);
   }
   18%,
   100% {
     border-color: var(--border);
-    background: var(--surface-raised);
+    transform: translateY(0);
   }
 }
 
@@ -375,14 +375,14 @@
   75%,
   100% {
     border-color: var(--border);
-    background: var(--surface-raised);
+    transform: translateY(0);
   }
   18%,
   34%,
   56%,
   72% {
     border-color: var(--marigold);
-    background: var(--marigold-tint);
+    transform: translateY(-2px);
   }
 }
 
@@ -392,12 +392,12 @@
   58%,
   100% {
     border-color: var(--border);
-    background: var(--surface-raised);
+    transform: translateY(0);
   }
   36%,
   55% {
     border-color: var(--sindoor);
-    background: var(--sindoor-tint);
+    transform: translateY(-2px);
   }
 }
 

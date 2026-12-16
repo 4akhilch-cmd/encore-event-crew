@@ -35,6 +35,7 @@
 
 .story-card-marigold {
   --step-accent: var(--marigold);
+  --step-num-color: light-dark(#9a5b00, #ffb938);
   --step-tint: var(--marigold-tint);
 }
 
@@ -55,7 +56,7 @@
   font-size: var(--text-xl);
   font-weight: 800;
   line-height: 1;
-  color: var(--step-accent, var(--primary));
+  color: var(--step-num-color, var(--step-accent, var(--primary)));
 }
 
 .story-icon-badge,
