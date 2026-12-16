@@ -58,12 +58,19 @@ function buildFixLinks(objections: readonly ObjectionEntry[]): HTMLElement {
 function buildHealthStamp(report: PlanHealthReport): HTMLElement {
   const header = el('div', { className: 'ag1-judge-hero' });
   const copy = el('div', { className: 'ag1-judge-intro' });
+  const story = el('p', { className: 'ag1-judge-story' });
+  story.append(
+    'First draft ',
+    el('strong', { className: 'ag1-judge-big-num', text: String(report.firstDraftScore) }),
+    ' → Final ',
+    el('strong', {
+      className: 'ag1-judge-big-num ag1-judge-big-final',
+      text: String(report.finalScore),
+    }),
+  );
   copy.append(
     el('h3', { className: 'ag1-judge-title', text: 'Plan Audit & Trust Ledger' }),
-    el('p', {
-      className: 'ag1-judge-story mono',
-      text: `First draft ${String(report.firstDraftScore)} → Final ${String(report.finalScore)}`,
-    }),
+    story,
     el('p', { className: 'ag1-judge-sub ag1-blue-ink', text: report.storyHeadline }),
     el('p', { className: 'ag1-judge-formula mono', text: report.formulaText }),
   );

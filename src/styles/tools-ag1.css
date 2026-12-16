@@ -986,7 +986,7 @@
   color: var(--muted);
 }
 
-.ag1-market-source-link {
+.ag1-source-link {
   display: inline-flex;
   align-items: center;
   gap: 0.28rem;
@@ -1017,25 +1017,25 @@
   margin-block-end: var(--space-2);
 }
 
-.ag1-phase-pill--planning {
+.ag1-phase-planning {
   background: var(--peacock-tint, rgba(14, 116, 144, 0.12));
   border-color: var(--peacock, #0e7490);
   color: var(--peacock, #0e7490);
 }
 
-.ag1-phase-pill--booking {
+.ag1-phase-booking {
   background: var(--marigold-tint, rgba(245, 158, 11, 0.15));
   border-color: var(--marigold, #d97706);
   color: var(--ink);
 }
 
-.ag1-phase-pill--final-week {
+.ag1-phase-final-week {
   background: var(--mehendi-tint, rgba(21, 128, 61, 0.12));
   border-color: var(--mehendi, #15803d);
   color: var(--mehendi, #15803d);
 }
 
-.ag1-phase-pill--event-day {
+.ag1-phase-event-day {
   background: var(--rani-tint, rgba(217, 70, 118, 0.14));
   border-color: var(--rani, #be185d);
   color: var(--rani, #be185d);
@@ -1049,7 +1049,7 @@
   border-inline-start: 3px solid var(--marigold, #f59e0b);
 }
 
-.ag1-timeline-item {
+.ag1-tl-item {
   position: relative;
   display: flex;
   flex-wrap: wrap;
@@ -1062,7 +1062,8 @@
   box-shadow: var(--shadow-warm, 0 2px 8px rgba(120, 53, 15, 0.07));
 }
 
-.ag1-timeline-bead {
+.ag1-tl-item::before {
+  content: '';
   position: absolute;
   inset-inline-start: calc(-1.35rem - 7px);
   inline-size: 11px;
@@ -1123,8 +1124,9 @@
   inset-inline-start: var(--band-left, 0%);
   inline-size: var(--band-width, 0%);
   block-size: 10px;
-  background: var(--highlighter-soft);
-  border-inline: 2px solid var(--blue-ink);
+  border-radius: 999px;
+  background: var(--marigold-tint, rgba(245, 158, 11, 0.24));
+  border-inline: 2px solid var(--marigold, #d97706);
   pointer-events: none;
 }
 
@@ -1138,4 +1140,110 @@
   margin: var(--space-1) 0 0;
   font-size: 0.76rem;
   color: var(--muted);
+}
+
+/* ── B4: Utsav polish across Judge, Solo, Review trail, Risk, Edit, My plans */
+.ag1-judge-hero,
+.ag1-solo-col,
+.ag1-winner-banner,
+.ag1-plan-card,
+.ag1-edit-row,
+.ag1-market-card,
+.trail-entry {
+  border-radius: var(--radius-md, 12px);
+  box-shadow: var(--shadow-warm, 0 3px 12px rgba(120, 53, 15, 0.08));
+}
+
+.ag1-judge-story {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.4rem;
+  font-weight: 700;
+}
+
+.ag1-judge-big-num {
+  font-family: var(--font-display, 'Baloo 2', var(--font-sans));
+  font-size: 1.75rem;
+  line-height: 1.05;
+  color: var(--sindoor, var(--pen));
+}
+
+.ag1-judge-big-final {
+  color: var(--mehendi, #15803d);
+}
+
+.ag1-score-stamp {
+  border-radius: 999px;
+  border: 3px solid var(--mehendi, #15803d);
+  background: var(--mehendi-tint, rgba(21, 128, 61, 0.08));
+  box-shadow: 0 0 0 4px var(--mehendi-tint, rgba(21, 128, 61, 0.14));
+}
+
+.ag1-origin-badge {
+  border-radius: 999px;
+  padding: 2px 10px;
+}
+
+.ag1-badge-code {
+  background: var(--sindoor-tint, rgba(220, 38, 38, 0.1));
+  border-color: var(--sindoor, #dc2626);
+  color: var(--sindoor, #dc2626);
+}
+
+.ag1-badge-ai {
+  background: var(--mehendi-tint, rgba(21, 128, 61, 0.1));
+  border-color: var(--mehendi, #15803d);
+  color: var(--mehendi, #15803d);
+}
+
+.ag1-trio-ribbon {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--rani, #be185d);
+  color: #fff;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+}
+
+.ag1-mc-bar {
+  background: var(--peacock, #0e7490);
+  border-radius: 6px 6px 0 0;
+}
+
+.ag1-mc-budget-line {
+  border-inline-start: 2.5px dashed var(--sindoor, #dc2626);
+}
+
+.ag1-edit-range {
+  appearance: none;
+  -webkit-appearance: none;
+  block-size: 10px;
+  border-radius: 999px;
+  background: var(--primary-tint, rgba(217, 70, 118, 0.16));
+}
+
+.ag1-edit-range::-webkit-slider-thumb {
+  appearance: none;
+  -webkit-appearance: none;
+  inline-size: 20px;
+  block-size: 20px;
+  border-radius: 999px;
+  background: var(--primary, var(--rani, #be185d));
+  border: 2.5px solid #fff;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+  cursor: pointer;
+}
+
+.ag1-edit-range::-moz-range-thumb {
+  inline-size: 20px;
+  block-size: 20px;
+  border-radius: 999px;
+  background: var(--primary, var(--rani, #be185d));
+  border: 2.5px solid #fff;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+  cursor: pointer;
 }

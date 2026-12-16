@@ -102,6 +102,14 @@ function buildSideCard(
     el('h4', { className: 'ag1-solo-col-title', text: title }),
     el('span', { className: 'ag1-chip-badge', text: badge }),
   );
+  if (isWinner) {
+    head.append(
+      el('span', {
+        className: 'ag1-trio-ribbon',
+        text: title === 'ENCORE TRIO' ? 'Trio wins' : 'Winner',
+      }),
+    );
+  }
   const summary = el('p', {
     className: 'ag1-solo-col-stat mono',
     text: `${String(card.rulesPassed)}/${String(card.totalRules)} rules passed · ${String(card.errorCount)} errors`,
