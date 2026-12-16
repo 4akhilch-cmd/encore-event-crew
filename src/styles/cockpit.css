@@ -2,15 +2,15 @@
 .verdict-strip {
   display: flex;
   flex-wrap: wrap;
+  gap: var(--space-3);
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-3);
-  padding: var(--space-3) var(--space-4);
   margin-bottom: var(--space-4);
-  background: var(--surface);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
   border: 1px solid var(--border);
   border-inline-start: 4px solid var(--mehendi);
-  border-radius: var(--radius-md);
+  background: var(--surface);
   box-shadow: var(--shadow-sm);
 }
 
@@ -68,16 +68,16 @@
   flex-direction: column;
   align-items: flex-start;
   gap: var(--space-2);
-  padding: var(--space-4);
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  box-shadow: var(--shadow-sm);
-  text-align: left;
-  cursor: pointer;
-  color: var(--text);
-  font-family: var(--font-sans);
   min-width: 0;
+  padding: var(--space-4);
+  font-family: var(--font-sans);
+  text-align: left;
+  color: var(--text);
+  cursor: pointer;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
   transition:
     transform var(--duration-fast) var(--ease-out),
     box-shadow var(--duration-fast) var(--ease-out),
@@ -266,14 +266,13 @@
 
 /* ── Budget split donut card (Utsav palette + clean tabular legend) ───────── */
 .cockpit-donut-card {
-  display: flex;
-  flex-direction: column;
+  display: grid;
   gap: var(--space-3);
   padding: var(--space-4) var(--space-5);
+  box-shadow: var(--shadow-sm);
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
-  box-shadow: var(--shadow-sm);
 }
 
 .cockpit-donut-title {

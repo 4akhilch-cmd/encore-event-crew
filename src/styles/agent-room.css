@@ -73,16 +73,20 @@
   border-color: var(--primary);
 }
 
-/* ── Waiting bar (elapsed chip + honest stage fill) ───────────────────────── */
-.waiting-bar {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
+/* ── Waiting bar & 5-stage stepper shared surface ─────────────────────────── */
+.waiting-bar,
+.paper-trail {
   padding: var(--space-3) var(--space-4);
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
   box-shadow: var(--shadow-sm);
+}
+
+.waiting-bar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
 }
 
 .waiting-top {
@@ -142,11 +146,6 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--space-3);
-  padding: var(--space-3) var(--space-4);
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  box-shadow: var(--shadow-sm);
 }
 
 .paper-trail-steps {

@@ -28,13 +28,12 @@
 
 .arg-card {
   position: relative;
-  display: flex;
-  flex-direction: column;
+  display: grid;
   gap: var(--space-3);
   padding: var(--space-4);
-  background: var(--surface);
-  border: 1px solid var(--border);
   border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  background: var(--surface);
   box-shadow: var(--shadow-sm);
 }
 

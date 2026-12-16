@@ -86,12 +86,21 @@ function buildTempChips(summary: ClimateSummary): HTMLElement {
   return list;
 }
 
+function aqiBandClass(aqi: number): string {
+  if (aqi <= 50) return 'ag3-aqi-good';
+  if (aqi <= 100) return 'ag3-aqi-satisfactory';
+  if (aqi <= 200) return 'ag3-aqi-moderate';
+  if (aqi <= 300) return 'ag3-aqi-poor';
+  if (aqi <= 400) return 'ag3-aqi-very-poor';
+  return 'ag3-aqi-severe';
+}
+
 function buildInsightsBanner(summary: ClimateSummary): HTMLElement {
   const wrap = el('div', { className: 'ag3-weather-callouts' });
   if (summary.sun) {
     wrap.append(
       el('p', {
-        className: 'ag3-callout mono',
+        className: 'ag3-callout ag3-callout-golden mono',
         text: `Sunset ${summary.sun.sunsetLabel} · Golden-hour photos ${summary.sun.goldenWindowLabel} (Sunrise ${summary.sun.sunriseLabel})`,
       }),
     );
@@ -105,7 +114,7 @@ function buildInsightsBanner(summary: ClimateSummary): HTMLElement {
     });
     aqiBox.append(
       el('span', {
-        className: 'ag3-badge mono',
+        className: `ag3-aqi-pill ${aqiBandClass(summary.aqi.indianAqi)} mono`,
         text: `Indian AQI ${String(summary.aqi.indianAqi)} · ${summary.aqi.band} (PM2.5 ${String(summary.aqi.avgPm25)} µg/m³)`,
       }),
       el('p', { className: 'ag3-msg-text', text: summary.aqi.advice }),

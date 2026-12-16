@@ -80,7 +80,9 @@ function mountCrewView(payload: CrewPayload, root: HTMLElement): void {
   const items = saved && saved.items.length > 0 ? saved.items : generateRunSheet(payload);
   const doneIds = new Set<string>(saved?.doneIds ?? []);
   const page = el('main', { className: 'ag3-guest-page' });
-  const card = el('article', { className: 'ag3-card ag3-guest-card' });
+  const card = el('article', {
+    className: `ag3-card ag3-guest-card ag3-crew-card ag3-crew-role-${payload.role}`,
+  });
   const listHost = el('div', { attrs: { 'aria-live': 'polite' } });
   const render = (): void => {
     renderCrewList({

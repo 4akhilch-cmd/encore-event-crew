@@ -15,6 +15,7 @@ import {
 import { clear, el } from '../dom';
 import { buildIcs } from '../export';
 import type { AppView } from '../tools/types';
+import { buildMandalaCorner, buildUtsavIcon } from './icons';
 import {
   buildCopyCurrentLink,
   buildExternalLink,
@@ -109,31 +110,40 @@ function buildGuestHighlights(highlights: GuestPayload['h']): HTMLElement {
   return list;
 }
 
+function buildDirectionsPill(city: string): HTMLAnchorElement {
+  const link = el('a', {
+    className: 'btn btn-primary ag3-directions-pill',
+    attrs: {
+      href: `https://www.openstreetmap.org/search?query=${encodeURIComponent(city)}`,
+      target: '_blank',
+      rel: 'noopener noreferrer',
+    },
+  });
+  link.append(
+    buildUtsavIcon('compass', 'utsav-icon utsav-icon-sm'),
+    el('span', { text: 'Get directions' }),
+  );
+  return link;
+}
+
 function buildGuestActions(guest: GuestPayload): HTMLElement {
-  const actions = el('div', { className: 'ag3-btn-row' });
+  const actions = el('div', { className: 'ag3-btn-row ag3-invite-actions' });
   const calBtn = el('button', {
-    className: 'btn btn-primary',
+    className: 'btn btn-secondary ag3-pill-btn',
     text: 'Add to calendar (.ics)',
     attrs: { type: 'button' },
   });
   calBtn.addEventListener('click', () => {
     downloadGuestIcs(guest);
   });
-  actions.append(
-    calBtn,
-    buildExternalLink(
-      'Get directions',
-      `https://www.openstreetmap.org/search?query=${encodeURIComponent(guest.c)}`,
-      'btn btn-secondary',
-    ),
-  );
+  actions.append(buildDirectionsPill(guest.c), calBtn);
   if (guest.p) {
     const rsvpText = `Hi! Confirming my RSVP for ${guest.t} on ${guest.d}.`;
     actions.append(
       buildExternalLink(
         'RSVP on WhatsApp',
         `https://wa.me/${encodeURIComponent(guest.p)}?text=${encodeURIComponent(rsvpText)}`,
-        'btn btn-primary',
+        'btn btn-primary ag3-pill-btn',
       ),
     );
   }
@@ -148,29 +158,43 @@ function buildGuestActions(guest: GuestPayload): HTMLElement {
   return actions;
 }
 
+function buildMetaLine(icon: 'calendar' | 'map-pin', text: string, className: string): HTMLElement {
+  const row = el('p', { className: `ag3-invite-meta ${className}` });
+  row.append(buildUtsavIcon(icon, 'utsav-icon utsav-icon-sm'), el('span', { text }));
+  return row;
+}
+
 function mountGuestView(guest: GuestPayload, root: HTMLElement): void {
   const page = el('main', { className: 'ag3-guest-page' });
-  const card = el('article', { className: 'ag3-card ag3-guest-card' });
+  const card = el('article', { className: 'ag3-card ag3-guest-card ag3-invite-card' });
+  const frame = el('div', { className: 'ag3-invite-frame' });
   const dateLabel = isIsoDate(guest.d) ? formatDateLong(guest.d) : guest.d;
   const timeLabel = formatClockMin(parseStartTimeMin(guest.s));
   const venueLabel = guest.v ? `${guest.v} · ${guest.c}` : guest.c;
 
   card.append(
-    el('span', { className: 'ag3-stamp', text: 'GUEST PASS' }),
-    el('h1', { className: 'ag3-headline', text: guest.t }),
-    el('p', { className: 'mono ag3-guest-when', text: `${dateLabel} · ${timeLabel}` }),
-    el('p', { className: 'ag3-guest-where', text: venueLabel }),
+    buildMandalaCorner('tl'),
+    buildMandalaCorner('tr'),
+    buildMandalaCorner('bl'),
+    buildMandalaCorner('br'),
+  );
+  frame.append(
+    el('span', { className: 'ag3-invite-eyebrow', text: 'YOU ARE INVITED · GUEST PASS' }),
+    el('h1', { className: 'ag3-headline ag3-invite-title', text: guest.t }),
+    buildMetaLine('calendar', `${dateLabel} · ${timeLabel}`, 'mono ag3-guest-when'),
+    buildMetaLine('map-pin', venueLabel, 'ag3-guest-where'),
   );
   if (guest.h.length > 0) {
-    card.append(
+    frame.append(
       el('h2', { className: 'ag3-subhead', text: 'Schedule highlights' }),
       buildGuestHighlights(guest.h),
     );
   }
   if (guest.n) {
-    card.append(el('p', { className: 'ag3-guest-notes', text: `Note / dress code: ${guest.n}` }));
+    frame.append(el('p', { className: 'ag3-guest-notes', text: `Note / dress code: ${guest.n}` }));
   }
-  card.append(buildGuestActions(guest));
+  frame.append(buildGuestActions(guest));
+  card.append(frame);
   page.append(card);
   clear(root);
   root.append(page);
