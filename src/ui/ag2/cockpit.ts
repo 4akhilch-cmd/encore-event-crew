@@ -1,7 +1,8 @@
 /**
  * @module ui/ag2/cockpit
- * DOM renderer for the Results "Plan cockpit" KPI dashboard (`#results-cockpit`)
- * and conic-gradient budget donut with accessible table fallback.
+ * DOM renderer for the Results "Plan cockpit" KPI dashboard (`#results-cockpit`),
+ * IntersectionObserver viewport count-up animations, SVG health score ring
+ * (first-draft -> final), and conic-gradient budget donut with table fallback.
  */
 import type { FinalPlan } from '../../core/types';
 import { el, setCssVar } from '../dom';
@@ -13,7 +14,17 @@ import {
   type DonutSlice,
 } from './cockpit-data';
 
-const COUNT_UP_MS = 420;
+const COUNT_UP_MS = 460;
+const SVG_NS = 'http://www.w3.org/2000/svg';
+const RING_RADIUS = 17;
+const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS;
+
+interface PendingCounter {
+  readonly node: HTMLElement;
+  readonly from: number;
+  readonly to: number;
+  readonly suffix: string;
+}
 
 function openTargetTab(tabKey: string): void {
   const tabBtn = document.getElementById(`tab-${tabKey}`);
@@ -22,26 +33,55 @@ function openTargetTab(tabKey: string): void {
   tabBtn.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'nearest' });
 }
 
-function animateCountUp(node: HTMLElement, target: number, suffix: string): void {
-  const prefersReduced =
+function isReducedMotion(): boolean {
+  return (
     typeof window === 'undefined' ||
     typeof window.matchMedia !== 'function' ||
-    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (prefersReduced || typeof requestAnimationFrame !== 'function' || target <= 0) {
-    node.textContent = `${String(target)}${suffix}`;
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  );
+}
+
+function runCounter(counter: PendingCounter): void {
+  if (isReducedMotion() || typeof requestAnimationFrame !== 'function') {
+    counter.node.textContent = `${String(counter.to)}${counter.suffix}`;
     return;
   }
   const start = performance.now();
   const step = (now: number): void => {
     const t = Math.min(1, (now - start) / COUNT_UP_MS);
-    const val = Math.round(target * (1 - (1 - t) * (1 - t)));
-    node.textContent = `${String(val)}${suffix}`;
+    const eased = 1 - (1 - t) * (1 - t);
+    const val = Math.round(counter.from + (counter.to - counter.from) * eased);
+    counter.node.textContent = `${String(val)}${counter.suffix}`;
     if (t < 1) requestAnimationFrame(step);
   };
   requestAnimationFrame(step);
 }
 
-function buildKpiTile(tile: CockpitKpi): HTMLElement {
+function buildHealthRingSvg(fromScore: number, toScore: number): SVGSVGElement {
+  const svg = document.createElementNS(SVG_NS, 'svg');
+  svg.setAttribute('class', 'cockpit-health-ring');
+  svg.setAttribute('viewBox', '0 0 44 44');
+  svg.setAttribute('aria-hidden', 'true');
+  const bg = document.createElementNS(SVG_NS, 'circle');
+  bg.setAttribute('class', 'cockpit-ring-track');
+  bg.setAttribute('cx', '22');
+  bg.setAttribute('cy', '22');
+  bg.setAttribute('r', String(RING_RADIUS));
+  const fg = document.createElementNS(SVG_NS, 'circle');
+  fg.setAttribute('class', 'cockpit-ring-fill');
+  fg.setAttribute('cx', '22');
+  fg.setAttribute('cy', '22');
+  fg.setAttribute('r', String(RING_RADIUS));
+  const fromOffset = RING_CIRCUMFERENCE * (1 - Math.max(0, Math.min(100, fromScore)) / 100);
+  const toOffset = RING_CIRCUMFERENCE * (1 - Math.max(0, Math.min(100, toScore)) / 100);
+  setCssVar(svg as unknown as HTMLElement, '--ring-circ', RING_CIRCUMFERENCE.toFixed(2));
+  setCssVar(svg as unknown as HTMLElement, '--ring-from', fromOffset.toFixed(2));
+  setCssVar(svg as unknown as HTMLElement, '--ring-to', toOffset.toFixed(2));
+  svg.append(bg, fg);
+  return svg;
+}
+
+function buildKpiTile(tile: CockpitKpi, counters: PendingCounter[]): HTMLElement {
   const btn = el('button', {
     className: `cockpit-tile cockpit-tile-${tile.id}`,
     attrs: { type: 'button', 'data-target-tab': tile.targetTab },
@@ -51,14 +91,30 @@ function buildKpiTile(tile: CockpitKpi): HTMLElement {
   if (tile.badge) {
     head.append(el('span', { className: 'stamp stamp-approve cockpit-badge', text: tile.badge }));
   }
-  const valueEl = el('span', { className: 'cockpit-tile-value mono', text: tile.valueText });
-  if (tile.numericTarget !== undefined) {
-    animateCountUp(valueEl, tile.numericTarget, tile.numericSuffix ?? '');
+  const valueRow = el('div', { className: 'cockpit-value-row' });
+  if (tile.id === 'health' && tile.numericTarget !== undefined) {
+    valueRow.append(buildHealthRingSvg(tile.numericStart ?? 0, tile.numericTarget));
   }
-  const sub = el('span', { className: 'cockpit-tile-sub', text: tile.subtext });
-  btn.append(head, valueEl, sub);
+  const valueEl = el('span', { className: 'cockpit-tile-value mono', text: tile.valueText });
+  if (tile.numericTarget !== undefined && tile.numericTarget > 0) {
+    counters.push({
+      node: valueEl,
+      from: tile.numericStart ?? 0,
+      to: tile.numericTarget,
+      suffix: tile.numericSuffix ?? '',
+    });
+  }
+  valueRow.append(valueEl);
+  btn.append(head, valueRow, el('span', { className: 'cockpit-tile-sub', text: tile.subtext }));
+  appendTileExtras(btn, tile);
+  btn.addEventListener('click', () => {
+    openTargetTab(tile.targetTab);
+  });
+  return btn;
+}
 
-  if (tile.barPct !== undefined) {
+function appendTileExtras(btn: HTMLElement, tile: CockpitKpi): void {
+  if (tile.barPct !== undefined && tile.id !== 'health') {
     const track = el('span', { className: 'cockpit-bar-track', attrs: { 'aria-hidden': 'true' } });
     const fill = el('span', { className: 'cockpit-bar-fill' });
     setCssVar(fill, '--kpi-pct', `${String(Math.max(0, Math.min(100, tile.barPct)))}%`);
@@ -73,10 +129,6 @@ function buildKpiTile(tile: CockpitKpi): HTMLElement {
     for (const item of tile.extraItems) list.append(el('li', { text: item }));
     btn.append(list);
   }
-  btn.addEventListener('click', () => {
-    openTargetTab(tile.targetTab);
-  });
-  return btn;
 }
 
 function buildDonutCard(
@@ -89,9 +141,7 @@ function buildDonutCard(
   const visualRow = el('div', { className: 'cockpit-donut-row' });
   const ring = el('div', { className: 'cockpit-donut-ring', attrs: { 'aria-hidden': 'true' } });
   setCssVar(ring, '--donut-gradient', gradient);
-  const center = el('span', { className: 'cockpit-donut-center mono', text: formatRupees(total) });
-  ring.append(center);
-
+  ring.append(el('span', { className: 'cockpit-donut-center mono', text: formatRupees(total) }));
   const table = el('table', {
     className: 'cockpit-donut-table',
     attrs: { 'aria-label': 'Budget split breakdown' },
@@ -116,6 +166,26 @@ function buildDonutCard(
   return card;
 }
 
+function triggerWhenVisible(section: HTMLElement, onEnter: () => void): void {
+  if (isReducedMotion() || typeof IntersectionObserver !== 'function') {
+    section.classList.add('is-revealed');
+    onEnter();
+    return;
+  }
+  let fired = false;
+  const observer = new IntersectionObserver(
+    (entries) => {
+      if (fired || !entries.some((e) => e.isIntersecting)) return;
+      fired = true;
+      observer.disconnect();
+      section.classList.add('is-revealed');
+      onEnter();
+    },
+    { threshold: 0.15 },
+  );
+  observer.observe(section);
+}
+
 /**
  * Builds the Plan cockpit dashboard section (`#results-cockpit`) mounted above
  * the Results tab bar.
@@ -137,11 +207,15 @@ export function buildCockpitSection(plan: FinalPlan, env: CockpitEnv = {}): HTML
     attrs: { tabindex: '-1' },
   });
   const grid = el('div', { className: 'cockpit-grid' });
-  for (const tile of model.tiles) grid.append(buildKpiTile(tile));
+  const counters: PendingCounter[] = [];
+  for (const tile of model.tiles) grid.append(buildKpiTile(tile, counters));
   section.append(
     heading,
     grid,
     buildDonutCard(model.donutSlices, model.donutGradient, model.totalBudget),
   );
+  triggerWhenVisible(section, () => {
+    for (const c of counters) runCounter(c);
+  });
   return section;
 }

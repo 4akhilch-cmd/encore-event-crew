@@ -99,6 +99,50 @@
 .cockpit-tile:focus-visible {
   background: var(--highlighter-soft);
   transform: translateY(-2px);
+  box-shadow: 5px 5px 0 var(--card-shadow-color);
+}
+
+.cockpit-value-row {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.cockpit-health-ring {
+  width: 2.35rem;
+  height: 2.35rem;
+  transform: rotate(-90deg);
+  flex: none;
+}
+
+.cockpit-ring-track {
+  fill: none;
+  stroke: var(--rule-line);
+  stroke-width: 4;
+}
+
+.cockpit-ring-fill {
+  fill: none;
+  stroke: var(--green-ink);
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-dasharray: var(--ring-circ, 106.81);
+  stroke-dashoffset: var(--ring-to, 0);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .cockpit-section.is-revealed .cockpit-ring-fill {
+    animation: cockpit-ring-draw 520ms var(--ease-out) both;
+  }
+}
+
+@keyframes cockpit-ring-draw {
+  from {
+    stroke-dashoffset: var(--ring-from, 106.81);
+  }
+  to {
+    stroke-dashoffset: var(--ring-to, 0);
+  }
 }
 
 .cockpit-tile-head {

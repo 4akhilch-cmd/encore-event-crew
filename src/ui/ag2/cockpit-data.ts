@@ -32,6 +32,7 @@ export interface CockpitKpi {
   readonly id: string;
   readonly label: string;
   readonly valueText: string;
+  readonly numericStart?: number;
   readonly numericTarget?: number;
   readonly numericSuffix?: string;
   readonly subtext: string;
@@ -122,6 +123,7 @@ function buildHealthAndBudgetTiles(plan: FinalPlan): readonly CockpitKpi[] {
       id: 'health',
       label: 'Plan health',
       valueText: `${String(health.finalScore)}/100`,
+      numericStart: health.firstDraftScore,
       numericTarget: health.finalScore,
       numericSuffix: '/100',
       subtext: `Up from ${String(health.firstDraftScore)} on draft 1`,
