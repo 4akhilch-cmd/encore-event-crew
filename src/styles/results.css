@@ -269,6 +269,57 @@
   box-shadow: none;
 }
 
+.tab-group-row {
+  display: contents;
+}
+
+@media (min-width: 821px) {
+  .tab-group-nav {
+    display: none;
+  }
+
+  .tablist-wrap .tablist {
+    flex-direction: column;
+    overflow: visible;
+    gap: 6px;
+    padding: var(--space-2) 0 0;
+  }
+
+  .tab-group-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: stretch;
+    gap: 6px;
+  }
+
+  .tab-group-row .tab-group-sep {
+    flex: 0 0 8.8rem;
+    margin-inline-start: 0;
+    padding: 0 var(--space-2) 0 2px;
+    border-left: 0;
+    font-family: var(--font-hand);
+    font-size: 0.94rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: var(--pen-text);
+  }
+
+  .tab-group-row .tab-btn {
+    min-width: 7.4rem;
+    text-align: center;
+    border-bottom: 2px solid var(--card-border-color);
+    transform: none;
+  }
+
+  .tab-group-row .tab-btn[aria-selected='true'] {
+    background: var(--paper-card);
+    border-bottom-color: var(--paper-card);
+    box-shadow: 0 4px 0 var(--paper-card);
+    margin-bottom: 0;
+    padding-bottom: var(--space-2);
+  }
+}
+
 .tabpanels {
   position: relative;
   z-index: 1;
@@ -472,14 +523,5 @@
   .plan-health-stamp,
   .sticker-btn {
     transform: none;
-  }
-}
-
-/* Desktop: every tab visible at once (rows of index tabs), no sideways scrolling. */
-@media (min-width: 900px) {
-  .tablist-wrap .tablist {
-    flex-wrap: wrap;
-    overflow-x: visible;
-    row-gap: var(--space-2);
   }
 }

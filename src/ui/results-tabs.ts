@@ -142,6 +142,21 @@ interface TabRegistryState {
   readonly groupFirstIndex: Map<string, number>;
 }
 
+function createGroupRow(group: PopulatedTabGroup<TabEntry>): HTMLElement {
+  const row = el('div', {
+    className: `tab-group-row tab-group-${group.id}`,
+    attrs: { role: 'presentation' },
+  });
+  row.append(
+    el('span', {
+      className: 'tab-group-sep',
+      text: group.label,
+      attrs: { role: 'presentation', 'aria-hidden': 'true' },
+    }),
+  );
+  return row;
+}
+
 function populateGroups(
   groups: readonly PopulatedTabGroup<TabEntry>[],
   plan: FinalPlan,
@@ -160,23 +175,18 @@ function populateGroups(
   let idx = 0;
   for (const group of groups) {
     state.groupFirstIndex.set(group.id, idx);
-    tablist.append(
-      el('span', {
-        className: 'tab-group-sep',
-        text: group.label,
-        attrs: { role: 'presentation', 'aria-hidden': 'true' },
-      }),
-    );
+    const row = createGroupRow(group);
     for (const tab of group.tabs) {
       const slot = buildTabSlot(tab, idx, plan, totalCount, activate);
       state.tabButtons.push(slot.btn);
       state.panelNodes.push(slot.panel);
       state.ensureFns.push(slot.ensureBuilt);
       state.tabGroupByIndex.push(group.id);
-      tablist.append(slot.btn);
+      row.append(slot.btn);
       panelsWrap.append(slot.panel);
       idx += 1;
     }
+    tablist.append(row);
   }
   return state;
 }
