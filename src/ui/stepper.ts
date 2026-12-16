@@ -194,10 +194,10 @@ function populateStepList(
 
 function buildStepperShell() {
   const nav = el('nav', {
-    className: 'editorial-stepper full-bleed',
+    className: 'editorial-stepper',
     attrs: { 'aria-label': 'Planning steps' },
   });
-  const inner = el('div', { className: 'wall-inner stepper-inner' });
+  const inner = el('div', { className: 'stepper-inner' });
   const { toggle: mobileToggle, label: mobileLabel } = buildMobileToggle();
   const list = el('ol', { className: 'stepper-list' });
   const progressTrack = el('div', {
