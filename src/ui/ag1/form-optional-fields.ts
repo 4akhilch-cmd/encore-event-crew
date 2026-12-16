@@ -82,6 +82,55 @@ function buildVenueFieldset(): {
   return { wrap, radios, errorEl };
 }
 
+const VISIBLE_CITY_CHIPS = 8;
+
+function buildMoreCitiesToggle(extraWrap: HTMLElement): HTMLButtonElement {
+  const moreBtn = el('button', {
+    className: 'city-more-btn',
+    text: 'More cities',
+    attrs: { type: 'button', 'aria-expanded': 'false' },
+  });
+  moreBtn.addEventListener('click', () => {
+    const hidden = extraWrap.classList.toggle('is-hidden');
+    moreBtn.setAttribute('aria-expanded', String(!hidden));
+    moreBtn.textContent = hidden ? 'More cities' : 'Fewer cities';
+  });
+  return moreBtn;
+}
+
+function buildCityChipPicker(input: HTMLInputElement): HTMLElement {
+  const wrap = el('div', {
+    className: 'city-chip-picker',
+    attrs: { role: 'group', 'aria-label': 'Popular Indian cities' },
+  });
+  const buttons: HTMLButtonElement[] = [];
+  const extraWrap = el('div', { className: 'city-chip-extra is-hidden' });
+  const syncPressed = (): void => {
+    const current = input.value.trim().toLowerCase();
+    for (const btn of buttons) {
+      btn.setAttribute('aria-pressed', String(btn.textContent.toLowerCase() === current));
+    }
+  };
+  INDIAN_CITIES.forEach((city, idx) => {
+    const btn = el('button', {
+      className: 'city-chip',
+      text: city,
+      attrs: { type: 'button', 'aria-pressed': 'false' },
+    });
+    btn.addEventListener('click', () => {
+      input.value = city;
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+      syncPressed();
+    });
+    buttons.push(btn);
+    if (idx < VISIBLE_CITY_CHIPS) wrap.append(btn);
+    else extraWrap.append(btn);
+  });
+  input.addEventListener('input', syncPressed);
+  wrap.append(buildMoreCitiesToggle(extraWrap), extraWrap);
+  return wrap;
+}
+
 /**
  * Builds the optional city, venue, and start-time form controls.
  * @returns Wrapper elements, input handles, and error slots.
@@ -90,14 +139,15 @@ export function buildOptionalEventFields(): OptionalFieldNodes {
   const cityField = buildLabeledInput('event-city', 'city', 'City (optional)', 'text', {
     list: 'indian-cities-list',
     maxlength: String(EVENT.maxCityChars),
-    placeholder: 'e.g. Hyderabad',
+    placeholder: 'e.g. Pune',
     autocomplete: 'address-level2',
   });
   const datalist = el('datalist', { id: 'indian-cities-list' });
   for (const city of INDIAN_CITIES) {
     datalist.append(el('option', { attrs: { value: city } }));
   }
-  cityField.wrap.append(datalist);
+  cityField.wrap.classList.add('field-full');
+  cityField.wrap.append(datalist, buildCityChipPicker(cityField.input));
   const venueField = buildVenueFieldset();
   const timeField = buildLabeledInput(
     'event-start-time',

@@ -175,20 +175,28 @@ export const REPAIR_CONFIG = {
   defaultSlotWeight: 1,
 } as const;
 
-/** Twelve major Indian cities offered as autocomplete suggestions and parser targets. */
+/** Twenty major Indian cities (Pune first) offered as quick-pick chips, autocomplete, and parser targets. */
 export const INDIAN_CITIES = [
+  'Pune',
+  'Mumbai',
   'Hyderabad',
   'Bengaluru',
-  'Mumbai',
   'Delhi',
   'Chennai',
   'Kolkata',
-  'Pune',
-  'Ahmedabad',
   'Jaipur',
+  'Ahmedabad',
+  'Nagpur',
+  'Nashik',
+  'Goa',
+  'Lucknow',
   'Kochi',
   'Chandigarh',
-  'Lucknow',
+  'Indore',
+  'Surat',
+  'Aurangabad (Chh. Sambhajinagar)',
+  'Kolhapur',
+  'Visakhapatnam',
 ] as const;
 
 /** Optional-field defaults for the one-click example preset. */

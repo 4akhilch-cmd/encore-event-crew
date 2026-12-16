@@ -122,6 +122,62 @@
   padding-inline-start: 2.75rem;
 }
 
+/* ── H5: Visible Indian city chip picker (Pune first + More cities toggle) ── */
+.city-chip-picker,
+.city-chip-extra {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.city-chip-picker {
+  margin-top: 2px;
+}
+
+.city-chip-extra {
+  width: 100%;
+}
+
+.city-chip,
+.city-more-btn {
+  min-height: 36px;
+  padding: 5px 12px;
+  border-radius: 10px;
+  font-family: var(--font-sans);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  cursor: pointer;
+  border: 1px solid var(--border-strong);
+  background: var(--surface-raised);
+  color: var(--text);
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    border-color var(--duration-fast) var(--ease-out),
+    color var(--duration-fast) var(--ease-out);
+}
+
+.city-chip:hover,
+.city-chip:focus-visible,
+.city-more-btn:hover,
+.city-more-btn:focus-visible {
+  border-color: var(--primary);
+  background: var(--primary-tint);
+}
+
+.city-chip[aria-pressed='true'] {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--on-primary);
+}
+
+.city-more-btn {
+  background: transparent;
+  color: var(--primary);
+  border-style: dashed;
+  border-color: var(--primary);
+}
+
 /* ── Chunky 3-way segmented venue control (Any / Indoor / Outdoor) ────────── */
 .ag1-venue-fieldset {
   border: 0;
