@@ -1,4 +1,12 @@
 export {
+  buildJaaliCorners,
+  buildKolamDots,
+  buildLotusBullet,
+  buildLotusDivider,
+  buildPaisleyWatermark,
+  buildToranLine,
+} from './ag2/craft-ornaments';
+export {
   attachPointerTilt,
   attachSkylineParallax,
   launchCelebrationBurst,

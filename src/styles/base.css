@@ -211,6 +211,88 @@ html[data-theme='dark'] body {
   font-weight: 700;
 }
 
+/* ── Quiet Luxury faint craft details (6-14% antique gold) ────────────────── */
+.craft-jaali-corners {
+  position: absolute;
+  inset: 10px;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.craft-jaali-corner {
+  position: absolute;
+  width: 24px;
+  height: 24px;
+  color: var(--gold-ornament);
+  opacity: 0.48;
+}
+
+.craft-jaali-tl {
+  top: 0;
+  left: 0;
+}
+
+.craft-jaali-tr {
+  top: 0;
+  right: 0;
+  transform: scaleX(-1);
+}
+
+.craft-jaali-bl {
+  bottom: 0;
+  left: 0;
+  transform: scaleY(-1);
+}
+
+.craft-jaali-br {
+  bottom: 0;
+  right: 0;
+  transform: scale(-1);
+}
+
+.craft-lotus-divider {
+  display: block;
+  width: 100%;
+  max-width: 720px;
+  height: 24px;
+  margin: var(--space-6) auto;
+  color: var(--gold-ornament);
+  opacity: 0.55;
+  pointer-events: none;
+}
+
+.craft-paisley {
+  position: absolute;
+  inset-inline-end: 16px;
+  inset-block-end: 12px;
+  width: 112px;
+  height: 112px;
+  color: var(--gold-ornament);
+  opacity: 0.08;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.craft-kolam-dots {
+  color: var(--gold-ornament);
+  opacity: 0.1;
+  pointer-events: none;
+}
+
+.craft-toran-line {
+  display: block;
+  width: 100%;
+  height: 22px;
+  color: var(--gold-ornament);
+  opacity: 0.45;
+  pointer-events: none;
+}
+
+.craft-lotus-bullet {
+  color: var(--gold-ornament);
+  flex: none;
+}
+
 /* ── Inline SVG icons & festive ornaments ─────────────────────────────────── */
 .ui-icon {
   display: inline-block;

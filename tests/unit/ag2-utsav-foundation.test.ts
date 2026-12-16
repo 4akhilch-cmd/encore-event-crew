@@ -5,10 +5,16 @@ import {
   attachSkylineParallax,
   buildBlockPrintBorder,
   buildDiyas,
+  buildJaaliCorners,
+  buildKolamDots,
+  buildLotusBullet,
+  buildLotusDivider,
   buildMonumentSkyline,
+  buildPaisleyWatermark,
   buildRangoliMandala,
   buildStringLights,
   buildToran,
+  buildToranLine,
   buildTruckArtBorder,
   buildWaxSeal,
   launchCelebrationBurst,
@@ -62,12 +68,20 @@ describe('Utsav icons, festive SVGs, and occasion themes', () => {
       buildTruckArtBorder(),
       buildWaxSeal(),
       buildMonumentSkyline(),
+      buildLotusDivider(),
+      buildKolamDots(),
+      buildToranLine(),
+      buildPaisleyWatermark(),
+      buildLotusBullet(),
       buildStringLights(),
       buildDiyas(),
     ]) {
       expect(svg.getAttribute('aria-hidden')).toBe('true');
       expect(svg.children.length).toBeGreaterThan(0);
     }
+    const corners = buildJaaliCorners();
+    expect(corners.getAttribute('aria-hidden')).toBe('true');
+    expect(corners.children).toHaveLength(4);
     expect(MONUMENT_PATHS).toHaveLength(7);
     const tile = document.createElement('div');
     attachPointerTilt(tile)();
