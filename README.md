@@ -156,6 +156,6 @@ npm run build            # Production Vite bundle
 ## 11. Team & roles
 
 - **Akhil** ([@4akhilch-cmd](https://github.com/4akhilch-cmd)) — Architecture, rules engine, AI orchestration & design lead
-- **TEAMMATE_NAME** ([@TEAMMATE_GITHUB](https://github.com/TEAMMATE_GITHUB)) — Co-builder
+- **Anushna Vokkerla** ([@anushnavokkerla](https://github.com/anushnavokkerla)) — QA, user testing & accessibility
 
 _Built with Google Antigravity._
