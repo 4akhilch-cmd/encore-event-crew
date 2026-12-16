@@ -36,7 +36,7 @@ describe('theme helpers', () => {
 
 describe('hero crew steps', () => {
   it('lists the three agents in working order', () => {
-    expect(HERO_STEPS.map((s) => s.title)).toEqual(['Mastermind', 'Workhorse', "Devil's Advocate"]);
+    expect(HERO_STEPS.map((s) => s.title)).toEqual(['Sutradhar · the planner', 'Karigar · the builder', 'Mausi · the critic']);
     expect(new Set(HERO_STEPS.map((s) => s.badge)).size).toBe(3);
   });
 });

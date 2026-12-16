@@ -34,7 +34,7 @@ const STORY_STEPS: readonly StoryStep[] = [
   {
     num: '02',
     title: 'Watch them argue',
-    body: "Workhorse drafts in parallel while Devil's Advocate audits every line against hard rules.",
+    body: "Karigar builds in parallel while Mausi, the critic, audits every line against hard rules.",
     icon: 'magnifier',
     accentClass: 'story-card-marigold',
   },

@@ -44,9 +44,9 @@ const AGENT_BADGES: readonly {
   readonly role: string;
   readonly cls: string;
 }[] = [
-  { id: 'mastermind', name: 'Mastermind', role: 'Plans', cls: 'vignette-agent-mastermind' },
-  { id: 'workhorse', name: 'Workhorse', role: 'Drafts', cls: 'vignette-agent-workhorse' },
-  { id: 'advocate', name: "Devil's Advocate", role: 'Audits', cls: 'vignette-agent-advocate' },
+  { id: 'mastermind', name: 'Sutradhar', role: 'Plans', cls: 'vignette-agent-mastermind' },
+  { id: 'workhorse', name: 'Karigar', role: 'Builds', cls: 'vignette-agent-workhorse' },
+  { id: 'advocate', name: 'Mausi', role: 'Critiques', cls: 'vignette-agent-advocate' },
 ];
 
 function buildAgentStrip(): HTMLElement {

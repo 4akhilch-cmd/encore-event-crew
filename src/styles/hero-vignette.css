@@ -148,11 +148,11 @@
 
 .mela-skyline-wrap {
   position: absolute;
-  inset-inline: -36px;
-  inset-block-end: -6px;
-  height: 250px;
+  inset-inline: -62% -6%;
+  inset-block-end: -10px;
+  height: 360px;
   color: var(--gold-ornament);
-  opacity: 0.16;
+  opacity: 0.3;
   pointer-events: none;
   z-index: 1;
   transform: translateY(var(--skyline-y, 0px));
@@ -160,7 +160,7 @@
 }
 
 html[data-theme='dark'] .mela-skyline-wrap {
-  opacity: 0.2;
+  opacity: 0.34;
 }
 
 html[data-occasion='corporate'] .mela-skyline-wrap,
@@ -657,5 +657,12 @@ html[data-occasion='party'] .mela-skyline-wrap {
 
   .hero-actions .btn {
     width: 100%;
+  }
+}
+
+@media (max-width: 960px) {
+  .mela-skyline-wrap {
+    inset-inline: 0;
+    height: 220px;
   }
 }

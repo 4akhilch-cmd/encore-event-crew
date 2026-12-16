@@ -25,21 +25,21 @@ export interface HeroStep {
 /** The three agents, in the order they work. */
 export const HERO_STEPS: readonly HeroStep[] = [
   {
-    badge: 'M',
+    badge: 'S',
     badgeClass: 'agent-avatar-mastermind',
-    title: 'Mastermind',
+    title: 'Sutradhar · the planner',
     body: 'Breaks your celebration into schedule, budget and checklist briefs.',
   },
   {
-    badge: 'W',
+    badge: 'K',
     badgeClass: 'agent-avatar-workhorse',
-    title: 'Workhorse',
+    title: 'Karigar · the builder',
     body: 'Drafts all three in parallel and fixes anything sent back.',
   },
   {
-    badge: 'D',
+    badge: 'M',
     badgeClass: 'agent-avatar-advocate',
-    title: "Devil's Advocate",
+    title: 'Mausi · the critic',
     body: 'Checks every rupee and date against hard rules. Wrong work goes back.',
   },
 ];

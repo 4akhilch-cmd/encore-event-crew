@@ -131,7 +131,7 @@ function buildObjectionTable(objections: readonly ObjectionEntry[]): HTMLElement
   section.append(
     el('h4', {
       className: 'ag1-judge-h4',
-      text: `Devil's Advocate Objection Ledger (${String(objections.length)})`,
+      text: `Mausi's Objection Ledger (${String(objections.length)})`,
     }),
   );
   if (objections.length === 0) {
