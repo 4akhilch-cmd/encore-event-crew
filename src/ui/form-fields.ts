@@ -186,8 +186,17 @@ function assembleFormFields(
   };
 }
 
+function buildFormPart(legendText: string, nodes: readonly HTMLElement[]): HTMLFieldSetElement {
+  const part = el('fieldset', { className: 'form-part' });
+  part.append(el('legend', { className: 'form-part-legend', text: legendText }));
+  const grid = el('div', { className: 'form-grid' });
+  grid.append(...nodes);
+  part.append(grid);
+  return part;
+}
+
 /**
- * Builds the complete event form element tree and returns typed field handles.
+ * Builds the guided 2-part event form (Essentials / Details) and returns typed field handles.
  * @returns The `<form>` element and `FormFields` references.
  */
 export function buildFormElements(): {
@@ -195,18 +204,16 @@ export function buildFormElements(): {
   readonly fields: FormFields;
 } {
   const form = el('form', { className: 'planner-form', attrs: { novalidate: '' } });
-  const grid = el('div', { className: 'form-grid' });
   const core = buildCoreFields();
   const opt = buildOptionalEventFields();
-  grid.append(
+  const essentials = buildFormPart('1 · Essentials', [
     core.typeField.wrap,
     core.dateField.wrap,
     core.budgetField.wrap,
     core.guestsField.wrap,
-    ...opt.wraps,
-    core.notesField.wrap,
-  );
+  ]);
+  const details = buildFormPart('2 · Details (optional)', [...opt.wraps, core.notesField.wrap]);
   const actions = buildActionRow();
-  form.append(grid, actions.actions);
+  form.append(essentials, details, actions.actions);
   return { form, fields: assembleFormFields(core, opt, actions) };
 }

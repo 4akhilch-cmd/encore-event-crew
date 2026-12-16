@@ -1,4 +1,27 @@
-/* ── Form & Signboard Buttons (Encore Mela) ───────────────────────────────── */
+/* ── Guided 2-part editorial form (Essentials / Details) ──────────────────── */
+.form-intro {
+  margin: calc(var(--space-2) * -1) 0 var(--space-5);
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+}
+
+.form-part {
+  margin: 0;
+  padding: var(--space-5) 0 0;
+  border: 0;
+  border-top: 1px solid var(--border);
+}
+
+.form-part-legend {
+  padding: 0 var(--space-3) 0 0;
+  font-family: var(--font-sans);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+
 .planner-form {
   display: flex;
   flex-direction: column;

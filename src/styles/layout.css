@@ -275,10 +275,12 @@ html[data-theme='dark'] .footer-skyline {
 
 .footer-col-title {
   margin: 0 0 var(--space-3);
-  font-family: var(--font-display);
-  font-size: var(--text-sm);
-  font-weight: 800;
-  color: var(--primary);
+  font-family: var(--font-sans);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--gold);
 }
 
 .footer-col-list {
@@ -325,11 +327,12 @@ html[data-theme='dark'] .footer-skyline {
 
 .footer-wordmark {
   display: block;
-  font-family: var(--font-poster);
-  font-size: clamp(4rem, 18vw, 16rem);
-  letter-spacing: -0.03em;
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: clamp(4rem, 17vw, 15rem);
+  letter-spacing: -0.02em;
   color: var(--text);
-  margin-bottom: -0.15em;
+  margin-bottom: -0.14em;
   user-select: none;
 }
 
