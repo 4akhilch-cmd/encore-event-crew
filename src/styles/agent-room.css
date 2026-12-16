@@ -313,6 +313,10 @@
   pointer-events: none;
 }
 
+.flying-chit::before {
+  content: 'SENT BACK';
+}
+
 /* ── Thin 5-diya progress line inside the stage band ──────────────────────── */
 .paper-trail {
   position: relative;

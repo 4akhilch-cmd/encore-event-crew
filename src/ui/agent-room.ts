@@ -149,7 +149,6 @@ function buildPanchayatStage(paperTrailEl: HTMLElement): {
   cardsRow.append(cards.mastermind.card, cards.workhorse.card, cards['devils-advocate'].card);
   const chit = el('span', {
     className: 'flying-chit',
-    text: 'SENT BACK',
     attrs: { 'aria-hidden': 'true' },
   });
   stage.append(floor, cardsRow, paperTrailEl, chit);
