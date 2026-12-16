@@ -145,6 +145,7 @@ export function installDomMock(): () => void {
   const mockDoc = {
     body,
     createElement: (tag: string) => new FakeElement(tag),
+    createElementNS: (_ns: string, tag: string) => new FakeElement(tag),
     createTextNode: (text: string) => ({ textContent: text }),
     fonts: { load: vi.fn().mockResolvedValue([]) },
   };

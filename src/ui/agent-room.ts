@@ -7,10 +7,10 @@
  */
 import type { AgentEvent, AgentName } from '../core/types';
 import { startDemo } from './ag1/demo';
+import { createRedPenArgumentView } from './ag2/argument-view';
 import { createPaperTrail, stageForEvent, type PaperTrailHandle } from './ag2/paper-trail';
 import { createCrewVoices, type CrewVoicesHandle } from './ag2/voices';
 import { createWaitingBar, type WaitingBarHandle } from './ag2/waiting-bar';
-import { createArgumentView } from './agent-arguments';
 import {
   buildAgentCard,
   formatProgressLine,
@@ -213,7 +213,7 @@ export function createAgentRoom(): AgentRoomHandle {
   const waitingBar = createWaitingBar(() => {
     void startDemo();
   });
-  const argumentView = createArgumentView();
+  const argumentView = createRedPenArgumentView();
   const shell = buildRoomShell(paperTrail, waitingBar, argumentView.container, voices);
   const state: RoomState = {
     workstreams: { schedule: '…', budget: '…', checklist: '…' },
