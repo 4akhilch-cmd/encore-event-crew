@@ -115,6 +115,33 @@ export function startDriftingPetals(canvas: HTMLCanvasElement): () => void {
   };
 }
 
+/** Attach slow vertical scroll parallax (transform-only, pointer: fine only) to a skyline node. */
+export function attachSkylineParallax(node: HTMLElement): () => void {
+  if (
+    typeof window === 'undefined' ||
+    prefersReducedMotion() ||
+    (typeof window.matchMedia === 'function' && !window.matchMedia('(pointer: fine)').matches)
+  ) {
+    return () => {
+      // no-op on coarse pointers or reduced motion
+    };
+  }
+  let rafId = 0;
+  const onScroll = (): void => {
+    if (rafId) return;
+    rafId = window.requestAnimationFrame(() => {
+      rafId = 0;
+      const offset = Math.min(36, Math.round(window.scrollY * 0.08));
+      setCssVar(node, '--skyline-y', `${String(offset)}px`);
+    });
+  };
+  window.addEventListener('scroll', onScroll, { passive: true });
+  return () => {
+    window.removeEventListener('scroll', onScroll);
+    if (rafId) window.cancelAnimationFrame(rafId);
+  };
+}
+
 /**
  * Launch a 1.2s marigold petal + rani/peacock confetti burst from an anchor element.
  * Removed cleanly after completion and skipped when prefers-reduced-motion is active.

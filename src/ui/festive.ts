@@ -1,4 +1,10 @@
-export { attachPointerTilt, launchCelebrationBurst, startDriftingPetals } from './ag2/mela-motion';
+export {
+  attachPointerTilt,
+  attachSkylineParallax,
+  launchCelebrationBurst,
+  startDriftingPetals,
+} from './ag2/mela-motion';
+export { buildMonumentSkyline, MONUMENT_PATHS } from './ag2/monuments';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 

@@ -5,7 +5,13 @@
  * Checklist, and the live Budget audit card on top with ₹42,000 overrun → Approved).
  */
 import { el } from '../dom';
-import { attachPointerTilt, buildRangoliMandala, startDriftingPetals } from '../festive';
+import {
+  attachPointerTilt,
+  attachSkylineParallax,
+  buildMonumentSkyline,
+  buildRangoliMandala,
+  startDriftingPetals,
+} from '../festive';
 import { formatRupees } from '../format';
 import { type AgentKey, buildAgentAvatar, buildIcon } from '../icons';
 
@@ -173,6 +179,12 @@ export function buildHeroVignette(): HTMLElement {
     frontCard,
   );
   attachPointerTilt(stack, 5);
-  wrap.append(buildArchBackdrop(), stack);
+  const skylineWrap = el('div', {
+    className: 'mela-skyline-wrap',
+    attrs: { 'aria-hidden': 'true' },
+  });
+  skylineWrap.append(buildMonumentSkyline());
+  attachSkylineParallax(skylineWrap);
+  wrap.append(skylineWrap, buildArchBackdrop(), stack);
   return wrap;
 }

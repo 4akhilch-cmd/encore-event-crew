@@ -122,6 +122,38 @@
   padding: var(--space-6) var(--space-4) var(--space-4);
 }
 
+.mela-skyline-wrap {
+  position: absolute;
+  inset-inline: -32px;
+  inset-block-end: -10px;
+  height: 220px;
+  color: var(--gold-ornament);
+  opacity: 0.14;
+  pointer-events: none;
+  z-index: 1;
+  transform: translateY(var(--skyline-y, 0px));
+  mask-image: linear-gradient(to top, #000 58%, transparent 100%);
+}
+
+html[data-theme='dark'] .mela-skyline-wrap {
+  opacity: 0.2;
+}
+
+html[data-occasion='corporate'] .mela-skyline-wrap,
+html[data-occasion='conference'] .mela-skyline-wrap {
+  color: var(--peacock);
+}
+
+html[data-occasion='party'] .mela-skyline-wrap {
+  color: var(--rani);
+}
+
+.mela-monument-skyline {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
 .mela-hero-arch {
   position: absolute;
   inset: 0 var(--space-2) 0 var(--space-2);
