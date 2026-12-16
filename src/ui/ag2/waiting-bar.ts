@@ -12,7 +12,7 @@ export const WAITING_NOTES: readonly string[] = [
   'Contingency must stay above 5%: weddings always overrun.',
   'Every budget line is checked to the exact rupee — zero rounding drift.',
   'No milestone or checklist task can ever land after your event day.',
-  "Devil's Advocate rejects bad drafts so Workhorse fixes them before you see it.",
+  'Mausi rejects bad drafts so Karigar fixes them before you see it.',
   'Every probability, rupee total, and date is computed in deterministic code.',
 ];
 

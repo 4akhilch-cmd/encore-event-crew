@@ -6,7 +6,7 @@
 import { formatDateLong, isIsoDate } from '../core/dates';
 import type { AgentEvent, ChecklistItem, FinalPlan } from '../core/types';
 import { buildIssueList } from './agent-log';
-import { UI, WORKSTREAM_LABELS } from './constants';
+import { mapCrewDisplayText, UI, WORKSTREAM_LABELS } from './constants';
 import { el, setCssVar } from './dom';
 import { hashEventInput } from './format';
 import { classifyChecklistDue } from './insights';
@@ -140,7 +140,7 @@ function buildTrailEntry(event: AgentEvent): HTMLElement {
   if (event.round) {
     head.append(el('span', { className: 'chip', text: `Round ${String(event.round)}` }));
   }
-  li.append(head, el('p', { className: 'trail-message', text: event.message }));
+  li.append(head, el('p', { className: 'trail-message', text: mapCrewDisplayText(event.message) }));
   if (event.issues && event.issues.length > 0) {
     li.append(buildIssueList(event.issues));
   }
@@ -161,7 +161,7 @@ export function buildReviewTrailPanel(plan: FinalPlan): HTMLElement {
     wrap.append(
       el('p', {
         className: 'trail-empty',
-        text: "All three workstreams passed Devil's Advocate checks on round 1 with zero send-backs.",
+        text: 'All three workstreams passed Mausi checks on round 1 with zero send-backs.',
       }),
     );
     return wrap;

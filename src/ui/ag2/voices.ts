@@ -7,6 +7,7 @@
  * speech synthesis is unavailable.
  */
 import type { AgentName } from '../../core/types';
+import { mapCrewDisplayText } from '../constants';
 
 /** localStorage key for the "Hear the crew" toggle. */
 export const VOICE_STORAGE_KEY = 'encore:voices';
@@ -206,7 +207,7 @@ export function createCrewVoices(deps: VoiceDeps = {}): CrewVoicesHandle {
     },
     enqueue(agent: AgentName, message: string, onSpeaking?: (active: boolean) => void) {
       if (!state.enabled || !synth || !makeUtterance) return;
-      const text = shortenForSpeech(message);
+      const text = shortenForSpeech(mapCrewDisplayText(message));
       if (!text) return;
       state.queue.push({ agent, text, onSpeaking });
       pumpQueue(state, synth, makeUtterance);

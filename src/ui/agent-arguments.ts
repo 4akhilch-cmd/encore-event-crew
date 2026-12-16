@@ -5,7 +5,7 @@
  * ("Round 1 -> Sent back: ... -> Round 2 -> Fixed: ...").
  */
 import type { AgentEvent, Workstream } from '../core/types';
-import { WORKSTREAM_LABELS } from './constants';
+import { mapCrewDisplayText, WORKSTREAM_LABELS } from './constants';
 import { clear, el } from './dom';
 
 /** A linked Devil's Advocate rejection and its subsequent resolution. */
@@ -79,7 +79,9 @@ function buildResolutionStep(thread: ArgumentThread): HTMLElement {
     el('span', { className: 'arg-step-label', text: afterLabel }),
     el('p', {
       className: 'arg-step-text',
-      text: thread.fixMessage ?? 'Workhorse is revising this workstream.',
+      text: thread.fixMessage
+        ? mapCrewDisplayText(thread.fixMessage)
+        : 'Karigar is revising this workstream.',
     }),
   );
   return after;
@@ -102,7 +104,7 @@ function buildThreadCard(thread: ArgumentThread): HTMLElement {
       className: 'arg-step-label',
       text: `Round ${String(thread.rejectRound)} · Sent back`,
     }),
-    el('p', { className: 'arg-step-text', text: thread.rejectReason }),
+    el('p', { className: 'arg-step-text', text: mapCrewDisplayText(thread.rejectReason) }),
   );
   const arrow = el('span', { className: 'arg-arrow', text: '→', attrs: { 'aria-hidden': 'true' } });
   const flow = el('div', { className: 'arg-flow' });
